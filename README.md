@@ -13,16 +13,27 @@ It has four parts:
 
 - **A background indexer.** It indexes your code, documents and agent sessions on your Mac. It runs at background
   priority and starts work only on file events.
-- **An MCP server** for your agents: `search`, `read`, `thoughts`, `recall` and `name_thought`.
-- **Two skills.** `pensieve-search` tells agents when a search is better than grep. `pensieve-thoughts` tells them how
-  to show your thoughts.
-- **A menu bar item** that shows the status and opens the settings.
+- **An MCP server** for your agents: search (`search`, `read`, `similar`, `repo`), work across sessions (`thoughts`,
+  `recall`, `name_thought`, `decisions`) and memory (`remember`, `forget`, `memory`, `record_state`).
+- **Three skills.** `pensieve-search` tells agents when a search is better than grep. `pensieve-thoughts` tells them
+  how to show your thoughts. `pensieve-memory` tells them how to save and find memories.
+- **A menu bar item** that shows the status, the query stats and the settings.
 
 Everything stays on your Mac. Pensieve has one model, EmbeddingGemma, for the embeddings. It has no text model.
 
 ## Install
 
-Build it from source with Rust and the Swift command-line tools:
+Pensieve needs a Mac with Apple silicon and macOS 26.
+
+```bash
+curl -fsSL https://pensieve.tools/install.sh | sh
+```
+
+`pensieve install` adds a LaunchAgent, the MCP server for Claude Code and Codex, the skills, the memory block in
+`~/.claude/CLAUDE.md` and the prompt hook in shadow mode. `pensieve uninstall --purge` removes all of them and the
+index.
+
+To build from source, use Rust and the Swift command-line tools:
 
 ```bash
 cargo build --release
@@ -30,8 +41,20 @@ sh mac/build.sh
 target/release/pensieve install
 ```
 
-`pensieve install` adds a LaunchAgent, the MCP server for Claude Code and Codex, and the skills.
-`pensieve uninstall --purge` removes all of them and the index.
+## Memory
+
+Pensieve indexes the Claude Code memory files in `~/.claude/projects/*/memory` and writes them through `remember`.
+Agents find memories with the `memory` tool when a memory applies, not at the start of each session. Each memory
+links to the sessions that read or changed it. `record_state` keeps the next step and the blocker of each piece of
+work.
+
+The prompt hook adds memories to a prompt only when their score is above a measured floor. It starts in shadow
+mode: it logs what it would show and shows nothing. `pensieve status` shows its mode.
+
+## Query stats
+
+The menu shows the queries of the last day, week and month, with the tokens and time that they saved and spent. The
+saving is an estimate from a model of grep hunts in agent transcripts.
 
 ## Thoughts
 

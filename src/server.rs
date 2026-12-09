@@ -1,5 +1,6 @@
-//! The daemon: a local HTTP server. POST /mcp is the MCP server, GET /status is for `pensieve status`, and the
-//! /thoughts and /thought routes are for the panel (mac/). It answers only requests from this Mac. The index opens on a thread of its own, so the server answers from the first second.
+//! The daemon: a local HTTP server. POST /mcp is the MCP server, POST /hook/prompt is the Claude Code prompt hook
+//! (src/hook.rs), GET /status is for `pensieve status`, GET /stats
+//! is the query stats of the menu bar, and the /thoughts and /thought routes are for the panel (mac/). It answers only requests from this Mac. The index opens on a thread of its own, so the server answers from the first second.
 
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read, Write};
@@ -83,7 +84,7 @@ fn read_request(stream: &TcpStream) -> Option<Result<Request, (u16, String)>> {
 
 fn write_reply(mut s: TcpStream, code: u16, body: Option<Value>) {
     let body = body.map(|v| serde_json::to_vec(&v).unwrap_or_default()).unwrap_or_default();
-    let reason = match code { 200 => "OK", 202 => "Accepted", 400 => "Bad Request", 403 => "Forbidden", 404 => "Not Found", _ => "Error" };
+    let reason = match code { 200 => "OK", 202 => "Accepted", 204 => "No Content", 400 => "Bad Request", 403 => "Forbidden", 404 => "Not Found", _ => "Error" };
     let head = format!("HTTP/1.1 {code} {reason}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n", body.len());
     let _ = s.write_all(head.as_bytes()).and_then(|_| s.write_all(&body));
 }
@@ -106,10 +107,12 @@ fn route(req: &Request, engine: Option<&Arc<Engine>>) -> (u16, Option<Value>) {
                 (true, _) => (200, Some(Value::Array(answers))),
             }
         }
+        ("POST", "/hook/prompt") => crate::hook::serve(&req.body, engine),
         ("GET", "/status") => (200, Some(match engine {
             Some(e) => e.status(),
             None => json!({"opening": true}),
         })),
+        ("GET", "/stats") => (200, Some(crate::stats::load())),
         ("GET", "/settings") => (200, Some(Value::Object(crate::settings::load()))),
         ("POST", "/settings") => match (engine, serde_json::from_slice::<Value>(&req.body).ok().and_then(|v| v.as_object().cloned())) {
             (Some(e), Some(changes)) => match e.change_settings(&changes) {
@@ -119,6 +122,14 @@ fn route(req: &Request, engine: Option<&Arc<Engine>>) -> (u16, Option<Value>) {
             (None, _) => (400, Some(json!({"detail": "Pensieve opens its index. Try again in a moment."}))),
             (_, None) => (400, Some(json!({"detail": "the body must be a JSON object of settings"}))),
         },
+        ("POST", "/memory/restore") => {
+            let Some(e) = engine else { return (400, Some(json!({"detail": "Pensieve opens its index. Try again in a moment."}))) };
+            let body: Value = serde_json::from_slice(&req.body).unwrap_or(Value::Null);
+            match crate::remember::http_restore(e, &body) {
+                Ok(v) => (200, Some(v)),
+                Err(m) => (400, Some(json!({"detail": m}))),
+            }
+        }
         _ => (404, Some(json!({"detail": "not found"}))),
     }
 }

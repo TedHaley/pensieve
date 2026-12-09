@@ -30,6 +30,39 @@ pub struct Scope {
     pub docs: Option<BTreeSet<String>>,
     /// 'auto' in a git repo that Pensieve does not index.
     pub unindexed: bool,
+    /// The linked worktree the caller works in: its copy of a file comes before the main checkout's.
+    pub worktree: Option<String>,
+    /// True for an 'auto' scope that holds only the caller's repo because no named scope includes that repo.
+    /// Such a scope keeps search focused on the repo. It does not hide other repos, so a search may name a
+    /// definition that is in another repo. A named scope hides every repo outside it.
+    pub lone: bool,
+}
+
+/// Whether `checkout` is the repo at `root` or a copy of it: a linked worktree (the same git common dir) or a
+/// clone (the same origin remote). A submodule or another repo inside `root` is not. Cached for the process.
+pub fn same_repo(checkout: &str, root: &str) -> bool {
+    use std::sync::{LazyLock, Mutex};
+    static SEEN: LazyLock<Mutex<HashMap<(String, String), bool>>> = LazyLock::new(|| Mutex::new(HashMap::new()));
+    if checkout == root {
+        return true;
+    }
+    let key = (checkout.to_string(), root.to_string());
+    if let Some(v) = SEEN.lock().unwrap_or_else(|e| e.into_inner()).get(&key) {
+        return *v;
+    }
+    let common = |dir: &str| -> Option<String> {
+        let o = Command::new("git").args(["-C", dir, "rev-parse", "--path-format=absolute", "--git-common-dir"]).output().ok()
+            .filter(|o| o.status.success())?;
+        Some(resolved(Path::new(String::from_utf8_lossy(&o.stdout).trim())))
+    };
+    let same = common(checkout).is_some_and(|a| common(root).is_some_and(|b| a == b))
+        || { let r = git_remote(checkout); !r.is_empty() && r == git_remote(root) };
+    let mut g = SEEN.lock().unwrap_or_else(|e| e.into_inner());
+    if g.len() > 256 {
+        g.clear();
+    }
+    g.insert(key, same);
+    same
 }
 
 fn resolved(p: &Path) -> String {
@@ -47,6 +80,8 @@ pub fn build(name: &str, sources: &[String], description: &str, home: &Path) -> 
         agents: Some(BTreeSet::new()),
         docs: Some(BTreeSet::new()),
         unindexed: false,
+        worktree: None,
+        lone: false,
     };
     for sid in sources {
         let (cat, item) = sid.split_once('/').unwrap_or((sid.as_str(), ""));
@@ -313,7 +348,9 @@ impl Index {
                 let on = cfg.enabled("repos") && cfg.enabled(&format!("repos/{r}"));
                 if canon.is_none() || !on {
                     let n = Path::new(&r).file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default();
-                    let mut s = build(&format!("{n} (not indexed)"), &[format!("repos/{r}")],
+                    // No code, but all sessions and docs: earlier work in other repos and Claude memory files
+                    // are still worth finding from here.
+                    let mut s = build(&format!("{n} (not indexed)"), &[format!("repos/{r}"), "agents".into(), "connections".into()],
                                       &format!("Pensieve doesn't index {n}; use grep for its code"), &home)?;
                     s.unindexed = true;
                     return Ok(Some(s));
@@ -330,7 +367,9 @@ impl Index {
                 }
             }
             let n = Path::new(&root).file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default();
-            return build(&format!("{n} (auto)"), &[want], &format!("The repo at {root}"), &home).map(Some);
+            let mut s = build(&format!("{n} (auto)"), &[want], &format!("The repo at {root}"), &home)?;
+            s.lone = true;
+            return Ok(Some(s));
         }
         if name.starts_with("repos/") || name.starts_with("files/") {
             return build(name, &[name.to_string()], "", &home).map(Some);
@@ -423,12 +462,29 @@ impl Index {
         ids
     }
 
+    /// Whether file `path` is in a repo that the scope names, or in a worktree or clone of one. Search shows such
+    /// files as `file:` hits: lines from `git grep` in a repo that is not indexed, and changed lines in a checkout
+    /// that is not indexed yet. A scope that names no repo holds no such file.
+    fn file_in_scope_repo(&self, scope: &Scope, path: &str) -> bool {
+        let Some(roots) = scope.repos.as_ref().filter(|r| !r.is_empty()) else { return false };
+        let real = resolved(Path::new(path));
+        let folders: Vec<String> = roots.iter().cloned().collect();
+        let inside = under(path, &folders) || under(&real, &folders);
+        let home = self.config().home.to_string_lossy().into_owned();
+        // the checkout must be the repo or a copy of it: a submodule or nested repo inside a root is not
+        match crate::search::lines::checkout_of(&real, &home) {
+            Some(ck) => roots.iter().any(|r| same_repo(&ck, r)),
+            None => inside,
+        }
+    }
+
     /// Whether a result id (`file:`, `code:`, `session:`, `folder:`, `person:`, `doc:`) is inside the scope.
     pub fn scope_contains(&self, scope: Option<&Scope>, item_id: &str) -> bool {
         let Some(scope) = scope else { return true };
         let (kind, rf) = item_id.split_once(':').unwrap_or((item_id, ""));
         match kind {
-            "file" => scope.folders.as_ref().is_none_or(|f| under(&resolved(Path::new(rf)), f) || under(rf, f)),
+            "file" => scope.folders.as_ref().is_none_or(|f| under(&resolved(Path::new(rf)), f) || under(rf, f))
+                || self.file_in_scope_repo(scope, rf),
             "code" => match &scope.repos {
                 None => true,
                 Some(r) => {
@@ -530,11 +586,106 @@ mod tests {
     }
 
     #[test]
+    fn an_unindexed_repo_still_searches_sessions() {
+        let ix = crate::testing::index();
+        let repo = std::env::temp_dir().join(format!("index-scopes-{}-unindexed", std::process::id()));
+        std::fs::create_dir_all(repo.join(".git")).expect("repo");
+        let cwd = repo.to_string_lossy().into_owned();
+        let s = ix.resolve_scope(Some("auto"), Some(&cwd)).expect("scope").expect("a scope for a git repo");
+        assert!(s.unindexed);
+        assert_eq!(s.agents, None);
+        assert_eq!(s.docs, None);
+        assert_eq!(s.folders, Some(Vec::new()));
+        assert_eq!(s.repos.as_ref().map(|r| r.len()), Some(1));
+
+        let text = "User: the invoice webhook fails on retry";
+        let v = crate::vectors::to_blob(&ix.embed_docs(&[text.to_string()], None)[0]);
+        ix.db.tx(|t| {
+            t.execute("INSERT INTO sessions (id, source, project, title, path, updated, n_chunks, project_name) \
+                       VALUES ('claude:s1', 'claude', '/w/other', 'Fix the invoice webhook', '/x', '2026-10-01T10:00:00', 1, 'other')", [])?;
+            t.execute("INSERT INTO chunks (id, session_id, idx, hash, text, vec) VALUES (1, 'claude:s1', 0, 'h', ?, ?)",
+                      rusqlite::params![text, v])
+        }).expect("session");
+        ix.db.read(|c| ix.session_vecs.load(c, "chunks")).expect("load");
+        let sessions = ix.mcp_search("invoice webhook retry", 5, Some("session"), Some(&s), Some(&cwd)).expect("search");
+        assert!(sessions.contains("[session:claude:s1]"), "{sessions}");
+        assert!(!sessions.contains("doesn't index"), "{sessions}");
+        let code = ix.mcp_search("invoice webhook retry", 5, Some("code"), Some(&s), Some(&cwd)).expect("search");
+        assert!(code.contains("doesn't index"), "{code}");
+        assert!(code.contains("Sources indexes it"), "the note says how to index the repo: {code}");
+        let file = ix.mcp_search("invoice webhook retry", 5, Some("file"), Some(&s), Some(&cwd)).expect("search");
+        assert!(file.contains("doesn't index"), "{file}");
+        let person = ix.mcp_search("invoice webhook retry", 5, Some("person"), Some(&s), Some(&cwd)).expect("search");
+        assert!(!person.contains("doesn't index"), "a search of people is not about code: {person}");
+        let _ = std::fs::remove_dir_all(&repo);
+    }
+
+    #[test]
     fn locates_worktrees_and_siblings() {
         let al = Aliases { list: vec![("/w/app".into(), "/w/app".into())], roots: vec!["/w/app".into()] };
         assert_eq!(al.locate("/w/app/.claude/worktrees/a1/src/x.rs"), Some(("/w/app".into(), "src/x.rs".into())));
         assert_eq!(al.locate("/w/app-feature/src"), Some(("/w/app".into(), "src".into())));
         assert_eq!(al.locate("/w/other"), None);
         assert_eq!(norm_remote("git@github.com:Org/App.git"), "github.com/org/app");
+    }
+
+    fn git(dir: &Path, args: &[&str]) {
+        let o = Command::new("git").arg("-C").arg(dir).args(args).output().expect("git");
+        assert!(o.status.success(), "git {args:?}: {}", String::from_utf8_lossy(&o.stderr));
+    }
+
+    /// A repo with one commit, its linked worktree, a clone, a repo nested in it and an unrelated repo.
+    fn repos(name: &str) -> (PathBuf, [String; 5]) {
+        let base = std::env::temp_dir().join(format!("pensieve-same-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let (main, wt, clone, nested, other) = (base.join("app"), base.join("app-wt"), base.join("app-clone"),
+                                                 base.join("app/vendor/lib"), base.join("other"));
+        for d in [&main, &nested, &other] {
+            std::fs::create_dir_all(d).expect("dir");
+            git(d, &["init", "-q", "-b", "main"]);
+            git(d, &["config", "user.email", "t@example.com"]);
+            git(d, &["config", "user.name", "t"]);
+        }
+        git(&main, &["remote", "add", "origin", "git@github.com:org/app.git"]);
+        std::fs::write(main.join("x.py"), "X = 1\n").expect("write");
+        git(&main, &["add", "x.py"]);
+        git(&main, &["commit", "-qm", "one"]);
+        git(&main, &["worktree", "add", "-q", &wt.to_string_lossy(), "-b", "feature"]);
+        git(&base, &["clone", "-q", &main.to_string_lossy(), &clone.to_string_lossy()]);
+        git(&clone, &["remote", "set-url", "origin", "https://github.com/org/app.git"]);
+        let s = |p: &Path| resolved(p);
+        (base.clone(), [s(&main), s(&wt), s(&clone), s(&nested), s(&other)])
+    }
+
+    #[test]
+    fn a_worktree_or_clone_is_the_same_repo_and_a_nested_repo_is_not() {
+        let (base, [main, wt, clone, nested, other]) = repos("a");
+        assert!(same_repo(&main, &main));
+        assert!(same_repo(&wt, &main));
+        assert!(same_repo(&clone, &main));
+        assert!(!same_repo(&nested, &main));
+        assert!(!same_repo(&other, &main));
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn file_hits_of_the_scopes_repo_and_its_copies_can_be_read() {
+        let (base, [main, wt, clone, nested, other]) = repos("b");
+        for d in [&wt, &clone, &nested, &other] {
+            std::fs::write(Path::new(d).join("y.py"), "Y = 1\n").expect("write");
+        }
+        let ix = crate::testing::index();
+        let home = Path::new("/home/test");
+        let id = |d: &str, f: &str| format!("file:{d}/{f}");
+        let repo = build("repos/app", &[format!("repos/{main}")], "", home).expect("scope");
+        assert!(ix.scope_contains(Some(&repo), &id(&main, "x.py")));
+        assert!(ix.scope_contains(Some(&repo), &id(&wt, "y.py")));
+        assert!(ix.scope_contains(Some(&repo), &id(&clone, "y.py")));
+        assert!(!ix.scope_contains(Some(&repo), &id(&nested, "y.py")));
+        assert!(!ix.scope_contains(Some(&repo), &id(&other, "y.py")));
+        // a scope of files and agents only holds no repo's files
+        let files = build("notes", &["files/~/notes".into(), "agents".into()], "", home).expect("scope");
+        assert!(!ix.scope_contains(Some(&files), &id(&main, "x.py")));
+        let _ = std::fs::remove_dir_all(&base);
     }
 }

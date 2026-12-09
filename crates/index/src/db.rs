@@ -5,7 +5,8 @@ use store::rusqlite::{self, Connection, OptionalExtension, functions::FunctionFl
 
 use crate::text::{code_tokens, repo_token};
 
-pub const VERSION: i64 = 6;
+/// 7: the index session_files_path.
+pub const VERSION: i64 = 7;
 
 /// Meta values that say which word index definitions the file has (0.21's `search.FTS_VERSION`, `WORDS_VERSION`).
 pub const FTS_VERSION: &str = "words-v1";
@@ -54,6 +55,8 @@ CREATE TABLE IF NOT EXISTS chunks(
 CREATE INDEX IF NOT EXISTS chunks_sess ON chunks(session_id, idx);
 CREATE TABLE IF NOT EXISTS topics(id INTEGER PRIMARY KEY, name TEXT, description TEXT, keywords TEXT, members TEXT);
 CREATE TABLE IF NOT EXISTS session_files(session_id TEXT, path TEXT, edited INTEGER, PRIMARY KEY(session_id, path));
+-- The sessions that read or edited a file (the evidence of a memory file).
+CREATE INDEX IF NOT EXISTS session_files_path ON session_files(path);
 -- Thoughts (crate::thoughts): the exchanges of each session, the parts they form, and the thoughts that join parts.
 CREATE TABLE IF NOT EXISTS exchanges(
   session_id TEXT, k INTEGER, ts TEXT, hash TEXT, prompt TEXT, reply TEXT, files TEXT, vec BLOB,

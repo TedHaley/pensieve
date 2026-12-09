@@ -26,6 +26,37 @@ pub struct Item {
     pub data: Value,
 }
 
+/// Finds the 0-based line in `file` where code chunk `chunk` starts. It looks for the first name that the chunk
+/// defines, finds the line in `file` that defines the same name, and subtracts the number of chunk lines above
+/// that name. If the chunk defines no name, it uses the chunk's first non-blank line.
+///
+/// A file can define the same name more than once (`__init__` in each class). Then the function prefers the
+/// definition inside the same class as in `indexed`, and then the one nearest to `start`. `indexed` holds the
+/// indexed file's lines (0-based) up to and including the chunk. `start` is the chunk's 0-based first line there.
+fn chunk_at(file: &str, chunk: &str, indexed: &[&str], start: usize) -> Option<usize> {
+    use crate::search::lines::{def_line, parent_name};
+    let lines: Vec<&str> = file.split('\n').collect();
+    let clines: Vec<&str> = chunk.split('\n').collect();
+    for (k, cl) in clines.iter().enumerate() {
+        for name in crate::search::code::defined_names(cl) {
+            let parent = (start + k < indexed.len()).then(|| parent_name(indexed, start + k));
+            if let Some(i) = def_line(&lines, &name, start + k, parent.as_ref()) {
+                return Some(i.saturating_sub(k));
+            }
+        }
+    }
+    let k = clines.iter().position(|l| !l.trim().is_empty())?;
+    (0..lines.len()).filter(|&i| lines[i].trim() == clines[k].trim()).min_by_key(|&i| i.abs_diff(start + k))
+        .map(|i| i.saturating_sub(k))
+}
+
+/// The branch that a checkout is on, None when it is detached or not a git checkout.
+fn current_branch(checkout: &str) -> Option<String> {
+    let o = Command::new("git").args(["-C", checkout, "symbolic-ref", "--short", "-q", "HEAD"]).output().ok()?;
+    let b = String::from_utf8_lossy(&o.stdout).trim().to_string();
+    (o.status.success() && !b.is_empty()).then_some(b)
+}
+
 fn not_found(id: &str) -> String {
     format!("not found: {id}")
 }
@@ -194,6 +225,28 @@ impl Index {
     /// GET /api/item: the text of an item (a file's text, a code chunk with its owners and commits, a transcript, a
     /// collected document), a folder's files and owners, or where a person wrote code.
     pub fn read_item(&self, id: &str, max_chars: usize) -> Result<Value, String> {
+        self.read_item_on(id, max_chars, false)
+    }
+
+    /// The chunks after code chunk `cid` in its file (same repo, path and worktree), in line order, while their
+    /// text fits in `budget` characters: (start, end, text).
+    fn code_after(&self, cid: i64, budget: usize) -> Vec<(i64, i64, String)> {
+        let rows: Vec<(i64, i64, String)> = self.db.read(|c| {
+            c.prepare("SELECT b.start, b.end, coalesce(b.text, '') FROM code_chunks a JOIN code_chunks b ON b.repo=a.repo \
+                       AND b.path=a.path AND coalesce(b.wt, '')=coalesce(a.wt, '') AND b.start>a.end WHERE a.id=? \
+                       ORDER BY b.start LIMIT 60")?
+                .query_map([cid], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?.collect()
+        }).unwrap_or_default();
+        let mut used = 0;
+        rows.into_iter().take_while(|(_, _, t)| {
+            used += t.chars().count() + 1;
+            used <= budget
+        }).collect()
+    }
+
+    /// The text of an item, at most `max_chars` characters. `more`: a code chunk shorter than that is read on into
+    /// the chunks after it in its file, and its line span grows with them.
+    pub fn read_item_on(&self, id: &str, max_chars: usize, more: bool) -> Result<Value, String> {
         let r = self.resolve_item(id)?;
         let clip = |t: &str| t.chars().take(max_chars).collect::<String>();
         Ok(match r.kind.as_str() {
@@ -222,8 +275,21 @@ impl Index {
                 owners.sort_by_key(|x| std::cmp::Reverse(x.1));
                 owners.truncate(5);
                 let take = |k: &str, n: usize| c[k].as_array().map(|a| a.iter().take(n).cloned().collect::<Vec<_>>()).unwrap_or_default();
-                json!({"id": id, "kind": "code", "path": r.path, "repo": c["repo"], "branch": c["branch"],
-                       "lines": [c["start"], c["end"]], "text": clip(c["text"].as_str().unwrap_or("")),
+                let mut text = c["text"].as_str().unwrap_or("").to_string();
+                let mut end = c["end"].clone();
+                let room = max_chars.saturating_sub(text.chars().count() + 1);
+                if more && room > 0 {
+                    for (_, e, t) in self.code_after(c["id"].as_i64().unwrap_or(-1), room) {
+                        text.push('\n');
+                        text.push_str(&t);
+                        end = json!(e);
+                    }
+                }
+                // the main checkout's chunks carry no branch: the checkout's own branch is the one it is on now
+                let branch = Some(c["branch"].clone()).filter(|b| b.as_str().is_some_and(|b| !b.is_empty()))
+                    .or_else(|| c["checkout"].as_str().and_then(current_branch).map(Value::String)).unwrap_or(Value::Null);
+                json!({"id": id, "kind": "code", "path": r.path, "repo": c["repo"], "branch": branch,
+                       "lines": [c["start"], end], "text": clip(&text),
                        "owners": owners.into_iter().map(|(a, n)| json!({"author": a, "lines": n})).collect::<Vec<_>>(),
                        "recent_commits": take("commits", 5),
                        "sessions": take("sessions", 5).into_iter().map(|s| json!({"id": format!("session:{}", s["id"].as_str().unwrap_or("")), "title": s["title"]})).collect::<Vec<_>>()})
@@ -328,17 +394,92 @@ impl Index {
         Err(format!("{id} is outside this connection's scope ({})", scope.map(|s| s.name.as_str()).unwrap_or("all")))
     }
 
-    /// MCP read: one id, or several separated by spaces or commas (at most 8, sharing `max_chars`).
-    pub fn mcp_read(&self, id: &str, max_chars: usize, scope: Option<&Scope>) -> Result<Value, String> {
+    /// The indexed lines of a code chunk's file, from line 1 to the chunk's last line, read from the chunks of the
+    /// same file and checkout. A line that no chunk holds is empty.
+    fn indexed_lines_to(&self, cid: i64) -> Vec<String> {
+        let rows: Vec<(i64, String)> = self.db.read(|c| {
+            c.prepare("SELECT b.start, coalesce(b.text, '') FROM code_chunks a JOIN code_chunks b ON b.repo=a.repo \
+                       AND b.path=a.path AND coalesce(b.wt, '')=coalesce(a.wt, '') AND b.start<=a.start WHERE a.id=? \
+                       ORDER BY b.start")?
+                .query_map([cid], |r| Ok((r.get(0)?, r.get(1)?)))?.collect()
+        }).unwrap_or_default();
+        let mut out: Vec<String> = Vec::new();
+        for (start, text) in rows {
+            for (k, l) in text.split('\n').enumerate() {
+                let i = (start - 1).max(0) as usize + k;
+                if out.len() <= i {
+                    out.resize(i + 1, String::new());
+                }
+                out[i] = l.to_string();
+            }
+        }
+        out
+    }
+
+    /// A code chunk as it is at git ref `at` (`origin/main`, a branch, a commit): the file from `git show`, with the
+    /// chunk found again there by the name it defines, else by its first line. As many lines as the chunk has, or
+    /// on up to `max_chars` when `more`.
+    pub fn read_code_at(&self, id: &str, at: &str, max_chars: usize, more: bool) -> Result<Value, String> {
+        let r = self.resolve_item(id)?;
+        if r.kind != "code" {
+            return Err(format!("ref works on code ids only, not {id}"));
+        }
+        let c = &r.data;
+        let (checkout, rel) = (c["checkout"].as_str().unwrap_or(""), c["path"].as_str().unwrap_or(""));
+        if at.starts_with('-') {
+            return Err(format!("bad ref: {at}"));
+        }
+        let o = Command::new("git").args(["-C", checkout, "show", &format!("{at}:{rel}")]).output().map_err(|e| e.to_string())?;
+        if !o.status.success() {
+            return Err(format!("{rel} is not at {at}: {}", String::from_utf8_lossy(&o.stderr).trim()));
+        }
+        let file = String::from_utf8_lossy(&o.stdout).into_owned();
+        let chunk = c["text"].as_str().unwrap_or("");
+        let (start, end) = (c["start"].as_i64().unwrap_or(1), c["end"].as_i64().unwrap_or(1));
+        let cid: i64 = id.split_once(':').and_then(|x| x.1.parse().ok()).unwrap_or(-1);
+        let indexed = self.indexed_lines_to(cid);
+        let indexed: Vec<&str> = indexed.iter().map(String::as_str).collect();
+        let at_line = chunk_at(&file, chunk, &indexed, (start - 1).max(0) as usize);
+        let lines: Vec<&str> = file.split('\n').collect();
+        let Some(from) = at_line else {
+            return Ok(json!({"id": id, "kind": "code", "path": r.path, "ref": at, "found": false,
+                             "note": format!("the chunk's definition is not in {rel} at {at}")}));
+        };
+        let mut to = (from + (end - start).max(0) as usize).min(lines.len().saturating_sub(1));
+        if more {
+            let mut used = lines[from..=to].iter().map(|l| l.chars().count() + 1).sum::<usize>();
+            while to + 1 < lines.len() && used + lines[to + 1].chars().count() < max_chars {
+                to += 1;
+                used += lines[to].chars().count() + 1;
+            }
+        }
+        let text = lines[from..=to].join("\n");
+        Ok(json!({"id": id, "kind": "code", "path": r.path, "ref": at, "lines": [from + 1, to + 1],
+                  "same_as_indexed": text.trim_end() == chunk.trim_end(),
+                  "text": text.chars().take(max_chars).collect::<String>()}))
+    }
+
+    /// MCP read: one id, or several separated by spaces or commas (at most 8, sharing `max_chars`). `more`: the caller
+    /// set max_chars, so a code chunk goes on into the code after it up to that many characters. `at`: a git ref to
+    /// read code at, in place of the indexed checkout.
+    pub fn mcp_read(&self, id: &str, max_chars: usize, scope: Option<&Scope>, more: bool, at: Option<&str>) -> Result<Value, String> {
         let ids: Vec<String> = id.replace(',', " ").split_whitespace().map(String::from).collect();
+        if let Some(at) = at.map(str::trim).filter(|a| !a.is_empty()) {
+            let items: Vec<Value> = ids.iter().take(8).map(|i| match self.check_scope(scope, i)
+                .and_then(|_| self.read_code_at(i, at, max_chars / ids.len().max(1), more)) {
+                Ok(v) => v,
+                Err(e) => json!({"id": i, "error": e}),
+            }).collect();
+            return Ok(if items.len() == 1 { items.into_iter().next().unwrap_or_default() } else { json!({"items": items}) });
+        }
         if ids.len() <= 1 {
             let one = ids.first().cloned().unwrap_or_else(|| id.trim().to_string());
             self.check_scope(scope, &one)?;
-            return self.read_item(&one, max_chars);
+            return self.read_item_on(&one, max_chars, more);
         }
         let each = 2000.max(max_chars / ids.len());
         let items: Vec<Value> = ids.iter().take(8).map(|i| {
-            match self.check_scope(scope, i).and_then(|_| self.read_item(i, each)) {
+            match self.check_scope(scope, i).and_then(|_| self.read_item_on(i, each, more)) {
                 Ok(v) => v,
                 Err(e) if e.starts_with("not found") => json!({"id": i, "error": "not found"}),
                 Err(e) => json!({"id": i, "error": e}),
@@ -385,7 +526,9 @@ impl Index {
 
     /// MCP similar: one line per item.
     pub fn mcp_similar(&self, id: &str, limit: usize, scope: Option<&Scope>, cwd: Option<&str>) -> Result<String, String> {
-        let items = self.similar_items(id, limit, scope)?;
+        let mut items = self.similar_items(id, limit, scope)?;
+        // search gives excerpts to more code hits than an answer shows: it reorders them first
+        crate::search::lines::keep_excerpts(&mut items, crate::search::lines::SHOWN_EXCERPTS);
         let found = result_lines(&items, cwd, &self.config().home.to_string_lossy());
         Ok(if found.is_empty() { "Nothing similar.".into() } else { found })
     }
@@ -394,6 +537,61 @@ impl Index {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_chunk_is_found_again_in_another_version_of_its_file() {
+        let chunk = "\ndef without_hosted(df, col):\n    return df";
+        let file = "import x\n\n\n\ndef helper():\n    pass\n\ndef without_hosted(df, col, exempt):\n    return df.where(exempt)";
+        // by the name it defines, with the blank line above it in the chunk
+        assert_eq!(chunk_at(file, chunk, &[], 0), Some(6));
+        // by its first line when it defines no name
+        assert_eq!(chunk_at("a\nreturn 1\nb", "return 1\nb", &[], 0), Some(1));
+        assert_eq!(chunk_at("nothing here", "def gone():", &[], 0), None);
+    }
+
+    #[test]
+    fn a_method_whose_name_repeats_is_found_in_its_own_class() {
+        let indexed = ["class A:", "    def __init__(self, a):", "        self.a = a", "", "class B:",
+                       "    def __init__(self, b):", "        self.b = b"];
+        let chunk = "    def __init__(self, b):\n        self.b = b";
+        // at the ref, A grew and a class C came in between, so B's __init__ is far from its old line
+        let file = "class A:\n    x = 1\n    y = 2\n\n    def __init__(self, a):\n        self.a = a\n\nclass C:\n    def __init__(self):\n        pass\n\n\
+                    class B:\n    def __init__(self, b, c=None):\n        self.b = b";
+        assert_eq!(chunk_at(file, chunk, &indexed, 5), Some(12));
+        // without the indexed file, the definition nearest the chunk's old line
+        assert_eq!(chunk_at(file, chunk, &[], 5), Some(4));
+    }
+
+    #[test]
+    fn a_chunk_is_read_at_a_git_ref_in_its_own_class() {
+        let dir = std::env::temp_dir().join(format!("pensieve-ref-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("dir");
+        let git = |args: &[&str]| assert!(Command::new("git").arg("-C").arg(&dir).args(args).output().expect("git").status.success());
+        git(&["init", "-q", "-b", "main"]);
+        git(&["config", "user.email", "t@example.com"]);
+        git(&["config", "user.name", "t"]);
+        let v1 = "class A:\n    def __init__(self, a):\n        self.a = a\n\nclass B:\n    def __init__(self, b):\n        self.b = b\n";
+        std::fs::write(dir.join("m.py"), v1).expect("write");
+        git(&["add", "m.py"]);
+        git(&["commit", "-qm", "one"]);
+        git(&["tag", "v1"]);
+        let root = dir.to_string_lossy().into_owned();
+        let ix = crate::testing::index();
+        let w = ix.db.write();
+        w.execute("INSERT INTO repos VALUES (?, 'app', '', '', 0)", [&root]).expect("repo");
+        for (id, start, text) in [(1, 1, "class A:\n    def __init__(self, a):\n        self.a = a"),
+                                  (2, 5, "class B:"), (3, 6, "    def __init__(self, b):\n        self.b = b")] {
+            w.execute("INSERT INTO code_chunks (id, repo, path, dir, start, end, text, authors, wt) VALUES (?, ?, 'm.py', '', ?, ?, ?, '{}', '')",
+                      rusqlite::params![id, root, start, start + text.matches('\n').count() as i64, text]).expect("chunk");
+        }
+        drop(w);
+        let at = ix.read_code_at("code:3", "v1", 2000, false).expect("read");
+        assert_eq!(at["lines"], json!([6, 7]));
+        assert_eq!(at["same_as_indexed"], true);
+        assert!(ix.read_code_at("code:3", "-x", 2000, false).is_err());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn quotes_as_python() {
@@ -408,5 +606,25 @@ mod tests {
         assert!(ix.read_item("bogus", 100).is_err());
         assert_eq!(ix.read_item("person:Sam Lee", 100).expect("person")["kind"], "person");
         assert!(ix.open_item("person:x", "launch", 8765).is_err());
+    }
+
+    #[test]
+    fn a_code_read_goes_on_into_the_next_chunks_when_asked() {
+        let ix = crate::testing::index();
+        let w = ix.db.write();
+        for (id, start, text, wt) in [(1, 1, "class AttributeMapping:\n    id: int", ""), (2, 3, "MAPPINGS = [\n    AttributeMapping(1),\n]", ""),
+                                      (3, 6, "def build():\n    return MAPPINGS", ""), (4, 3, "OTHER = []", "/w/app-wt")] {
+            w.execute("INSERT INTO code_chunks (id, repo, path, dir, start, end, text, authors, wt) \
+                       VALUES (?, '/w/app', 'build.py', '', ?, ?, ?, '{}', ?)",
+                      rusqlite::params![id, start, start + text.matches('\n').count() as i64, text, wt]).expect("chunk");
+        }
+        drop(w);
+        let one = ix.read_item("code:1", 1000).expect("read");
+        assert_eq!(one["lines"], json!([1, 2]));
+        let more = ix.read_item_on("code:1", 1000, true).expect("read");
+        assert_eq!(more["lines"], json!([1, 7]));
+        assert!(more["text"].as_str().is_some_and(|t| t.contains("MAPPINGS = [") && !t.contains("OTHER")));
+        let short = ix.read_item_on("code:1", 80, true).expect("read");
+        assert_eq!(short["lines"], json!([1, 5]));
     }
 }

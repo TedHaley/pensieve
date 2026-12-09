@@ -36,7 +36,7 @@ const USAGE_BACKFILL: &str = "usage_backfill_v1";
 /// Words that every agent session has, so they name no topic.
 const TOPIC_STOP: [&str; 12] = ["memory", "memories", "user", "assistant", "session", "sessions", "agent", "claude",
     "codex", "conversation", "chat", "file"];
-const ENGLISH_STOP: &str = "a about above across after afterwards again against all almost alone along already also \
+pub(crate) const ENGLISH_STOP: &str ="a about above across after afterwards again against all almost alone along already also \
 although always am among amongst amoungst amount an and another any anyhow anyone anything anyway anywhere are around \
 as at back be became because become becomes becoming been before beforehand behind being below beside besides between \
 beyond bill both bottom but by call can cannot cant co con could couldnt cry de describe detail do done down due \
@@ -61,9 +61,22 @@ pub struct Indexed {
     pub id: String,
     pub mcp: Vec<Value>,
     pub at: String,
+    /// The session's working folder.
+    pub project: String,
+    /// The git branch of its last turn that names one.
+    pub branch: Option<String>,
+    /// The memory topic files the session's tools read or changed: (path, `parsers::READ` | `EDITED` |
+    /// `DELETED`, through a Bash command).
+    pub memory: Vec<(String, u8, bool)>,
+    /// (path, transcript time) of each read of a memory topic file.
+    pub memory_reads: Vec<(String, String)>,
 }
 
 type Listener = Box<dyn Fn(&Indexed) + Send + Sync>;
+/// Called with each memory file that changed or is gone, before the index changes (the app stores its version).
+type MemoryHook = std::sync::Arc<dyn Fn(&Index, &Path) + Send + Sync>;
+/// A memory file that changed less than this ago waits (the watch's per-path debounce).
+const MEMORY_DEBOUNCE: f64 = 0.5;
 
 #[derive(Default)]
 struct Inner {
@@ -81,6 +94,9 @@ pub struct State {
     sync: Mutex<()>,
     layout: Mutex<()>,
     listeners: Mutex<Vec<Listener>>,
+    memory_hook: Mutex<Option<MemoryHook>>,
+    /// A memory was indexed: the memory cache is built again before the sync returns.
+    mem_dirty: AtomicBool,
     /// Sessions being indexed now: {name, root, done, total: null}, for /api/syncing.
     pub progress: Mutex<Option<Value>>,
     /// The last `sync_files` ran out of its time budget with sessions left.
@@ -154,14 +170,27 @@ pub fn discover(cfg: &Config) -> Vec<(String, PathBuf)> {
             }
         }
         if name == "claude" {
-            for p in glob(&root, MEMORY_GLOB) {
-                if p.is_file() && p.file_name().is_some_and(|n| n != "MEMORY.md") {
-                    out.push((name.clone(), p));
-                }
-            }
+            out.extend(memory_files_in(&root).into_iter().map(|p| (name.clone(), p)));
         }
     }
     out
+}
+
+/// The memory topic files under one Claude Code projects folder (crate::memory::is_topic_file).
+pub fn memory_files_in(root: &Path) -> Vec<PathBuf> {
+    glob(root, MEMORY_GLOB).into_iter().filter(|p| p.is_file() && crate::memory::is_topic_file(p)).collect()
+}
+
+/// The Claude Code projects folders that are on.
+pub fn claude_roots(cfg: &Config) -> Vec<PathBuf> {
+    cfg.session_sources().into_iter()
+        .filter(|(sid, name, _, _)| name == "claude" && cfg.enabled(sid) && cfg.enabled("agents/claude"))
+        .map(|s| s.2).collect()
+}
+
+/// Every memory topic file in the Claude Code projects folders that are on.
+pub fn memory_files(cfg: &Config) -> Vec<PathBuf> {
+    claude_roots(cfg).iter().filter(|r| r.exists()).flat_map(|r| memory_files_in(r)).collect()
 }
 
 /// Exchanges (a user turn and the replies after it), each split on paragraph boundaries into chunks of at most
@@ -408,6 +437,9 @@ impl Index {
                 lock(&st.inner).waiting.insert(p);
                 continue;
             }
+            if crate::memory::is_topic_file(&path) {
+                self.memory_changed(&path);
+            }
             if self.index_one(&cfg, &source, &path, stat, log) {
                 touched += 1;
                 if touched >= 5 {
@@ -422,7 +454,57 @@ impl Index {
             }
         }
         *lock(&st.progress) = None;
+        self.rebuild_if_dirty();
         touched
+    }
+
+    /// Call `f` with each memory file that changed or is gone, before the index changes. The app stores its
+    /// version there (spec 6.4).
+    pub fn on_memory_change(&self, f: impl Fn(&Index, &Path) + Send + Sync + 'static) {
+        *lock(&self.sessions.memory_hook) = Some(std::sync::Arc::new(f));
+    }
+
+    fn memory_changed(&self, path: &Path) {
+        let hook = lock(&self.sessions.memory_hook).clone();
+        if let Some(f) = hook {
+            f(self, path);
+        }
+    }
+
+    fn rebuild_if_dirty(&self) {
+        if self.sessions.mem_dirty.swap(false, Ordering::SeqCst) {
+            self.memory_rebuild();
+        }
+    }
+
+    /// One memory file that the watch saw change: its version is stored (the hook), then it is indexed, or its
+    /// rows are removed when it is gone. No ACTIVE_SECONDS wait: memory files are small and written once. A path
+    /// seen less than MEMORY_DEBOUNCE ago waits for the next pass.
+    fn sync_memory_path(&self, cfg: &Config, p: &str, log: &dyn Fn(&str)) -> bool {
+        let path = Path::new(p);
+        let Some(stat) = file_stat(path).filter(|_| path.is_file()) else {
+            self.memory_changed(path);
+            let ids: Vec<String> = self.db.read(|c| {
+                c.prepare("SELECT id FROM sessions WHERE path = ? AND id LIKE 'claude:memory/%'")?
+                    .query_map([p], |r| r.get::<_, String>(0))?.collect()
+            }).unwrap_or_default();
+            if ids.is_empty() {
+                return false;
+            }
+            log(&format!("removed {} deleted memory file", ids.len()));
+            return self.delete_sessions(&ids) > 0;
+        };
+        let since = store::now() - lock(&self.sessions.inner).indexed_at.get(p).copied().unwrap_or(0.0);
+        if since < MEMORY_DEBOUNCE {
+            lock(&self.sessions.inner).waiting.insert(p.to_string());
+            self.sessions.deferred.store(true, Ordering::Relaxed);
+            return false;
+        }
+        self.memory_changed(path);
+        let row: Option<(f64, i64)> = self.db.read(|c| c.query_row(
+            "SELECT mtime, size FROM sessions WHERE path=?", [p],
+            |r| Ok((r.get::<_, Option<f64>>(0)?.unwrap_or(0.0), r.get::<_, Option<i64>>(1)?.unwrap_or(0)))).optional()).ok().flatten();
+        row != Some(stat) && self.index_one(cfg, "claude", path, stat, log)
     }
 
     /// Index these transcripts now (the ones the file watch saw change), without the sweep of every folder. A
@@ -435,11 +517,19 @@ impl Index {
         let roots: Vec<(String, PathBuf, String)> = cfg.session_sources().into_iter()
             .filter(|(sid, name, _, _)| cfg.enabled(sid) && cfg.enabled(&format!("agents/{name}")))
             .map(|(_, n, r, p)| (n, r, p)).collect();
+        let claude: Vec<String> = claude_roots(&cfg).iter().map(|r| format!("{}/", r.to_string_lossy())).collect();
         let mut all: BTreeSet<String> = paths.iter().cloned().collect();
         all.extend(std::mem::take(&mut lock(&st.inner).waiting));
         let mut touched = 0;
         for p in all {
             let path = PathBuf::from(&p);
+            let memory = claude.iter().any(|r| p.starts_with(r.as_str()) && glob_match(&p[r.len()..], MEMORY_GLOB));
+            if memory {
+                if crate::memory::is_topic_file(&path) {
+                    touched += self.sync_memory_path(&cfg, &p, log) as usize;
+                }
+                continue;
+            }
             let hit = roots.iter().find(|(_, r, pat)| {
                 let r = r.to_string_lossy();
                 p.starts_with(&format!("{r}/")) && glob_match(&p[r.len() + 1..], pat)
@@ -462,6 +552,7 @@ impl Index {
             }
             touched += self.index_one(&cfg, name, &path, stat, log) as usize;
         }
+        self.rebuild_if_dirty();
         touched
     }
 
@@ -491,6 +582,13 @@ impl Index {
                 false
             }
         }
+    }
+
+    /// Index one file now, outside a sync. The watch's debounce counts it as indexed.
+    pub(crate) fn index_session_now(&self, cfg: &Config, source: &str, path: &Path, stat: (f64, i64)) -> Result<bool, String> {
+        let out = self.index_session(cfg, source, path, stat);
+        lock(&self.sessions.inner).indexed_at.insert(path.to_string_lossy().into_owned(), store::now());
+        out
     }
 
     fn index_session(&self, cfg: &Config, source: &str, path: &Path, stat: (f64, i64)) -> Result<bool, String> {
@@ -563,7 +661,10 @@ impl Index {
         }).map_err(|e| e.to_string())?;
         self.session_vecs.remove_many(&stale);
         self.session_vecs.add(&ids.into_iter().zip(vecs).collect::<Vec<_>>());
-        if !s.id.contains(":memory/") {
+        if s.id.contains(":memory/") {
+            // its type or date may have changed with the same chunk text
+            self.sessions.mem_dirty.store(true, Ordering::SeqCst);
+        } else {
             self.store_exchanges(&s).map_err(|e| e.to_string())?;
         }
         let mcp = if s.mcp.len() > mcp_done && cfg.enabled(&format!("connections/{SESSIONS_CONNECTION}")) {
@@ -571,7 +672,12 @@ impl Index {
         } else {
             Vec::new()
         };
-        let done = Indexed { id: s.id.clone(), mcp, at: if s.updated.is_empty() { s.started.clone() } else { s.updated.clone() } };
+        let memory: Vec<(String, u8, bool)> = s.touched.iter()
+            .filter(|(p, _)| p.contains("/.claude/projects/") && crate::memory::is_topic_file(Path::new(p.as_str())))
+            .map(|(p, e)| (p.clone(), *e, s.bash_touched.contains(p))).collect();
+        let done = Indexed { id: s.id.clone(), mcp, at: if s.updated.is_empty() { s.started.clone() } else { s.updated.clone() },
+                             project: s.project.clone(), branch: s.turn_branch.last().map(|b| b.1.clone()), memory,
+                             memory_reads: s.memory_reads.clone() };
         for f in lock(&self.sessions.listeners).iter() {
             f(&done);
         }
@@ -627,13 +733,18 @@ impl Index {
 
     /// Drop memory files that were deleted: a deleted memory was usually wrong or out of date.
     fn purge_memories(&self, log: &dyn Fn(&str)) -> usize {
-        let gone: Vec<String> = self.db.read(|c| {
+        let gone: Vec<(String, String)> = self.db.read(|c| {
             let mut st = c.prepare("SELECT id, path FROM sessions WHERE id LIKE 'claude:memory/%'")?;
             let r = st.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?.unwrap_or_default())))?
-                .flatten().filter(|(_, p)| !Path::new(p).exists()).map(|x| x.0).collect();
+                .flatten().filter(|(_, p)| !Path::new(p).exists()).collect();
             Ok(r)
         }).unwrap_or_default();
-        let n = self.delete_sessions(&gone);
+        for (_, p) in &gone {
+            if !p.is_empty() {
+                self.memory_changed(Path::new(p));
+            }
+        }
+        let n = self.delete_sessions(&gone.into_iter().map(|x| x.0).collect::<Vec<_>>());
         if n > 0 {
             log(&format!("removed {n} deleted memory files"));
         }
@@ -656,6 +767,9 @@ impl Index {
             if let Ok(ids) = res {
                 self.session_vecs.remove_many(&ids);
             }
+        }
+        if sids.iter().any(|s| s.starts_with(crate::memory::ID_PREFIX)) {
+            self.memory_rebuild();
         }
         sids.len()
     }
@@ -1153,6 +1267,49 @@ mod tests {
         let p = proj.join("a.jsonl").to_string_lossy().into_owned();
         assert_eq!(ix.sync_session_paths(&[p], &|_| {}), 1);
         assert_eq!(ix.api_session("claude:a")["turns"].as_array().map(|a| a.len()), Some(2));
+        let _ = std::fs::remove_dir_all(home);
+    }
+
+    #[test]
+    fn the_watch_indexes_memory_files_in_one_pass() {
+        let home = std::env::temp_dir().join(format!("sessions-memwatch-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&home);
+        let mem = home.join(".claude/projects/-work-app/memory");
+        std::fs::create_dir_all(&mem).unwrap();
+        let ix = Index::memory(std::sync::Arc::new(crate::testing::Words(64)), Config::new(json!({}), home.clone())).unwrap();
+        let seen: std::sync::Arc<Mutex<Vec<String>>> = Default::default();
+        let s2 = seen.clone();
+        ix.on_memory_change(move |_, p| lock(&s2).push(p.file_name().unwrap().to_string_lossy().into_owned()));
+        let path = |n: &str| mem.join(n).to_string_lossy().into_owned();
+        std::fs::write(mem.join("x.md"), "---\nname: x\ndescription: rotate signing keys yearly\n---\nRotate them in January.").unwrap();
+        std::fs::write(mem.join("MEMORY.md"), "- [x](x.md) — rotate\n").unwrap();
+        std::fs::write(mem.join(".x.pensieve-1-0.tmp"), "partial").unwrap();
+        std::fs::write(mem.join(".y.md"), "---\nname: y\n---\nhidden").unwrap();
+
+        // one pass, no ACTIVE_SECONDS wait; MEMORY.md and dot files are skipped
+        let n = ix.sync_session_paths(&[path("x.md"), path("MEMORY.md"), path(".x.pensieve-1-0.tmp"), path(".y.md")], &|_| {});
+        assert_eq!(n, 1);
+        assert_eq!(*lock(&seen), vec!["x.md"]);
+        assert_eq!(ix.api_session("claude:memory/-work-app/x")["title"], "Memory: rotate signing keys yearly");
+        assert!(ix.session("claude:memory/-work-app/MEMORY").is_none());
+        let c = ix.mem_cache_built().expect("built by the pass");
+        assert!(c.get("claude:memory/-work-app/x").is_some() && c.len() == 1);
+
+        // an edit at once after the index waits (debounce), then goes through
+        std::fs::write(mem.join("x.md"), "---\nname: x\ndescription: rotate signing keys monthly\n---\nRotate them monthly.").unwrap();
+        assert_eq!(ix.sync_session_paths(&[path("x.md")], &|_| {}), 0);
+        assert!(ix.sessions.deferred.load(Ordering::Relaxed));
+        lock(&ix.sessions.inner).indexed_at.clear();
+        assert_eq!(ix.sync_session_paths(&[], &|_| {}), 1);
+        assert_eq!(ix.api_session("claude:memory/-work-app/x")["title"], "Memory: rotate signing keys monthly");
+
+        // a delete removes the rows and the cache entry, and the hook sees the path first
+        std::fs::remove_file(mem.join("x.md")).unwrap();
+        lock(&seen).clear();
+        assert_eq!(ix.sync_session_paths(&[path("x.md")], &|_| {}), 1);
+        assert_eq!(*lock(&seen), vec!["x.md"]);
+        assert!(ix.session("claude:memory/-work-app/x").is_none());
+        assert!(ix.mem_cache_built().unwrap().is_empty());
         let _ = std::fs::remove_dir_all(home);
     }
 

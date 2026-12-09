@@ -58,6 +58,9 @@ When the user asks for one piece of work, or for the details of a number, show t
 - **Links:** the pull requests, the tickets, then at most 3 files;
 - the `resume` command in a code block, if `resume` is not null.
 
+The state of a thought comes from evidence first (PRs, tickets). A `state (agent, <date>)` line from `record_state`
+adds the next step or a blocker; say its date. For saved memories, call `memory` (skill pensieve-memory).
+
 ## Do not guess
 
 - Show only links that the card holds. Do not make a URL from a ticket key or a PR number.
@@ -104,6 +107,20 @@ name, and Pensieve keeps it.
 - After `recall`, if the card's `named` is false and its `name` does not tell what the work is, call `name_thought`
   with 3 to 6 words in the user's words. You know the full context then.
 - Do not give names to thoughts that you know only from their cards.
+
+## Check earlier decisions
+
+1. Before you recommend a design, a threshold, a table, a library, a rule or an approach, call `decisions` with the
+   topic ("retry policy for webhooks"). Also call it before you decide again something that the user may have
+   decided before.
+2. It returns rows from the user's other sessions and their Claude memory files, newest first. Each row has what the
+   user asked, the part of the reply about the topic, and a `pensieve://session/` link. The session that runs now is
+   left out. "No earlier decisions" means that no session is about the topic.
+3. If a row agrees with your plan, go on. If a row conflicts with your plan, name it with its date and link, say how
+   it differs, and ask the user which one holds. Do not choose for the user.
+4. For the full context of a row, call `recall` with its link.
+
+`pensieve decisions <topic>` prints the same in a terminal.
 
 ## In a terminal
 

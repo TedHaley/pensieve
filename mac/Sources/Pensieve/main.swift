@@ -35,6 +35,34 @@ enum Daemon {
         let n = { (k: String) in (s[k] as? Int) ?? 0 }
         return "Running · \(n("sessions")) sessions · \(n("thoughts")) thoughts · \(n("repos")) repos"
     }
+
+    /// One window of /stats in one line:
+    /// "Last week · 42 queries · tokens ~31k saved, ~11k spent · time ~9 min saved, ~2 min spent".
+    static func statsLine(_ label: String, _ w: [String: Any]?) -> String {
+        let n = { (k: String) in (w?[k] as? Int) ?? 0 }
+        // lookups only: read, list_repos and name_thought calls are not queries and earn no saving
+        let lookups = n("lookups")
+        if lookups == 0 { return "\(label) · no queries" }
+        return "\(label) · \(lookups) \(lookups == 1 ? "query" : "queries")"
+            + " · tokens ~\(tokens(n("tokens_saved"))) saved, ~\(tokens(n("tokens_spent"))) spent"
+            + " · time ~\(duration(n("seconds_saved"))) saved, ~\(duration(n("seconds_spent"))) spent"
+    }
+
+    static func tokens(_ t: Int) -> String {
+        switch t {
+        case ..<1_000: return "\(t)"
+        case ..<1_000_000: return String(format: t < 10_000 ? "%.1fk" : "%.0fk", Double(t) / 1_000)
+        default: return String(format: "%.1fM", Double(t) / 1_000_000)
+        }
+    }
+
+    static func duration(_ s: Int) -> String {
+        switch s {
+        case ..<60: return "\(s) s"
+        case ..<3_600: return "\(s / 60) min"
+        default: return String(format: "%.1f h", Double(s) / 3_600)
+        }
+    }
 }
 
 /// The `pensieve` program: in the app when build.sh put it there, else the copy that install made.
@@ -114,6 +142,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(note(Daemon.statusLine(status)))
         if let busy = status?["busy"] as? [String], !busy.isEmpty {
             menu.addItem(note("Indexing: \(busy.joined(separator: ", "))"))
+        }
+        // A daemon older than /stats answers "not found": it has no "day", and the menu shows no stats.
+        if status != nil, let stats = Daemon.call("stats"), stats["day"] != nil {
+            menu.addItem(.separator())
+            menu.addItem(note("Query stats (estimated savings)"))
+            for (key, label) in [("day", "Last day"), ("week", "Last week"), ("month", "Last month")] {
+                menu.addItem(note(Daemon.statsLine(label, stats[key] as? [String: Any])))
+            }
         }
         menu.addItem(.separator())
         menu.addItem(action("Settings…", #selector(openSettings), key: ","))

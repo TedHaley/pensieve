@@ -3,11 +3,12 @@
 //! Transcripts are append-only JSONL: `parse_from` reads only the lines written after an earlier parse, and a last
 //! line without its newline is left for the next read.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::io::{BufRead, BufReader, Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{LazyLock, Mutex};
 
+use regex::Regex;
 use serde_json::Value;
 
 use crate::tokens;
@@ -30,8 +31,14 @@ pub struct Session {
     /// (index in `turns`, absolute path) of each tool call on a file. The index is that of the last turn before
     /// the call, because a reply that holds only tool calls adds no turn.
     pub turn_files: Vec<(usize, String)>,
-    /// Absolute path -> whether a tool edited it (else it only read it).
-    pub touched: BTreeMap<String, bool>,
+    /// Absolute path -> what the session's tools did to it: READ, EDITED or DELETED (the highest seen). This is
+    /// `session_files.edited`.
+    pub touched: BTreeMap<String, u8>,
+    /// The memory files of `touched` that a Bash command, not a file tool, read or changed.
+    pub bash_touched: BTreeSet<String>,
+    /// (path, transcript time) of each read of a Claude memory topic file, by a file tool or a Bash command, when the
+    /// transcript line has a time.
+    pub memory_reads: Vec<(String, String)>,
     /// `[full MCP tool name, input, result content]` of each MCP call that did not fail.
     pub mcp: Vec<Value>,
     /// Bytes of the transcript read so far: whole lines only.
@@ -157,13 +164,99 @@ fn add(s: &mut Session, role: &str, text: &str, ts: &str) {
 const EDIT_TOOLS: [&str; 7] = ["edit", "write", "multiedit", "notebookedit", "write_file", "replace", "apply_patch"];
 const PATH_KEYS: [&str; 4] = ["file_path", "absolute_path", "notebook_path", "path"];
 
-fn note_tool(s: &mut Session, name: &str, args: Option<&Value>) {
+/// Values of `session_files.edited`. Readers that test `edited = 1` or `edited != 0` keep their meaning: a delete
+/// (2) is a change too.
+pub const READ: u8 = 0;
+pub const EDITED: u8 = 1;
+pub const DELETED: u8 = 2;
+
+/// A Claude memory file named in a shell command: `~`, `$HOME`, `${HOME}` or `/Users/<name>`, then
+/// `/.claude/projects/<folder>/memory/<file>.md`.
+static MEMORY_PATH: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r#"(~|\$HOME|\$\{HOME\}|/Users/[^/\s'"]+)(/\.claude/projects/[^/\s'"]+/memory/[^/\s'"*?\[]+\.md)"#).expect("regex")
+});
+
+/// The home folder of a transcript at `<home>/.claude/projects/<folder>/<file>`, else the user's.
+fn home_of(transcript: &str) -> PathBuf {
+    Path::new(transcript).ancestors().find(|a| a.file_name().is_some_and(|n| n == ".claude"))
+        .and_then(Path::parent).map(Path::to_path_buf).unwrap_or_else(store::home)
+}
+
+/// The memory files a shell command reads or changes, with READ, EDITED or DELETED (spec 6.5). Each part of the
+/// command between `&&`, `||`, `;`, `|` and line ends counts alone: a path right after `>` or `>>` is written;
+/// else the part's command says: `rm` deletes; `tee` and `sed -i` write; `mv` writes its last path and deletes
+/// the others; `cp` writes its last path and reads the others; `cat`, `head`, `tail`, `less`, `more`, `grep`, `rg`
+/// and `sed` read. A path that another command names is not counted.
+pub fn bash_memory_paths(command: &str, home: &Path) -> Vec<(String, u8)> {
+    let mut out: Vec<(String, u8)> = Vec::new();
+    for part in command.split(['\n', ';', '|', '&']) {
+        let words: Vec<&str> = part.split_whitespace().skip_while(|w| w.contains('=') || *w == "sudo" || *w == "command").collect();
+        let cmd = words.first().map(|w| w.rsplit('/').next().unwrap_or(w)).unwrap_or("");
+        for m in MEMORY_PATH.captures_iter(part) {
+            let whole = m.get(0).expect("match");
+            let before = part[..whole.start()].trim_end().trim_end_matches(['"', '\'']).trim_end();
+            let last = part[whole.end()..].trim_start_matches(['"', '\'']).trim().is_empty();
+            let what = if before.ends_with('>') {
+                Some(EDITED)
+            } else {
+                match cmd {
+                    "rm" | "unlink" => Some(DELETED),
+                    "tee" => Some(EDITED),
+                    "sed" if words.iter().any(|w| w.starts_with("-i") || *w == "--in-place") => Some(EDITED),
+                    "mv" => Some(if last { EDITED } else { DELETED }),
+                    "cp" => Some(if last { EDITED } else { READ }),
+                    "cat" | "head" | "tail" | "less" | "more" | "grep" | "rg" | "sed" => Some(READ),
+                    _ => None,
+                }
+            };
+            let Some(what) = what else { continue };
+            let root = match &m[1] {
+                r if r.starts_with("/Users/") => PathBuf::from(r),
+                _ => home.to_path_buf(),
+            };
+            let path = format!("{}{}", root.to_string_lossy().trim_end_matches('/'), &m[2]);
+            match out.iter_mut().find(|(p, _)| *p == path) {
+                Some(e) => e.1 = e.1.max(what),
+                None => out.push((path, what)),
+            }
+        }
+    }
+    out
+}
+
+fn note_memory_read(s: &mut Session, path: &str, ts: &str) {
+    let at = (path.to_string(), ts.to_string());
+    if !ts.is_empty() && path.contains("/.claude/projects/") && crate::memory::is_topic_file(Path::new(path))
+        && !s.memory_reads.contains(&at) {
+        s.memory_reads.push(at);
+    }
+}
+
+fn note_tool(s: &mut Session, name: &str, args: Option<&Value>, ts: &str) {
     let Some(args) = args.filter(|a| a.is_object()) else { return };
-    let edited = EDIT_TOOLS.contains(&name.to_lowercase().as_str());
+    let lower = name.to_lowercase();
+    if lower == "bash" {
+        let cmd = args.get("command").and_then(Value::as_str).unwrap_or("");
+        if cmd.contains("/.claude/projects/") {
+            for (p, what) in bash_memory_paths(cmd, &home_of(&s.path)) {
+                if what == READ {
+                    note_memory_read(s, &p, ts);
+                }
+                let e = s.touched.entry(p.clone()).or_insert(READ);
+                *e = (*e).max(what);
+                s.bash_touched.insert(p);
+            }
+        }
+        return;
+    }
+    let edited = if EDIT_TOOLS.contains(&lower.as_str()) { EDITED } else { READ };
     for k in PATH_KEYS {
         if let Some(v) = args.get(k).and_then(Value::as_str).filter(|v| v.starts_with('/')) {
-            let e = s.touched.entry(v.to_string()).or_insert(false);
-            *e = *e || edited;
+            if edited == READ {
+                note_memory_read(s, v, ts);
+            }
+            let e = s.touched.entry(v.to_string()).or_insert(READ);
+            *e = (*e).max(edited);
             let at = (s.turns.len().saturating_sub(1), v.to_string());
             if s.turn_files.last() != Some(&at) {
                 s.turn_files.push(at);
@@ -210,7 +303,7 @@ fn parse_claude(path: &Path, mut s: Session) -> std::io::Result<Session> {
                     match str_of(b, "type") {
                         "tool_use" => {
                             let name = str_of(b, "name").to_string();
-                            note_tool(&mut s, &name, b.get("input"));
+                            note_tool(&mut s, &name, b.get("input"), str_of(&d, "timestamp"));
                             if name.starts_with("mcp__") {
                                 let input = b.get("input").filter(|v| truthy(Some(v))).cloned()
                                     .unwrap_or_else(|| Value::Object(Default::default()));
@@ -260,7 +353,7 @@ fn parse_qwen(path: &Path, mut s: Session) -> std::io::Result<Session> {
         let parts = d.get("message").and_then(|m| m.get("parts")).and_then(Value::as_array).unwrap_or(&empty);
         for p in parts {
             if let Some(fc) = p.get("functionCall").filter(|v| truthy(Some(v))) {
-                note_tool(&mut s, str_of(fc, "name"), fc.get("args"));
+                note_tool(&mut s, str_of(fc, "name"), fc.get("args"), str_of(&d, "timestamp"));
             }
         }
         let text = parts.iter().filter(|p| p.is_object() && !truthy(p.get("thought")))
@@ -297,7 +390,7 @@ fn parse_codex(path: &Path, mut s: Session) -> std::io::Result<Session> {
 static PROJECTS: Mutex<Option<HashMap<PathBuf, String>>> = Mutex::new(None);
 
 /// The working folder of a Claude Code project folder, from the cwd in its newest transcripts, else from its name.
-fn project_of(folder: &Path) -> String {
+pub fn project_of(folder: &Path) -> String {
     if let Some(p) = PROJECTS.lock().ok().and_then(|g| g.as_ref().and_then(|m| m.get(folder).cloned())) {
         return p;
     }
@@ -375,30 +468,16 @@ fn mtime(path: &Path) -> f64 {
 /// One Claude Code memory file (a fact, decision or preference that outlives its session) as a one-turn session.
 pub fn parse_memory(path: &Path) -> std::io::Result<Session> {
     let text = String::from_utf8_lossy(&std::fs::read(path)?).into_owned();
-    let mut meta: HashMap<&str, String> = HashMap::new();
-    let mut body = text.as_str();
-    if let Some(rest) = text.strip_prefix("---\n") {
-        if let Some((head, after)) = rest.split_once("\n---\n") {
-            body = after;
-            for ln in head.lines() {
-                let ln = ln.trim();
-                let (k, v) = ln.split_once(':').unwrap_or((ln, ""));
-                let v = v.trim();
-                if ["name", "description", "modified"].contains(&k) && !v.is_empty() {
-                    let v = v.trim_matches(|c| c == '"' || c == '\'');
-                    meta.insert(if k == "name" { "name" } else if k == "description" { "description" } else { "modified" }, v.to_string());
-                }
-            }
-        }
-    }
-    let ts = meta.get("modified").cloned().unwrap_or_else(|| iso_utc(mtime(path)));
+    let m = crate::memfile::parse(&text);
+    let body = m.body(&text);
+    let ts = m.modified.clone().unwrap_or_else(|| iso_utc(mtime(path)));
     let folder = path.parent().and_then(Path::parent).unwrap_or(Path::new("/"));
     let stem = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
     let fname = folder.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
-    let label = meta.get("description").or(meta.get("name")).cloned().unwrap_or_else(|| stem.clone());
+    let label = m.description.clone().or(m.name.clone()).unwrap_or_else(|| stem.clone());
     let title: String = format!("Memory: {label}").chars().take(120).collect();
-    let name = meta.get("name").cloned().unwrap_or_else(|| stem.clone());
-    let desc = meta.get("description").cloned().unwrap_or_default();
+    let name = m.name.clone().unwrap_or_else(|| stem.clone());
+    let desc = m.description.clone().unwrap_or_default();
     Ok(Session {
         id: format!("claude:memory/{fname}/{stem}"),
         source: "claude".into(),
@@ -471,12 +550,178 @@ mod tests {
         assert_eq!(s.title, "Fix the login bug");
         assert_eq!(s.project, "/work/app");
         assert_eq!(s.turns.len(), 2);
-        assert_eq!(s.touched.get("/work/app/a.py"), Some(&true));
+        assert_eq!(s.touched.get("/work/app/a.py"), Some(&EDITED));
         assert_eq!(tokens::rows(&s.state.tok).len(), 1);
         std::fs::write(&p, format!("{l1}\n{l2}\n{{\"type\":\"ai-title\",\"aiTitle\":\"Login fix\"}}\n")).unwrap();
         let s = parse_from("claude", &p, Some(s)).unwrap();
         assert_eq!(s.title, "Login fix");
         assert_eq!(s.turns.len(), 2);
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn bash_commands_on_memory_files() {
+        let home = Path::new("/Users/me");
+        let p = |f: &str| format!("/Users/me/.claude/projects/-Users-me-app/memory/{f}.md");
+        let other = "/Users/other/.claude/projects/-x/memory/y.md";
+        let table: Vec<(&str, Vec<(String, u8)>)> = vec![
+            ("echo '- more' >> ~/.claude/projects/-Users-me-app/memory/a.md", vec![(p("a"), EDITED)]),
+            ("printf x > \"$HOME/.claude/projects/-Users-me-app/memory/a.md\"", vec![(p("a"), EDITED)]),
+            ("echo x | tee -a ${HOME}/.claude/projects/-Users-me-app/memory/a.md >/dev/null", vec![(p("a"), EDITED)]),
+            ("sed -i '' 's/old/new/' ~/.claude/projects/-Users-me-app/memory/a.md", vec![(p("a"), EDITED)]),
+            ("sed -n '1,20p' ~/.claude/projects/-Users-me-app/memory/a.md", vec![(p("a"), READ)]),
+            ("mv ~/.claude/projects/-Users-me-app/memory/a.md ~/.claude/projects/-Users-me-app/memory/b.md",
+             vec![(p("a"), DELETED), (p("b"), EDITED)]),
+            ("cp /tmp/draft.md ~/.claude/projects/-Users-me-app/memory/b.md", vec![(p("b"), EDITED)]),
+            ("cp ~/.claude/projects/-Users-me-app/memory/a.md /tmp/x.md", vec![(p("a"), READ)]),
+            ("rm -f ~/.claude/projects/-Users-me-app/memory/a.md", vec![(p("a"), DELETED)]),
+            ("cat ~/.claude/projects/-Users-me-app/memory/a.md && head -5 $HOME/.claude/projects/-Users-me-app/memory/b.md",
+             vec![(p("a"), READ), (p("b"), READ)]),
+            ("grep -n hive /Users/other/.claude/projects/-x/memory/y.md", vec![(other.to_string(), READ)]),
+            ("cat ~/.claude/projects/-Users-me-app/memory/a.md; rm ~/.claude/projects/-Users-me-app/memory/a.md", vec![(p("a"), DELETED)]),
+            ("cat > ~/.claude/projects/-Users-me-app/memory/c.md <<'EOF'\nbody\nEOF", vec![(p("c"), EDITED)]),
+            // memory/ folders outside ~/.claude/projects are not Claude memory
+            ("cat ~/notes/memory/a.md /work/app/memory/b.md", vec![]),
+            // ls neither reads nor changes the text
+            ("ls ~/.claude/projects/-Users-me-app/memory/a.md", vec![]),
+            // a glob names no one file
+            ("cat ~/.claude/projects/-Users-me-app/memory/*.md", vec![]),
+        ];
+        for (cmd, want) in table {
+            assert_eq!(bash_memory_paths(cmd, home), want, "{cmd}");
+        }
+    }
+
+    #[test]
+    fn a_transcript_records_bash_reads_and_deletes_of_memory_files() {
+        let home = std::env::temp_dir().join(format!("parsers-bash-{}", std::process::id()));
+        let dir = home.join(".claude/projects/-w-app");
+        std::fs::create_dir_all(&dir).unwrap();
+        let p = dir.join("s1.jsonl");
+        let mem = |f: &str| home.join(format!(".claude/projects/-w-app/memory/{f}.md")).to_string_lossy().into_owned();
+        let tool = |name: &str, input: Value| serde_json::json!({"type": "assistant", "timestamp": "2026-12-08T00:01:00Z",
+            "message": {"content": [{"type": "tool_use", "name": name, "input": input}]}}).to_string();
+        let lines = [
+            r#"{"type":"user","cwd":"/w/app","timestamp":"2026-12-08T00:00:00Z","message":{"content":"tidy the memories"}}"#.to_string(),
+            tool("Bash", serde_json::json!({"command": "cat ~/.claude/projects/-w-app/memory/keep.md"})),
+            tool("Bash", serde_json::json!({"command": "rm ~/.claude/projects/-w-app/memory/old.md"})),
+            tool("Read", serde_json::json!({"file_path": mem("read")})),
+            tool("Edit", serde_json::json!({"file_path": mem("keep")})),
+        ];
+        std::fs::write(&p, lines.join("\n") + "\n").unwrap();
+        let s = parse("claude", &p).unwrap();
+        assert_eq!(s.touched.get(&mem("keep")), Some(&EDITED), "the Edit raises the Bash read");
+        assert_eq!(s.touched.get(&mem("old")), Some(&DELETED));
+        assert_eq!(s.touched.get(&mem("read")), Some(&READ));
+        assert!(s.bash_touched.contains(&mem("old")) && !s.bash_touched.contains(&mem("read")));
+        // each read with its own line's time; edits and deletes are not reads
+        let at = "2026-12-08T00:01:00Z".to_string();
+        assert_eq!(s.memory_reads, vec![(mem("keep"), at.clone()), (mem("read"), at)]);
+        let _ = std::fs::remove_dir_all(home);
+    }
+
+    /// The memory reader before memfile.rs (2026-12-08), kept to show that the new reader gives the same chunk
+    /// text, title and time, so that no memory is embedded again. Returns (chunk text, title, modified or "").
+    fn old_memory_text(path: &Path) -> (String, String, String) {
+        let text = String::from_utf8_lossy(&std::fs::read(path).unwrap()).into_owned();
+        let mut meta: HashMap<&str, String> = HashMap::new();
+        let mut body = text.as_str();
+        if let Some(rest) = text.strip_prefix("---\n")
+            && let Some((head, after)) = rest.split_once("\n---\n") {
+            body = after;
+            for ln in head.lines() {
+                let ln = ln.trim();
+                let (k, v) = ln.split_once(':').unwrap_or((ln, ""));
+                let v = v.trim();
+                if ["name", "description", "modified"].contains(&k) && !v.is_empty() {
+                    let v = v.trim_matches(|c| c == '"' || c == '\'');
+                    meta.insert(if k == "name" { "name" } else if k == "description" { "description" } else { "modified" }, v.to_string());
+                }
+            }
+        }
+        let stem = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+        let label = meta.get("description").or(meta.get("name")).cloned().unwrap_or_else(|| stem.clone());
+        let title: String = format!("Memory: {label}").chars().take(120).collect();
+        let name = meta.get("name").cloned().unwrap_or_else(|| stem.clone());
+        let desc = meta.get("description").cloned().unwrap_or_default();
+        let ts = meta.get("modified").cloned().unwrap_or_default();
+        (format!("{name}: {desc}\n\n{}", body.trim()), title, ts)
+    }
+
+    #[test]
+    fn memory_chunk_text_is_unchanged() {
+        let dir = std::env::temp_dir().join(format!("pensieve-memtext-{}", std::process::id()));
+        let mem = dir.join("-work-app/memory");
+        std::fs::create_dir_all(&mem).unwrap();
+        let files = [
+            ("a", "---\nname: a\ndescription: \"plain\"\nmetadata:\n  type: user\n  modified: 2026-01-01T00:00:00.000Z\n---\n\nBody.\n"),
+            ("b", "---\nname: b\ndescription: bare words\ntype: feedback\n---\nBody\n"),
+            ("c", "no frontmatter\n"),
+            ("d", "---\nname: d\n---\n"),
+        ];
+        for (stem, text) in files {
+            let p = mem.join(format!("{stem}.md"));
+            std::fs::write(&p, text).unwrap();
+            let s = parse_memory(&p).unwrap();
+            let (chunk, title, ts) = old_memory_text(&p);
+            assert_eq!((&s.turns[0].1, &s.title), (&chunk, &title), "{stem}");
+            if !ts.is_empty() {
+                assert_eq!(s.updated, ts);
+            }
+        }
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// Golden run on a copy of real memory files (local only, skipped without the variable):
+    /// PENSIEVE_MEMORY_GOLDEN=<home> reads <home>/.claude/projects/*/memory/*.md. Every file must parse with a
+    /// name, a description and a type, and give the chunk text, title and time of the old reader. A file that the
+    /// old reader read wrongly (a JSON escape in a double-quoted description, kept raw) must differ only there; it is
+    /// listed.
+    #[test]
+    fn memory_golden_corpus() {
+        let Ok(home) = std::env::var("PENSIEVE_MEMORY_GOLDEN") else { return };
+        let mut paths: Vec<PathBuf> = Vec::new();
+        for f in std::fs::read_dir(Path::new(&home).join(".claude/projects")).unwrap().flatten() {
+            for e in std::fs::read_dir(f.path().join("memory")).into_iter().flatten().flatten() {
+                let p = e.path();
+                let n = p.file_name().unwrap().to_string_lossy().into_owned();
+                if n.ends_with(".md") && n != "MEMORY.md" && !n.starts_with('.') {
+                    paths.push(p);
+                }
+            }
+        }
+        paths.sort();
+        let (mut same, mut fixed, mut bad) = (0, Vec::new(), Vec::new());
+        let mut shapes: BTreeMap<String, usize> = BTreeMap::new();
+        for p in &paths {
+            let text = std::fs::read_to_string(p).unwrap();
+            let m = crate::memfile::parse(&text);
+            *shapes.entry(format!("{:?}", m.layout)).or_default() += 1;
+            if m.name.as_deref().unwrap_or("").is_empty() || m.description.as_deref().unwrap_or("").is_empty() || m.mtype.is_none() {
+                bad.push(format!("missing field: {}", p.display()));
+            }
+            let s = parse_memory(p).unwrap();
+            let (chunk, title, ts) = old_memory_text(p);
+            if (s.turns[0].1.as_str(), s.title.as_str()) == (chunk.as_str(), title.as_str()) && (ts.is_empty() || s.updated == ts) {
+                same += 1;
+                continue;
+            }
+            // the old reader kept JSON escapes raw and cut quote marks off both ends of a value: such a file may
+            // differ, but only in its description, and the title must follow the new description
+            let name = m.name.clone().unwrap();
+            let desc = m.description.clone().unwrap_or_default();
+            let old_desc = chunk.strip_prefix(&format!("{name}: ")).and_then(|r| r.split_once("\n\n")).map(|(d, _)| d);
+            let body_same = chunk.split_once("\n\n").map(|(_, b)| b) == s.turns[0].1.split_once("\n\n").map(|(_, b)| b);
+            let title_ok = s.title == format!("Memory: {desc}").chars().take(120).collect::<String>();
+            match old_desc {
+                Some(od) if body_same && title_ok && (ts.is_empty() || s.updated == ts) => fixed.push(format!("{}\n    old {od:?}\n    new {desc:?}", p.display())),
+                _ => bad.push(format!("differs: {}\n  old {chunk:?}\n  new {:?}\n  old title {title:?}\n  new title {:?}", p.display(), s.turns[0].1, s.title)),
+            }
+        }
+        eprintln!("golden: {} files, {same} identical, {} differ only in the description, layouts {shapes:?}", paths.len(), fixed.len());
+        for f in &fixed {
+            eprintln!("  {f}");
+        }
+        assert!(bad.is_empty(), "{}", bad.join("\n"));
     }
 }

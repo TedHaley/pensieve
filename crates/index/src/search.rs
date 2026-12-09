@@ -29,6 +29,8 @@ pub use query::{Query, parse};
 
 /// Chunk corpora in the order a search runs them.
 pub const CORPORA: [&str; 3] = ["file", "code", "session"];
+/// How many code hits, the best first, get excerpt lines.
+const EXCERPTS: usize = 8;
 
 /// A collected document as Markdown (store.db's `documents.markdown`, which the app makes), for read.
 pub type DocMarkdown = Arc<dyn Fn(i64) -> Option<String> + Send + Sync>;
@@ -258,6 +260,7 @@ impl Index {
         lap.lap("embed");
         let roots: Option<Vec<String>> = scope.and_then(|s| s.repos.as_ref()).map(|r| r.iter().cloned().collect());
         let mut code_ranked: HashMap<(String, i64), f64> = HashMap::new();
+        let mut code_extra: HashSet<(String, i64)> = HashSet::new();
         let mut hits = Hits::default();
         let exact_short: Vec<String> = pq.exact.iter().filter(|p| p.chars().count() < 3).cloned().collect();
         for kind in &kinds {
@@ -324,8 +327,10 @@ impl Index {
                     }
                 }
                 let k = if lo.is_some() || hi.is_some() { 2000 } else { 400 };
-                let mut ranked: Vec<(i64, f64)> = self.code_search(&pq.semantic, allow.as_deref(), k, roots.as_deref(), v)
-                    .into_iter().collect();
+                let own = scope.and_then(|s| s.worktree.as_deref());
+                let cr = self.code_ranked(&pq.semantic, allow.as_deref(), k, roots.as_deref(), v, own);
+                code_extra.extend(cr.extra.iter().map(|c| (kind.clone(), *c)));
+                let mut ranked: Vec<(i64, f64)> = cr.scores.into_iter().collect();
                 ranked.sort_by_key(|x| x.0);
                 for (cid, sc) in ranked {
                     hits.put((kind.clone(), cid), Score { sem: Some(sc), ..Default::default() });
@@ -409,7 +414,9 @@ impl Index {
             out.push(Hit {
                 id: r.id.clone(), kind: key.0.clone(), title: r.title.clone(), subtitle: r.subtitle.clone(),
                 path: r.path.clone(), line: r.line, row: Some(key.clone()), score: round4(score), ext: r.ext.clone(),
-                matched: matched.into(), mtime: r.mtime.clone(), key: r.key.clone(), is_dir: r.is_dir,
+                matched: matched.into(), mtime: r.mtime.clone(), is_dir: r.is_dir,
+                // a second definition in a file is its own hit, not a copy of the file's first
+                key: if code_extra.contains(key) { None } else { r.key.clone() },
                 author: r.author.clone(), ..Default::default()
             });
         }
@@ -483,7 +490,7 @@ impl Index {
             x.focus_line = Some(line + off as i64);
             x.chunk_line = Some(line);
             x.line = x.focus_line;
-            if shown < 3 {
+            if shown < EXCERPTS {
                 shown += 1;
                 x.excerpt = Some(lines::excerpt(&r.text, line, &pq.semantic, &pq.exact));
             }
@@ -893,6 +900,66 @@ mod tests {
             .map(|(q, v)| (q.clone(), json!(ix.code_search(q, None, 400, None, v)))).collect();
         eprintln!("{} queries in {:?}", out.len(), t.elapsed());
         std::fs::write(dir.join("rust_code.json"), Value::Object(out).to_string()).expect("write");
+    }
+
+    fn seed_defs(ix: &Index) -> String {
+        let root = std::env::temp_dir().join(format!("index-defs-{}", std::process::id())).to_string_lossy().into_owned();
+        let wt_dir = format!("{root}-wt");
+        let v = |t: &str| crate::vectors::to_blob(&ix.embed_docs(&[t.to_string()], None)[0]);
+        let w = ix.db.write();
+        w.execute("INSERT INTO repos VALUES (?, 'app', '', '', 0)", [&root]).expect("repo");
+        let code = [
+            (1, "src/unify.py", 1, "def pick(rows):\n    # board and advisor seats are side roles\n    return [r for r in rows if not _is_side_role(r)]", ""),
+            (2, "src/unify.py", 10, "def _is_side_role(seniorities):\n    return all(s in SIDE for s in seniorities)", ""),
+            (3, "src/unify.py", 10, "def _is_side_role(seniorities):\n    return bool(seniorities)", wt_dir.as_str()),
+            (4, "src/bom.ts", 1, "export function counterSegments(kit) {\n  return kit.runs;\n}", ""),
+            (5, "src/bom.ts", 20, "export function coverSides(kit) {\n  return kit.ends;\n}", ""),
+        ];
+        let mut files: HashMap<std::path::PathBuf, Vec<String>> = HashMap::new();
+        for (_, p, start, t, wt) in code {
+            let f = std::path::Path::new(if wt.is_empty() { root.as_str() } else { wt }).join(p);
+            let lines = files.entry(f).or_insert_with(|| vec![String::new(); 30]);
+            for (i, l) in t.split('\n').enumerate() {
+                lines[start - 1 + i] = l.to_string();
+            }
+        }
+        for (f, lines) in &files {
+            std::fs::create_dir_all(f.parent().expect("parent")).expect("dir");
+            std::fs::write(f, lines.join("\n")).expect("file");
+        }
+        for (id, p, start, t, wt) in code {
+            w.execute("INSERT INTO code_chunks (id, repo, path, dir, start, end, text, vec, authors, last_ts, wt) \
+                       VALUES (?, ?, ?, '', ?, ?, ?, ?, '{}', 100, ?)",
+                      rusqlite::params![id, root, p, start as i64, start as i64 + 2, t, v(t), wt]).expect("chunk");
+        }
+        drop(w);
+        ix.db.read(|c| ix.code_vecs.load(c, "code_chunks")).expect("load");
+        root
+    }
+
+    #[test]
+    fn a_definition_is_the_file_hit_in_the_callers_copy() {
+        let ix = testing::index();
+        let root = seed_defs(&ix);
+        let q = "side role board advisor is_side_role";
+        let qv = ix.embed_query(q);
+        let main = ix.code_ranked(q, None, 400, None, &qv, None);
+        assert!(main.scores.contains_key(&2) && !main.scores.contains_key(&1) && !main.scores.contains_key(&3));
+        let own = ix.code_ranked(q, None, 400, None, &qv, Some(&format!("{root}-wt")));
+        assert!(own.scores.contains_key(&3) && !own.scores.contains_key(&2));
+    }
+
+    #[test]
+    fn several_names_get_a_definition_each() {
+        let ix = testing::index();
+        seed_defs(&ix);
+        let q = "counterSegments coverSides";
+        let got = ix.code_ranked(q, None, 400, None, &ix.embed_query(q), None);
+        assert!(got.scores.contains_key(&4) && got.scores.contains_key(&5));
+        assert_eq!(got.extra.len(), 1);
+        let r = ix.find(q, 10, Some(&["code".to_string()]), None).expect("find");
+        let ids: Vec<&str> = r["results"].as_array().expect("results").iter().filter_map(|x| x["id"].as_str()).collect();
+        assert!(ids.contains(&"code:4") && ids.contains(&"code:5"), "{ids:?}");
     }
 
     #[test]

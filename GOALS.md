@@ -3,9 +3,9 @@
 Pensieve makes your coding agents faster and makes them use fewer tokens. It also keeps your work together across
 agent sessions, as thoughts.
 
-It has four parts: a background indexer, a service for agents (MCP), two skills, and a menu bar item for the settings.
-One skill tells agents when to use the search. The other skill tells agents how to show your thoughts. The menu
-bar item opens a settings window. Apart from it, you use Pensieve through your agents and the `pensieve` command.
+It has four parts: a background indexer, a service for agents (MCP), three skills, and a menu bar item for the settings.
+One skill tells agents when to use the search. One tells agents how to show your thoughts. One tells agents how to
+save and find memories. The menu bar item opens a settings window. Apart from it, you use Pensieve through your agents and the `pensieve` command.
 
 ## Scope
 
@@ -14,9 +14,12 @@ bar item opens a settings window. Apart from it, you use Pensieve through your a
 | `crates/store`, `crates/embed`, `crates/index` | `crates/people`, `crates/connect`, `crates/insights` |
 | Indexing of code, documents and agent sessions | Threads, to-dos, and calls to GitHub and Jira |
 | Thoughts: work joined across sessions, with the pull requests, tickets and files that the sessions name | The page (`static/`), the REST API for the page |
-| MCP tools: `search`, `read`, `thoughts`, `recall`, `name_thought` | The app window of 0.21 |
-| The CLI: `install`, `status`, `uninstall`, `search`, `thoughts`, `watch`, `open`, `recall`, `name` | Hooks: search gate, prompt context, session start lines |
-| Two skills for agents: `pensieve-search`, `pensieve-thoughts` | |
+| MCP tools: `search`, `read`, `thoughts`, `recall`, `name_thought`, `decisions` (earlier decisions about a topic, read from the index) | The app window of 0.21 |
+| Memory: `remember`, `forget`, `memory`, `record_state`. Pensieve indexes and writes the Claude Code memory files | Hooks: search gate, session start lines |
+| The prompt hook: it adds memories to a prompt only above a measured floor. It starts in shadow mode, which only logs | |
+| The CLI: `install`, `status`, `uninstall`, `search`, `thoughts`, `watch`, `open`, `recall`, `name`, `decisions`, `memory` | |
+| Three skills for agents: `pensieve-search`, `pensieve-thoughts`, `pensieve-memory` | |
+| Query stats in the menu: tokens and time saved and spent, per day, week and month | |
 | The menu bar item (`mac/`): the status, and a settings window (General, Sources, File Types, Privacy) | |
 | The weekly usage profile | The text engine and every text LLM |
 
@@ -26,8 +29,8 @@ bar item opens a settings window. Apart from it, you use Pensieve through your a
 
 1. **Quiet.** The only interface is the menu bar item. It shows the status and opens the settings window.
    `pensieve install` adds a LaunchAgent, the MCP server and the skills. Pensieve never shows a notification.
-2. **Pull, not push.** Agents call Pensieve when the skill tells them that it is better than grep. Pensieve adds no hooks
-   and puts no context into prompts.
+2. **Pull, not push.** Agents call Pensieve when the skill tells them that it is better than grep. The one exception is
+   the prompt hook for memories, which adds a memory only when its score is above the measured floor.
 3. **Events, not polls.** File system events and transcript appends start the work. One safety sweep runs every 6
    hours. No loop wakes more often than once a minute when the Mac is idle.
 4. **Idle and power aware.** Embedding and other heavy work run at background QoS. They run only when the Mac is idle,
@@ -75,5 +78,6 @@ See [`BASELINE.md`](BASELINE.md).
   MLX from source needs the Metal compiler, which comes only with Xcode.
 - [ ] A `powermetrics` run of the baseline, for energy in mWh.
 - [ ] A benchmark of agent tokens and time with and without it.
+- [ ] A floor for the prompt hook. No floor reached a precision of 0.90 at a recall of 0.50 on 120 labeled prompts.
 - [ ] The usage profile, weekly, from the transcripts, with the rules in principle 5.
 - [ ] Gate heavy work on idle time and power state.

@@ -26,15 +26,15 @@ One hour of the installed 0.21 on a Mac in daily use. The server indexed repos i
 | **Total** | **1,721** | **48%** | **41.9** | about 9 GB |
 
 Over 34.9 hours since the last start, the server used 257 CPU minutes and the text engine used 212 CPU minutes.
-Lite has no text engine and no app, so two of these three rows are not in Lite.
+0.22 has no text engine and no app, so two of these three rows are not in 0.22.
 
-## First index of a fixed repo: 0.21 and Lite
+## First index of a fixed repo: 0.21 and 0.22
 
 The Pensieve repo at commit `45b55f6` (238 tracked files) is the only content of a scratch home folder. Each daemon
 indexes it into an empty data folder. Both daemons made 2,821 code chunks. The installed 0.21 ran on the same Mac
 during both runs.
 
-| | 0.21 | Lite |
+| | 0.21 | 0.22 |
 |---|---|---|
 | Time to the full index | 115 s | 100 s |
 | CPU seconds | 64.1 | 5.2 |
@@ -43,10 +43,10 @@ during both runs.
 | Peak memory | 4.1 GB | 2.3 GB |
 | Energy Impact when idle after the index | 9.4 | 0.02 |
 
-Lite uses about 1/7 of the Energy Impact of 0.21 for the same index. When idle, 0.21 continues to work (map
-layouts, threads, insights). Lite does nothing when idle.
+0.22 uses about 1/7 of the Energy Impact of 0.21 for the same index. When idle, 0.21 continues to work (map
+layouts, threads, insights). 0.22 does nothing when idle.
 
-These are not verified energy numbers. Lite embeds on the GPU through Metal, and CPU seconds do not include GPU time.
+These are not verified energy numbers. 0.22 embeds on the GPU through Metal, and CPU seconds do not include GPU time.
 It is not known if the `POWER` column includes all of the GPU energy. A `powermetrics` run gives the answer.
 
 ## Scripts
@@ -54,6 +54,6 @@ It is not known if the `POWER` column includes all of the GPU energy. A `powerme
 - `bench/energy_sample.py` samples a list of processes and their child processes. It writes one JSON line for each
   sample.
 - `bench/energy_summary.py` gives the totals for each process from that file.
-- `bench/first_index.sh` does the first-index run for `lite` or `021`.
+- `bench/first_index.sh` does the first-index run for `022` or `021`.
 
 The one-hour run used `energy_sample.py` on the processes of the installed 0.21, at 10-second intervals.

@@ -11,7 +11,7 @@ swift build -c release --scratch-path "$SCRATCH"
 BIN="$(swift build -c release --scratch-path "$SCRATCH" --show-bin-path)/Pensieve"
 
 APP="build/Pensieve.app"
-rm -rf "$APP" "build/Pensieve Lite.app"
+rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Helpers" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Pensieve"
 cp Resources/Info.plist "$APP/Contents/Info.plist"

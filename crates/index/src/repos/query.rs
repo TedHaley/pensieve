@@ -883,6 +883,56 @@ impl Index {
     pub(crate) fn sel_pub<T>(&self, name: &str, cols: &str, f: impl Fn(String, &rusqlite::Row) -> rusqlite::Result<T>) -> Vec<T> {
         self.sel(name, cols, "", f)
     }
+
+    /// The names that a shared card must not hold unless the user accepts them, each with its kind: the names and
+    /// owners of the indexed repos, the people in their blame and commits, and the companies of their mail addresses.
+    pub fn private_names(&self) -> Vec<(String, &'static str)> {
+        static OWNER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"([\w.-]+)/([\w.-]+?)(?:\.git)?/?$").expect("regex"));
+        static WHO: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(.*?)\s*<([^>]*)>").expect("regex"));
+        const PUBLIC_MAIL: [&str; 10] = ["gmail", "googlemail", "outlook", "hotmail", "icloud", "me", "yahoo", "proton", "users", "noreply"];
+        let (repos, blame, commits) = self.db.read(|c| {
+            let repos: Vec<(String, String)> = c.prepare("SELECT coalesce(name, ''), coalesce(remote, '') FROM repos")?
+                .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<Result<_, _>>()?;
+            let blame: Vec<String> = c.prepare("SELECT DISTINCT authors FROM code_chunks WHERE authors IS NOT NULL")?
+                .query_map([], |r| r.get(0))?.collect::<Result<_, _>>()?;
+            let commits: Vec<String> = c.prepare("SELECT DISTINCT author FROM commits WHERE author IS NOT NULL")?
+                .query_map([], |r| r.get(0))?.collect::<Result<_, _>>()?;
+            Ok((repos, blame, commits))
+        }).unwrap_or_default();
+        let mut out: BTreeSet<(String, &'static str)> = BTreeSet::new();
+        let mut add = |name: &str, kind: &'static str| {
+            let name = name.trim();
+            if name.chars().count() >= 4 && !is_bot(name) {
+                out.insert((name.to_string(), kind));
+            }
+        };
+        for (name, remote) in &repos {
+            add(name, "repo name");
+            if let Some(m) = OWNER.captures(remote).filter(|_| !remote.starts_with('/')) {
+                add(&m[1], "repo owner");
+                add(&m[2], "repo name");
+            }
+        }
+        let mut people: HashSet<String> = HashSet::new();
+        for au in &blame {
+            people.extend(authors(au).into_iter().map(|(a, _)| a));
+        }
+        people.extend(commits);
+        for p in &people {
+            let (name, mail) = match WHO.captures(p) {
+                Some(m) => (m[1].trim().to_string(), m[2].trim().to_lowercase()),
+                None if p.contains('@') => (String::new(), p.trim().to_lowercase()),
+                None => (p.trim().to_string(), String::new()),
+            };
+            if name.contains(' ') {
+                add(&name, "person");
+            }
+            if let Some(company) = mail.split_once('@').and_then(|(_, d)| d.split('.').next()).filter(|c| !PUBLIC_MAIL.contains(c)) {
+                add(company, "company");
+            }
+        }
+        out.into_iter().collect()
+    }
 }
 
 /// The deepest area that holds folder `d`.

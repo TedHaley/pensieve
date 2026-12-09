@@ -2,13 +2,20 @@
 //! MCP. It has no interface. See GOALS.md.
 
 mod engine;
+mod hook;
 mod http;
 mod install;
 mod mcp;
 mod media;
+#[cfg(test)]
+mod memeval;
+mod memstore;
+mod memtool;
 mod open;
+mod remember;
 mod server;
 mod settings;
+mod stats;
 mod usage;
 mod watch;
 
@@ -16,7 +23,9 @@ use serde_json::{Value, json};
 
 const USAGE: &str = "usage: pensieve <command> [options]
 
-    install              start the daemon at login, add the MCP server to Claude Code and Codex, add the skill
+    install [--memory]   start the daemon at login; add the MCP server to Claude Code and Codex, the skills, the
+                         memory block in ~/.claude/CLAUDE.md and the prompt hook (shadow until calibrated);
+                         --memory also sets Claude auto memory off, once the hook is calibrated and on
     status               what the daemon indexes now
     uninstall [--purge]  remove what install added; --purge also removes the index
     search <query>       search the index, as an agent does [--kind code|doc|session] [--limit 8]
@@ -27,17 +36,20 @@ const USAGE: &str = "usage: pensieve <command> [options]
     open <thought>       continue a thought in a new tab of this terminal's app: it resumes the newest session
                          [--new starts a new session that reads the thought] [--print only prints the command]
     recall <thought>     the full context of one thought
+    decisions <topic>    earlier decisions about a topic from your other sessions and memory files [--limit 8]
+                         [--since 2w] [--project name]
     name <thought> <name>  give a thought a name; an empty name gives the automatic name back
                          <thought> is a number of the last list, an id (th_...), a pensieve:// link, or words
                          that describe the work
                          (`name` takes a number or an id)
+    memory restore <id>  write a forgotten memory file back from Pensieve's store [--version N: that version]
     serve               run the daemon in this terminal (launchd runs it after install)
     mcp                  MCP over stdio, bridged to the daemon (agents run this)
 
 Options: --port N (or PENSIEVE_PORT, default 8790), --data DIR (or PENSIEVE_DATA).";
 
 /// The options that take a value, so that their values are not taken for items.
-const WITH_VALUE: [&str; 5] = ["--port", "--data", "--scope", "--kind", "--limit"];
+const WITH_VALUE: [&str; 8] = ["--port", "--data", "--scope", "--kind", "--limit", "--since", "--project", "--version"];
 
 /// Call an MCP tool of the daemon, as an agent does. Ok is the text of its answer, and Err is the text of its error.
 fn tool(port: u16, name: &str, args: Value) -> Result<String, String> {
@@ -189,7 +201,44 @@ fn open_thought(port: u16, what: &str, new: bool, print: bool) -> bool {
     }
 }
 
+/// `pensieve memory restore`. It writes no file itself: it asks the daemon on `port`.
+fn memory_restore(port: u16, id: &str, version: Option<&str>) -> bool {
+    let version = match version.map(str::parse::<u64>) {
+        None => None,
+        Some(Ok(v)) if v > 0 => Some(v),
+        Some(_) => {
+            eprintln!("--version takes a number from 1");
+            return false;
+        }
+    };
+    let body = json!({"id": id, "version": version}).to_string();
+    match http::local(port, "POST", "/memory/restore", Some(&body), std::time::Duration::from_secs(60)) {
+        Ok(r) if r.status == 200 => {
+            let v: Value = serde_json::from_str(&r.body).unwrap_or(Value::Null);
+            println!("restored {} (version {}) at {}", v["id"].as_str().unwrap_or(id), v["restored_version"],
+                     v["path"].as_str().unwrap_or(""));
+            for w in v["warnings"].as_array().into_iter().flatten().filter_map(Value::as_str) {
+                println!("warning: {w}");
+            }
+            true
+        }
+        Ok(r) => {
+            let v: Value = serde_json::from_str(&r.body).unwrap_or(Value::Null);
+            eprintln!("{}", v["detail"].as_str().unwrap_or(&r.body));
+            false
+        }
+        Err(e) => {
+            eprintln!("Pensieve is not running on port {port}: {e}");
+            false
+        }
+    }
+}
+
 fn main() {
+    // the prompt hook first, before any argument parsing, settings or engine: it must exit 0 within its deadline
+    if std::env::args_os().nth(1).is_some_and(|a| a == "hook") {
+        hook::client();
+    }
     let args: Vec<String> = std::env::args().skip(1).collect();
     let opt = |name: &str| args.iter().position(|a| a == name).and_then(|i| args.get(i + 1)).cloned();
     let flag = |name: &str| args.iter().any(|a| a == name);
@@ -211,14 +260,14 @@ fn main() {
     }
     let port: u16 = opt("--port").or_else(|| std::env::var("PENSIEVE_PORT").ok()).and_then(|v| v.parse().ok()).unwrap_or(8790);
     let rest = items.get(1..).unwrap_or_default();
-    if matches!(items.first().map(String::as_str), Some("status" | "search" | "thoughts" | "recall")) {
+    if matches!(items.first().map(String::as_str), Some("status" | "search" | "thoughts" | "recall" | "decisions")) {
         // A command that only prints stops without a message when its reader closes the pipe (`| head`). The
         // commands that change something keep Rust's default, so that a closed pipe cannot stop them halfway.
         // SAFETY: set once at start, before any thread runs
         unsafe { libc::signal(libc::SIGPIPE, libc::SIG_DFL) };
     }
     let ok = match items.first().map(String::as_str) {
-        Some("install") => install::install(port),
+        Some("install") => install::install(port, flag("--memory")),
         Some("uninstall") => install::uninstall(flag("--purge")),
         Some("status") => install::status(port),
         Some("search") => search(port, &rest.join(" "), opt("--kind").as_deref(), opt("--limit").and_then(|v| v.parse().ok()).unwrap_or(8)),
@@ -239,6 +288,22 @@ fn main() {
             show(if what.trim().parse::<usize>().is_ok() { pick(port, &what) } else { Ok(what) }
                 .and_then(|thought| tool(port, "recall", json!({"thought": thought}))))
         }
+        Some("decisions") => {
+            let mut args = json!({"query": rest.join(" "), "limit": opt("--limit").and_then(|v| v.parse::<u64>().ok()).unwrap_or(8)});
+            for (key, name) in [("since", "--since"), ("project", "--project")] {
+                if let Some(v) = opt(name) {
+                    args[key] = json!(v);
+                }
+            }
+            show(tool(port, "decisions", args))
+        }
+        Some("memory") => match rest.first().map(String::as_str) {
+            Some("restore") if rest.len() == 2 => memory_restore(port, &rest[1], opt("--version").as_deref()),
+            _ => {
+                eprintln!("usage: pensieve memory restore <id> [--version N]");
+                false
+            }
+        },
         Some("mcp") => {
             mcp::stdio(port, &opt("--scope").unwrap_or_else(|| "auto".into()));
             true
@@ -250,6 +315,10 @@ fn main() {
                 false
             }
         },
+        // No command and no terminal on stdin: a hook runner that dropped the arguments. Print nothing, so that
+        // nothing is injected into a prompt.
+        // SAFETY: isatty only reads the descriptor's state
+        None if unsafe { libc::isatty(0) } == 0 => true,
         Some("help") | None => {
             println!("{USAGE}");
             true

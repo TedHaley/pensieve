@@ -17,7 +17,9 @@ pub mod text;
 pub mod vision;
 
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Mutex, MutexGuard, TryLockError};
+use std::time::{Duration, Instant};
 
 use anyhow::{Context, bail};
 use candle_core::{DType, Device, Tensor};
@@ -32,6 +34,44 @@ pub const MAX_TOKENS: usize = 512;
 pub const BATCH: usize = 16;
 /// The query instruction when the model's config gives none ("query" prompt).
 pub const QUERY_PROMPT: &str = "task: search result | query: ";
+/// Bulk work that a query waits for sleeps in steps this long between its batches...
+const YIELD_STEP: Duration = Duration::from_millis(2);
+/// ...and at most this long per wait, so that a stream of queries cannot stop indexing.
+const YIELD_MAX: Duration = Duration::from_millis(200);
+
+/// The lock of `m`, waiting at most `wait` for it. A poisoned lock is taken. None: another thread held it all the
+/// time.
+pub fn try_lock_for<T>(m: &Mutex<T>, wait: Duration) -> Option<MutexGuard<'_, T>> {
+    let end = Instant::now() + wait;
+    loop {
+        match m.try_lock() {
+            Ok(g) => return Some(g),
+            Err(TryLockError::Poisoned(p)) => return Some(p.into_inner()),
+            Err(TryLockError::WouldBlock) => {
+                if Instant::now() >= end {
+                    return None;
+                }
+                std::thread::sleep(Duration::from_micros(250));
+            }
+        }
+    }
+}
+
+/// One query waiting for the model, counted in `queries_waiting` while it lives.
+struct Waiting<'a>(&'a AtomicUsize);
+
+impl<'a> Waiting<'a> {
+    fn new(n: &'a AtomicUsize) -> Waiting<'a> {
+        n.fetch_add(1, Ordering::SeqCst);
+        Waiting(n)
+    }
+}
+
+impl Drop for Waiting<'_> {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::SeqCst);
+    }
+}
 
 /// How the model reads a text: as a search query (with the query instruction), as a document (with its title, a
 /// path, or "none"), or as is (a text that is already in the model's format, such as a cache's key text).
@@ -54,7 +94,6 @@ pub fn model_text(text: &str, kind: Kind, query_prompt: &str) -> String {
 struct Model {
     text: text::TextModel,
     fast: Option<text::fast::Fast>,
-    tok: tokenizers::Tokenizer,
     vision: Option<vision::Vision>,
     audio: Option<audio::Audio>,
 }
@@ -65,6 +104,12 @@ pub struct Embedder {
     prompts: Value,
     files: Vec<(Part, PathBuf)>,
     model: Mutex<Model>,
+    /// Outside the model's lock: texts are cut to tokens before a call takes it, so batches can be sized by tokens.
+    qtok: tokenizers::Tokenizer,
+    /// Queries that wait for the model's lock. Bulk work yields to them between its calls (spec 8.5).
+    queries_waiting: AtomicUsize,
+    /// Upper bound on texts × padded length (in tokens) of one bulk model call; 0 means no bound but BATCH.
+    bulk_call_tokens: AtomicUsize,
     path: String,
     bos: u32,
     eos: u32,
@@ -120,7 +165,10 @@ impl Embedder {
             cfg,
             prompts,
             files,
-            model: Mutex::new(Model { text: model, fast, tok, vision: None, audio: None }),
+            qtok: tok,
+            queries_waiting: AtomicUsize::new(0),
+            bulk_call_tokens: AtomicUsize::new(0),
+            model: Mutex::new(Model { text: model, fast, vision: None, audio: None }),
             path,
             bos,
             eos,
@@ -165,46 +213,139 @@ impl Embedder {
         model_text(text, kind, self.query_prompt())
     }
 
-    /// One normalized vector per text, read as `kind` says.
+    /// One normalized vector per text, read as `kind` says. A query counts in `queries_waiting` while it waits, so
+    /// that bulk work yields the model to it.
     pub fn embed_texts(&self, texts: &[&str], kind: Kind) -> anyhow::Result<Vec<Vec<f32>>> {
         let texts: Vec<String> = texts.iter().map(|t| self.model_text(t, kind)).collect();
+        if matches!(kind, Kind::Query) {
+            let _w = Waiting::new(&self.queries_waiting);
+            return self.embed_batches(&texts, BATCH, false);
+        }
         self.embed_model_texts(&texts)
     }
 
     /// One normalized vector per text that is already in the model's format (`model_text`). Texts of similar
     /// lengths share a batch of BATCH, padded to a multiple of 64 tokens, as 0.21 does: each new shape builds new
     /// GPU kernels.
+    ///
+    /// This is the bulk path (indexing). The model's lock is taken per model call, a call holds at most
+    /// `bulk_call_tokens` when that is set, and while a query waits, calls run one text each and the query gets the
+    /// lock before each of them (spec 8.5): a query waits for the call in progress, and bulk work waits at most
+    /// YIELD_MAX for queries each time.
     pub fn embed_model_texts(&self, texts: &[String]) -> anyhow::Result<Vec<Vec<f32>>> {
-        let mut out = vec![Vec::new(); texts.len()];
+        self.embed_batches(texts, BATCH, true)
+    }
+
+    fn embed_batches(&self, texts: &[String], batch: usize, bulk: bool) -> anyhow::Result<Vec<Vec<f32>>> {
+        // tokens first, outside the lock, so that batches can be cut by their padded size
+        let enc = self.qtok.encode_batch(texts.iter().map(String::as_str).collect::<Vec<_>>(), true).map_err(anyhow::Error::msg)?;
+        let ids: Vec<&[u32]> = enc.iter().map(|e| e.get_ids()).collect();
         let mut order: Vec<usize> = (0..texts.len()).collect();
-        order.sort_by_key(|&i| std::cmp::Reverse(texts[i].chars().count()));
-        let m = self.lock();
-        for idx in order.chunks(BATCH) {
-            let enc = m.tok.encode_batch(idx.iter().map(|&i| texts[i].as_str()).collect::<Vec<_>>(), true)
-                .map_err(anyhow::Error::msg)?;
-            let n = enc.iter().map(|e| e.get_ids().len()).max().unwrap_or(1).next_multiple_of(64);
-            let mut ids = vec![0u32; idx.len() * n];
-            let mut keep = vec![0f32; idx.len() * n];
-            for (r, e) in enc.iter().enumerate() {
-                for (c, &t) in e.get_ids().iter().enumerate() {
-                    ids[r * n + c] = t;
-                    keep[r * n + c] = 1.0;
-                }
+        order.sort_by_key(|&i| std::cmp::Reverse(ids[i].len()));
+        let cap = if bulk { self.bulk_call_tokens.load(Ordering::Relaxed) } else { 0 };
+        let mut out = vec![Vec::new(); texts.len()];
+        let mut at = 0;
+        while at < order.len() {
+            // the longest text of the batch comes first: it sets the padded length of all
+            let padded = ids[order[at]].len().max(1).next_multiple_of(64);
+            let mut n = batch.min(order.len() - at);
+            if cap > 0 {
+                n = n.min((cap / padded).max(1));
             }
-            let v = match &m.fast {
-                Some(f) => pool_rows(&f.forward(&m.text, &ids, &keep, idx.len(), n)?, &keep, idx.len(), n),
-                None => {
-                    let dev = m.text.device();
-                    let ids = Tensor::from_vec(ids, (idx.len(), n), dev)?;
-                    let keep = Tensor::from_vec(keep, (idx.len(), n), dev)?;
-                    pool(&m.text.forward(&m.text.embed(&ids)?, &keep)?, &keep)?
-                }
-            };
-            for (r, &i) in idx.iter().enumerate() {
+            // a query waits now: one text at a time, and it gets the lock before each
+            if bulk && self.queries_waiting.load(Ordering::SeqCst) > 0 {
+                n = 1;
+            }
+            let part = &order[at..at + n];
+            if bulk {
+                self.yield_to_queries();
+            }
+            let m = self.lock();
+            let rows: Vec<&[u32]> = part.iter().map(|&i| ids[i]).collect();
+            let v = Self::forward_rows(&m, &rows)?;
+            drop(m);
+            for (r, &i) in part.iter().enumerate() {
                 out[i] = v[r].clone();
             }
+            at += n;
         }
         Ok(out)
+    }
+
+    /// The most padded tokens (texts × padded length) of one model call of the bulk path; 0 for no cap but BATCH.
+    /// A query waits for the call in progress, so the prompt hook sets MAX_TOKENS: one text cut at the most
+    /// tokens, about 30 ms on an M-series GPU, against about 210 ms for a batch of 8 such texts.
+    pub fn set_bulk_call_tokens(&self, tokens: usize) {
+        self.bulk_call_tokens.store(tokens, Ordering::Relaxed);
+    }
+
+    /// Sleep while a query waits for the model, at most YIELD_MAX.
+    fn yield_to_queries(&self) {
+        let end = Instant::now() + YIELD_MAX;
+        while self.queries_waiting.load(Ordering::SeqCst) > 0 && Instant::now() < end {
+            std::thread::sleep(YIELD_STEP);
+        }
+    }
+
+    /// Normalized vectors of token rows, in one model call padded to a multiple of 64 tokens.
+    fn forward_rows(m: &Model, rows: &[&[u32]]) -> anyhow::Result<Vec<Vec<f32>>> {
+        let b = rows.len();
+        let n = rows.iter().map(|r| r.len()).max().unwrap_or(1).max(1).next_multiple_of(64);
+        let mut ids = vec![0u32; b * n];
+        let mut keep = vec![0f32; b * n];
+        for (r, row) in rows.iter().enumerate() {
+            for (c, &t) in row.iter().enumerate() {
+                ids[r * n + c] = t;
+                keep[r * n + c] = 1.0;
+            }
+        }
+        Ok(match &m.fast {
+            Some(f) => pool_rows(&f.forward(&m.text, &ids, &keep, b, n)?, &keep, b, n),
+            None => {
+                let dev = m.text.device();
+                let ids = Tensor::from_vec(ids, (b, n), dev)?;
+                let keep = Tensor::from_vec(keep, (b, n), dev)?;
+                pool(&m.text.forward(&m.text.embed(&ids)?, &keep)?, &keep)?
+            }
+        })
+    }
+
+    /// The token ids of a query, with the query instruction, cut to `max_tokens` (the instruction and the special
+    /// tokens count): its padded length is at most `max_tokens` rounded up to 64. An end token that the cut
+    /// removed is put back last.
+    pub fn query_tokens(&self, text: &str, max_tokens: usize) -> anyhow::Result<Vec<u32>> {
+        let t = self.model_text(text, Kind::Query);
+        let enc = self.qtok.encode(t.as_str(), true).map_err(anyhow::Error::msg)?;
+        let mut ids = enc.get_ids().to_vec();
+        let max = max_tokens.max(2);
+        if ids.len() > max {
+            let last = ids[ids.len() - 1];
+            ids.truncate(max);
+            if last == self.eos {
+                ids[max - 1] = self.eos;
+            }
+        }
+        Ok(ids)
+    }
+
+    /// The vector of a query cut to `max_tokens` (spec 8.5), for the prompt hook. It counts in `queries_waiting`
+    /// while it waits for the model's lock, at most `wait`. Ok(None): the lock stayed busy.
+    pub fn embed_query_capped(&self, text: &str, max_tokens: usize, wait: Duration) -> anyhow::Result<Option<Vec<f32>>> {
+        let ids = self.query_tokens(text, max_tokens)?;
+        let _w = Waiting::new(&self.queries_waiting);
+        let Some(m) = try_lock_for(&self.model, wait) else { return Ok(None) };
+        Ok(Self::forward_rows(&m, &[&ids])?.into_iter().next())
+    }
+
+    /// Queries that wait for the model's lock now.
+    pub fn queries_waiting(&self) -> usize {
+        self.queries_waiting.load(Ordering::SeqCst)
+    }
+
+    /// Hold the model's lock while `f` runs (tests and measures of the hook's wait).
+    pub fn with_lock<T>(&self, f: impl FnOnce() -> T) -> T {
+        let _g = self.lock();
+        f()
     }
 
     /// One vector per image file, or an error for a file that can't be decoded. Each image runs alone: sizes

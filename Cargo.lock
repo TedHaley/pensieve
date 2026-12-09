@@ -1739,6 +1739,7 @@ dependencies = [
 name = "pensieve"
 version = "0.22.0"
 dependencies = [
+ "chrono",
  "embed",
  "index",
  "libc",

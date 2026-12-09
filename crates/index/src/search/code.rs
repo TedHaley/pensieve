@@ -34,7 +34,7 @@ pub static TESTY: LazyLock<Regex> = LazyLock::new(|| {
         .expect("regex")
 });
 pub static SYMBOL: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?mi)^\s*(?:export\s+)?(?:async\s+)?(?:def|class|function|module|interface|type|struct|fn|func|const|let|CREATE\s+(?:OR\s+REPLACE\s+)?(?:TABLE|VIEW|FUNCTION))\s+([A-Za-z_][\w.]*)")
+    Regex::new(r"(?mi)^\s*(?:export\s+)?(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?(?:def|class|function|module|interface|type|struct|fn|func|const|let|CREATE\s+(?:OR\s+REPLACE\s+)?(?:TABLE|VIEW|FUNCTION))\s+([A-Za-z_][\w.]*)")
         .expect("regex")
 });
 static NAME: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[A-Za-z_][A-Za-z0-9_]*").expect("regex"));
@@ -72,6 +72,107 @@ pub fn has_name(text: &str, name: &str) -> bool {
     false
 }
 
+/// `has_name`, where leading underscores do not count: the query `is_side_role` names `def _is_side_role(`.
+pub fn has_name_loose(text: &str, name: &str) -> bool {
+    let n = name.trim_start_matches('_');
+    !n.is_empty() && (has_name(text, n) || has_name(text, &format!("_{n}")) || has_name(text, &format!("__{n}")))
+}
+
+/// A module or class level assignment: `NAME = ...` or `name = SomeType(...)` (4 spaces of indent at most), with
+/// its type annotation if any.
+static ASSIGN: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?m)^[ \t]{0,4}([A-Za-z_]\w*)[ \t]*(:[^=\n]*)?=[ \t]*([^\n]*)").expect("regex")
+});
+static CONSTRUCTOR: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(?:\w+\.)*[A-Z]\w*\(").expect("regex"));
+
+/// The names a chunk defines: functions, classes, constants and the like (SYMBOL, but not a `let` local), and
+/// assignments of a constant (`WALL_TOP = ...`) or of a constructed value (`release_manifest = TablePath(...)`).
+/// A field with a type (`company_domain: str = Field(...)`) is a model's column, not a definition to look up.
+pub fn defined_names(text: &str) -> Vec<String> {
+    let mut out: Vec<String> = SYMBOL.captures_iter(text)
+        .filter(|m| !m[0].trim_start().starts_with("let "))
+        .filter_map(|m| m[1].rsplit('.').next().map(String::from)).collect();
+    for m in ASSIGN.captures_iter(text) {
+        let (name, typed, rhs) = (&m[1], m.get(2).is_some(), m[3].trim());
+        let constant = name.chars().any(|c| c.is_ascii_uppercase()) && !name.chars().any(|c| c.is_ascii_lowercase());
+        if !rhs.starts_with('=') && (constant || (!typed && CONSTRUCTOR.is_match(rhs))) {
+            out.push(name.to_string());
+        }
+    }
+    out
+}
+
+/// Whether one of `defined` is `name`, leading underscores aside.
+fn defines(defined: &[String], name: &str) -> bool {
+    let n = name.trim_start_matches('_');
+    defined.iter().any(|d| d.trim_start_matches('_') == n)
+}
+
+/// The query's words, lowercased, in order.
+pub(crate) fn plain_words(q: &str) -> Vec<String> {
+    q.split(|c: char| !c.is_ascii_alphanumeric()).filter(|w| !w.is_empty()).map(|w| w.to_lowercase()).collect()
+}
+
+/// A defined name whose words are 2 or more neighbouring words of the query: `wall top` names `WALL_TOP` and
+/// `wallTop`, `previous build` names `previous_build`.
+pub(crate) fn compound_of(name: &str, qwords: &[String]) -> bool {
+    let parts: Vec<String> = code_words(name).split_whitespace().map(String::from).collect();
+    parts.len() >= 2 && parts.iter().all(|p| p.len() >= 3) && qwords.windows(parts.len()).any(|w| w == parts.as_slice())
+}
+
+/// Query tokens that can name a folder or a file: words kept whole with `-` and `_`, and neighbouring plain words
+/// joined with `-`. `_` counts as `-`, so `prod_us` names `prod-us/`.
+pub(crate) fn path_tokens(q: &str) -> BTreeSet<String> {
+    let whole: Vec<String> = q.split(|c: char| !(c.is_ascii_alphanumeric() || c == '-' || c == '_'))
+        .map(|w| w.trim_matches(|c| c == '-' || c == '_').to_lowercase().replace('_', "-"))
+        .filter(|w| w.len() >= 3).collect();
+    let words = plain_words(q);
+    let pairs = words.windows(2).filter(|w| w[0].len() >= 3 && w[1].len() >= 3).map(|w| format!("{}-{}", w[0], w[1]));
+    whole.into_iter().chain(pairs).collect()
+}
+
+/// The folder names, file name and file stem of a path, lowercased with `_` as `-`.
+pub(crate) fn path_parts(path: &str) -> HashSet<String> {
+    let low = path.to_lowercase().replace('_', "-");
+    let mut out: HashSet<String> = low.split('/').filter(|s| !s.is_empty()).map(String::from).collect();
+    if let Some(name) = low.rsplit('/').next() {
+        if let Some((stem, _)) = name.rsplit_once('.') {
+            out.insert(stem.to_string());
+        }
+    }
+    out
+}
+
+/// The chunks of the files in `roots` whose stem the query names with a compound token (`review gate` or
+/// `review-gate`: `.github/review-gate.yml`, `review_gate.py`), at most 200.
+fn named_files(c: &Connection, roots: &[String], q: &str) -> Vec<i64> {
+    let toks: HashSet<String> = path_tokens(q).into_iter().filter(|t| t.contains('-')).collect();
+    if toks.is_empty() {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    for root in roots {
+        let paths: Vec<String> = c.prepare_cached("SELECT DISTINCT path FROM code_chunks WHERE repo=?")
+            .and_then(|mut st| st.query_map([root], |r| r.get(0))?.collect()).unwrap_or_default();
+        for p in paths {
+            let name = p.rsplit('/').next().unwrap_or("").to_lowercase().replace('_', "-");
+            if !name.rsplit_once('.').is_some_and(|(stem, _)| toks.contains(stem)) {
+                continue;
+            }
+            let ids: Vec<i64> = c.prepare_cached("SELECT id FROM code_chunks WHERE repo=? AND path=?")
+                .and_then(|mut st| st.query_map([root, &p], |r| r.get(0))?.collect()).unwrap_or_default();
+            out.extend(ids);
+            if out.len() >= 200 {
+                return out;
+            }
+        }
+    }
+    out
+}
+
+/// Of the candidate files, the share above which a folder or file name is too common to tell them apart.
+const PATH_COMMON: f64 = 0.25;
+
 fn count(hay: &str, needle: &str) -> f64 {
     if needle.is_empty() { (hay.chars().count() + 1) as f64 } else { hay.matches(needle).count() as f64 }
 }
@@ -104,6 +205,16 @@ struct Row {
     fkey: String,
     path: String,
     wt: bool,
+    /// The worktree the chunk is from, '' for the main checkout.
+    wtp: String,
+}
+
+/// Code ranked for a query: {chunk id: score}, and the chunks among them that are a second hit in a file (the
+/// definition of another name of the query), which must not be merged with the file's first hit.
+#[derive(Default)]
+pub struct CodeRanked {
+    pub scores: HashMap<i64, f64>,
+    pub extra: HashSet<i64>,
 }
 
 impl Index {
@@ -191,16 +302,24 @@ impl Index {
     /// these chunk ids. `roots`: only these repos (the word index filters by them).
     pub fn code_search(&self, q: &str, allow: Option<&[i64]>, k: usize, roots: Option<&[String]>, qv: &[f32])
                        -> HashMap<i64, f64> {
-        self.db.read(|c| Ok(self.code_in(c, q, allow, k, roots, qv))).unwrap_or_default()
+        self.code_ranked(q, allow, k, roots, qv, None).scores
     }
 
-    fn code_in(&self, c: &Connection, q: &str, allow: Option<&[i64]>, k: usize, roots: Option<&[String]>, qv: &[f32])
-               -> HashMap<i64, f64> {
+    /// `code_search`, from the worktree `own` ('' or None: the main checkout): a file's copy in that worktree is
+    /// preferred over the main checkout's, and the main checkout's over another worktree's.
+    pub fn code_ranked(&self, q: &str, allow: Option<&[i64]>, k: usize, roots: Option<&[String]>, qv: &[f32],
+                       own: Option<&str>) -> CodeRanked {
+        self.db.read(|c| Ok(self.code_in(c, q, allow, k, roots, qv, own.unwrap_or("")))).unwrap_or_default()
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn code_in(&self, c: &Connection, q: &str, allow: Option<&[i64]>, k: usize, roots: Option<&[String]>, qv: &[f32],
+               own: &str) -> CodeRanked {
         let allowed: Option<HashSet<i64>> = allow.map(|a| a.iter().copied().collect());
         let ok = |id: i64| allowed.as_ref().is_none_or(|a| a.contains(&id));
         let has_any: bool = c.query_row("SELECT 1 FROM code_chunks LIMIT 1", [], |_| Ok(true)).unwrap_or(false);
         if !has_any {
-            return HashMap::new();
+            return CodeRanked::default();
         }
         let mut cand: HashSet<i64> = HashSet::new();
         let kk = match allow {
@@ -273,8 +392,11 @@ impl Index {
             }
         }
         cand.extend(&phrase);
+        if let Some(r) = roots {
+            cand.extend(named_files(c, r, ql).into_iter().filter(|id| ok(*id)));
+        }
         if cand.is_empty() {
-            return HashMap::new();
+            return CodeRanked::default();
         }
         let mut rows: HashMap<i64, Row> = HashMap::new();
         let cl: Vec<i64> = cand.iter().copied().collect();
@@ -288,7 +410,7 @@ impl Index {
             });
             if let Ok(it) = it {
                 for (cid, text, vec, path, repo, wt) in it.flatten() {
-                    rows.insert(cid, Row { text, vec, fkey: format!("{repo}:{path}"), path, wt: !wt.is_empty() });
+                    rows.insert(cid, Row { text, vec, fkey: format!("{repo}:{path}"), path, wt: !wt.is_empty(), wtp: wt });
                 }
             }
         }
@@ -310,28 +432,51 @@ impl Index {
         }
         let mut order: Vec<i64> = rows.keys().copied().collect();
         order.sort_unstable();
+        // what each chunk defines of the query: its names (by index in `names`), or a name made of its words
+        let qwords = plain_words(ql);
+        let mut defs_of: HashMap<i64, (Vec<usize>, bool)> = HashMap::new();
+        for cid in &order {
+            let d = defined_names(&rows[cid].text);
+            if d.is_empty() {
+                continue;
+            }
+            let named: Vec<usize> = (0..names.len()).filter(|&i| names[i].chars().count() >= 3 && defines(&d, &names[i])).collect();
+            let compound = names.is_empty() && d.iter().any(|n| compound_of(n, &qwords));
+            if !named.is_empty() || compound {
+                defs_of.insert(*cid, (named, compound));
+            }
+        }
+        // the caller's own worktree first, then the main checkout, then other worktrees
+        let place = |r: &Row| -> u8 { if !own.is_empty() && r.wtp == own { 2 } else if !r.wt { 1 } else { 0 } };
         let mut keys: Vec<String> = Vec::new();
         let mut files: HashMap<String, String> = HashMap::new();
-        let mut best: HashMap<String, i64> = HashMap::new();
-        let mut sem: HashMap<String, f64> = HashMap::new();
-        let mut main: HashMap<String, bool> = HashMap::new();
+        let mut best: HashMap<String, (bool, u8, f64, i64)> = HashMap::new();
+        let mut sem: HashMap<String, (u8, f64)> = HashMap::new();
         let mut kwf: HashMap<String, f64> = HashMap::new();
+        let mut sims: HashMap<i64, f64> = HashMap::new();
         for cid in &order {
             let r = &rows[cid];
             let s = from_blob(&r.vec).iter().zip(qv).map(|(a, b)| a * b).sum::<f32>() as f64;
+            sims.insert(*cid, s);
             if !files.contains_key(&r.fkey) {
                 files.insert(r.fkey.clone(), r.path.clone());
                 keys.push(r.fkey.clone());
             }
-            let cur = (main.get(&r.fkey).copied().unwrap_or(false), sem.get(&r.fkey).copied().unwrap_or(-9.0));
-            if (!r.wt, s) > cur {
-                sem.insert(r.fkey.clone(), s);
-                best.insert(r.fkey.clone(), *cid);
-                main.insert(r.fkey.clone(), !r.wt);
+            let p = place(r);
+            let cur = sem.get(&r.fkey).copied().unwrap_or((0, -9.0));
+            if (p, s) > cur {
+                sem.insert(r.fkey.clone(), (p, if p == cur.0 { s.max(cur.1) } else { s }));
+            }
+            // the file's hit: its chunk that defines a query name (in whichever copy has it), else its best by meaning
+            let key = (defs_of.contains_key(cid), p, s, *cid);
+            if best.get(&r.fkey).is_none_or(|b| (key.0, key.1, key.2) > (b.0, b.1, b.2)) {
+                best.insert(r.fkey.clone(), key);
             }
             let e = kwf.entry(r.fkey.clone()).or_insert(0.0);
             *e = e.max(kw.get(cid).copied().unwrap_or(0.0));
         }
+        let sem: HashMap<String, f64> = sem.into_iter().map(|(f, (_, s))| (f, s)).collect();
+        let best: HashMap<String, i64> = best.into_iter().map(|(f, b)| (f, b.3)).collect();
         let n = keys.len();
         let s_: Vec<f64> = keys.iter().map(|f| sem[f]).collect();
         let k_: Vec<f64> = keys.iter().map(|f| kwf[f]).collect();
@@ -387,16 +532,25 @@ impl Index {
             }
             tier = Some(got);
         }
+        // in a query of names only, files that define them sort first, by how many they define
+        let only_names = !names.is_empty() && NAME.find_iter(ql).count() == names.len();
+        let mut def_n = vec![0f64; n];
+        let mut def_chunk: Vec<i64> = Vec::new();
         for (name, cids) in &by_name {
             let mut has_ = vec![0f64; n];
             let mut defs: BTreeSet<usize> = BTreeSet::new();
+            let mut first: Option<(u8, f64, i64)> = None;
             for cid in cids {
                 if let Some(r) = rows.get(cid) {
-                    if has_name(&r.text, name) {
+                    if has_name_loose(&r.text, name) {
                         let j = pos[r.fkey.as_str()];
                         has_[j] = 1.0;
-                        if SYMBOL.captures_iter(&r.text).any(|m| m[1].rsplit('.').next() == Some(name.as_str())) {
+                        if defs_of.get(cid).is_some_and(|d| d.0.iter().any(|&i| names[i] == *name)) {
                             defs.insert(j);
+                            let key = (place(r), sims.get(cid).copied().unwrap_or(-9.0), *cid);
+                            if first.is_none_or(|f| (key.0, key.1) > (f.0, f.1)) {
+                                first = Some(key);
+                            }
                         }
                     }
                 }
@@ -407,29 +561,77 @@ impl Index {
                     extra[j] += 2.0 * has_[j] / (1.0 + total).log2();
                 }
             }
-            if !defs.is_empty() && defs.len() <= 3 {
+            if !defs.is_empty() && (only_names || defs.len() <= 3) {
                 for j in defs {
                     extra[j] += 2.0;
+                    if only_names {
+                        def_n[j] += 1.0;
+                    }
+                }
+                def_chunk.extend(first.map(|f| f.2));
+            }
+        }
+        // the boosts below change the order of files only, not the scores that merge with other corpora
+        let core = extra.clone();
+        // a constant or function named by neighbouring words of the query (`wall top`: WALL_TOP)
+        let mut compound = vec![0f64; n];
+        for (cid, d) in &defs_of {
+            if let (true, Some(r)) = (d.1, rows.get(cid)) {
+                compound[pos[r.fkey.as_str()]] = 1.0;
+            }
+        }
+        for j in 0..n {
+            extra[j] += 2.0 * compound[j];
+        }
+        // a folder or file the query names (prod-us, review-gate), when few of the files are in one so named
+        let toks = path_tokens(ql);
+        if !toks.is_empty() {
+            let parts: Vec<HashSet<String>> = keys.iter().map(|f| path_parts(&files[f])).collect();
+            for t in &toks {
+                let hit: Vec<usize> = (0..n).filter(|&j| parts[j].contains(t)).collect();
+                if !hit.is_empty() && (hit.len() as f64) <= PATH_COMMON * n as f64 {
+                    for j in hit {
+                        extra[j] += 1.0;
+                    }
                 }
             }
         }
         let sd = std(&s_);
         let mut total: Vec<f64> = (0..n).map(|i| s_[i] + sd * extra[i]).collect();
-        if let (Some(t), false) = (&tier, bare) {
-            if t.iter().any(|x| *x != 0.0) {
-                let mut ord: Vec<usize> = (0..n).collect();
-                ord.sort_by(|&a, &b| (-t[a], -cnt[a], -total[a]).partial_cmp(&(-t[b], -cnt[b], -total[b]))
+        let t: Vec<f64> = match (&tier, bare) {
+            (Some(t), false) => t.clone(),
+            _ => vec![0f64; n],
+        };
+        let tiered = t.iter().any(|x| *x != 0.0) || def_n.iter().any(|x| *x != 0.0);
+        if tiered || core != extra {
+            let mut ord: Vec<usize> = (0..n).collect();
+            if tiered {
+                ord.sort_by(|&a, &b| (-t[a], -def_n[a], -cnt[a], -total[a]).partial_cmp(&(-t[b], -def_n[b], -cnt[b], -total[b]))
                     .unwrap_or(std::cmp::Ordering::Equal));
-                let mut sorted = total.clone();
-                sorted.sort_by(|a, b| b.total_cmp(a));
-                let mut nt = vec![0f64; n];
-                for (rank, &i) in ord.iter().enumerate() {
-                    nt[i] = sorted[rank];
-                }
-                total = nt;
+            } else {
+                ord.sort_by(|&a, &b| total[b].total_cmp(&total[a]));
+            }
+            let mut sorted: Vec<f64> = (0..n).map(|i| s_[i] + sd * core[i]).collect();
+            sorted.sort_by(|a, b| b.total_cmp(a));
+            let mut nt = vec![0f64; n];
+            for (rank, &i) in ord.iter().enumerate() {
+                nt[i] = sorted[rank];
+            }
+            total = nt;
+        }
+        let mut out = CodeRanked {
+            scores: keys.iter().enumerate().map(|(i, f)| (best[f], total[i])).collect(),
+            extra: HashSet::new(),
+        };
+        // a query of several names gets the definition of each, also when two are in one file
+        if def_chunk.len() >= 2 {
+            for (k, cid) in def_chunk.iter().enumerate() {
+                let Some(r) = rows.get(cid).filter(|_| !out.scores.contains_key(cid)) else { continue };
+                out.scores.insert(*cid, total[pos[r.fkey.as_str()]] - 1e-4 * (k + 1) as f64);
+                out.extra.insert(*cid);
             }
         }
-        keys.iter().enumerate().map(|(i, f)| (best[f], total[i])).collect()
+        out
     }
 }
 
@@ -445,5 +647,40 @@ mod tests {
         assert!(!has_name("retryWebhooks", "retryWebhook"));
         assert!(TESTY.is_match("src/tests/x.py") && TESTY.is_match("a/b.test.ts") && !TESTY.is_match("src/x.py"));
         assert!(SYMBOL.captures("  export async function fooBar(").is_some_and(|m| &m[1] == "fooBar"));
+        assert!(SYMBOL.captures("pub fn words(text: &str) -> Counter {").is_some_and(|m| &m[1] == "words"));
+        assert!(SYMBOL.captures("    pub(crate) struct Live {").is_some_and(|m| &m[1] == "Live"));
+        assert!(SYMBOL.captures("    pub async fn run(").is_some_and(|m| &m[1] == "run"));
+    }
+
+    #[test]
+    fn leading_underscores_do_not_hide_a_name() {
+        assert!(!has_name("def _is_side_role(s):", "is_side_role"));
+        assert!(has_name_loose("def _is_side_role(s):", "is_side_role"));
+        assert!(has_name_loose("x = is_side_role(s)", "_is_side_role"));
+        assert!(!has_name_loose("def this_is_side_role(s):", "is_side_role"));
+        assert!(defines(&defined_names("def _is_side_role(s):"), "is_side_role"));
+    }
+
+    #[test]
+    fn definitions_include_constants_and_constructed_values() {
+        let d = defined_names("class UCPerson:\n    release_manifest = TablePath(CATALOG, \"release_manifest\")\n\
+                               WALL_TOP = { METOD: 2200 }\n    company_domain: Optional[str] = Field(None)\n\
+                               x = F.coalesce(a, b)\nlet words = split(text);\nfn words(t: &str) {}");
+        assert_eq!(d, vec!["UCPerson", "words", "release_manifest", "WALL_TOP"]);
+    }
+
+    #[test]
+    fn neighbouring_query_words_name_a_compound() {
+        let q = plain_words("where is the wall top constant");
+        assert!(compound_of("WALL_TOP", &q) && compound_of("wallTop", &q));
+        assert!(!compound_of("topWall", &q) && !compound_of("wall", &q));
+    }
+
+    #[test]
+    fn path_tokens_name_folders_and_files() {
+        let t = path_tokens("grants in prod_us for the review gate");
+        assert!(t.contains("prod-us") && t.contains("review-gate") && t.contains("grants"));
+        let p = path_parts("terraform/global/prod-us/review_gate.yml");
+        assert!(p.contains("prod-us") && p.contains("review-gate") && p.contains("review-gate.yml"));
     }
 }

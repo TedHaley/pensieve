@@ -20,6 +20,9 @@ pub mod text;
 pub mod vectors;
 
 pub mod digest;
+pub mod family;
+pub mod memfile;
+pub mod memory;
 pub mod parsers;
 pub mod segment;
 pub mod sessions;
@@ -36,6 +39,7 @@ pub mod watch;
 pub mod repos;
 
 pub mod actions;
+pub mod decisions;
 pub mod scopes;
 pub mod search;
 
@@ -55,6 +59,24 @@ pub trait Embed: Send + Sync {
     /// A video or sound file as (start, seconds, "video" | "audio", vector), one per window.
     fn embed_media(&self, _path: &Path, _video: bool, _sound: bool) -> Vec<(f64, f64, String, Vec<f32>)> {
         Vec::new()
+    }
+    /// The score below which a row of `decisions` is not about the topic, measured for this model (see
+    /// decisions::FLOOR). None: not measured, and no row is cut.
+    fn decision_floor(&self) -> Option<f32> {
+        None
+    }
+    /// The memory hook's floor for this model (spec 7.2). None: not measured, and the hook shows nothing.
+    fn memory_prompt_floor(&self) -> Option<f32> {
+        None
+    }
+    /// The `memory` tool's floor for this model. None: not measured, and the tool returns plain top-k.
+    fn memory_query_floor(&self) -> Option<f32> {
+        None
+    }
+    /// The score at which `remember` calls a memory a duplicate of a new one, measured for this model (eval E).
+    /// None: not measured, and the duplicate check is skipped with a warning.
+    fn memory_dup_floor(&self) -> Option<f32> {
+        None
     }
 }
 
@@ -218,6 +240,10 @@ pub struct Index {
     pub search: search::State,
     pub thoughts: thoughts::State,
     pub watch: watch::State,
+    /// None until the first build (crate::memory).
+    mem: RwLock<Option<Arc<memory::MemCache>>>,
+    /// Where a cache build reads each memory's use counts (`on_memory_use`); None: all 0.
+    mem_use: RwLock<Option<memory::UseSource>>,
 }
 
 impl Index {
@@ -254,6 +280,8 @@ impl Index {
             search: Default::default(),
             thoughts: Default::default(),
             watch: Default::default(),
+            mem: RwLock::new(None),
+            mem_use: RwLock::new(None),
         };
         ix.db.read(|c| {
             ix.session_vecs.load(c, "chunks")?;

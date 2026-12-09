@@ -96,12 +96,12 @@ pub struct State {
 }
 
 /// What a search reads: each exchange's vector with the thought it belongs to, and each thought's words.
-struct Cache {
-    ids: Vec<String>,
+pub(crate) struct Cache {
+    pub(crate) ids: Vec<String>,
     words: Vec<String>,
-    of: Vec<usize>,
-    at: Vec<(String, i64)>,
-    vecs: Vec<Vec<f32>>,
+    pub(crate) of: Vec<usize>,
+    pub(crate) at: Vec<(String, i64)>,
+    pub(crate) vecs: Vec<Vec<f32>>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -308,7 +308,7 @@ fn name_keys(name: &str, trackers: &HashSet<&str>) -> Vec<String> {
         .map(|c| format!("{}-{}", c[1].to_uppercase(), &c[2])).collect()
 }
 
-fn seconds(ts: &str) -> Option<f64> {
+pub(crate) fn seconds(ts: &str) -> Option<f64> {
     chrono::DateTime::parse_from_rfc3339(ts).ok().map(|t| t.timestamp() as f64)
 }
 
@@ -350,9 +350,9 @@ struct Part {
 static PULL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"https://github\.com/([\w.-]+/[\w.-]+)/pull/(\d+)").expect("regex"));
 static TICKET_URL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"https://[\w.-]+/browse/([A-Z][A-Z0-9]{1,9}-\d{1,6})\b").expect("regex"));
 static NAME_KEY: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)(?:^|[^a-z0-9])([a-z][a-z0-9]{1,9})-(\d{1,6})(?:$|[^0-9])").expect("regex"));
-static TICKET: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b([A-Z][A-Z0-9]{1,9})-\d{1,6}\b").expect("regex"));
+pub(crate) static TICKET: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b([A-Z][A-Z0-9]{1,9})-\d{1,6}\b").expect("regex"));
 /// Names of standards and models that have the form of a ticket key, such as UTF-8.
-const NOT_TICKETS: [&str; 24] = ["UTF", "SHA", "GPT", "ISO", "HTTP", "RFC", "CVE", "AES", "RSA", "TLS", "PEP", "WCAG", "MD", "CP", "ES",
+pub(crate) const NOT_TICKETS: [&str; 24] = ["UTF", "SHA", "GPT", "ISO", "HTTP", "RFC", "CVE", "AES", "RSA", "TLS", "PEP", "WCAG", "MD", "CP", "ES",
                                  "HS", "RS", "COVID", "IPV", "MP", "ED", "BM", "UTC", "US"];
 const LINKS: usize = 6;
 const LINK_FILES: usize = 8;
@@ -765,7 +765,7 @@ impl Index {
         (thoughts.len(), left)
     }
 
-    fn thought_cache(&self) -> Arc<Cache> {
+    pub(crate) fn thought_cache(&self) -> Arc<Cache> {
         if let Some(c) = self.thoughts.cache.read().unwrap_or_else(|e| e.into_inner()).clone() {
             return c;
         }
@@ -1068,8 +1068,60 @@ impl Index {
         blocks.reverse();
         let resume = resume_command(sid, &folder).map(|c| format!(" The user can resume the session itself in a terminal with `{c}`."))
             .unwrap_or_default();
-        Some(format!("# Session: {}\n\nSession `{sid}` in {folder}. It has {} parts, in time order.{resume}\n\n{}",
-                     if title.is_empty() { "Untitled session" } else { &title }, parts.len(), blocks.join("\n")))
+        let title = if title.is_empty() { "Untitled session" } else { title.as_str() };
+        if parts.is_empty() {
+            return Some(format!("# Session: {title}\n\nSession `{sid}` in {folder}. It is in no thought yet.{resume}\n{}",
+                                self.session_text(sid)));
+        }
+        Some(format!("# Session: {title}\n\nSession `{sid}` in {folder}. It has {} parts, in time order.{resume}\n\n{}",
+                     parts.len(), blocks.join("\n")))
+    }
+
+    /// The text of a session that is in no thought: a memory file (it has no exchanges), or a session whose thoughts
+    /// are not built yet. Its exchanges as in a part, else its indexed text, at most BRIEF_CHARS.
+    fn session_text(&self, sid: &str) -> String {
+        let n: i64 = self.db.read(|c| c.query_row("SELECT COUNT(*) FROM exchanges WHERE session_id=?", [sid], |r| r.get(0)))
+            .unwrap_or(0);
+        if n > 0 {
+            return self.part_detail(sid, 0, i64::MAX);
+        }
+        let chunks: Vec<String> = self.db.read(|c| {
+            let mut st = c.prepare("SELECT COALESCE(text, '') FROM chunks WHERE session_id=? ORDER BY idx")?;
+            let r = st.query_map([sid], |r| r.get(0))?.flatten().collect();
+            Ok(r)
+        }).unwrap_or_default();
+        format!("\n{}\n", cut(chunks.join("\n").trim(), BRIEF_CHARS))
+    }
+
+    /// What the recall tool answers for `what`: a pasted pensieve:// link, a session id in the forms that search
+    /// gives (`session:claude:<uuid>`, `session:claude:memory/<folder>/<stem>`, `claude:<uuid>`), a thought id
+    /// (th_...), or words that describe the work. Errors when `what` is empty or names nothing.
+    pub fn recall(&self, what: &str) -> Result<String, String> {
+        let what = what.trim();
+        if what.is_empty() {
+            return Err("recall needs a thought: a thought id (th_...), a pensieve:// link, a session id, or words that \
+                        describe the work".into());
+        }
+        let id = match link(what) {
+            Some(Link::Session(sid)) => return self.session_brief(&sid).ok_or_else(|| format!("Pensieve has no session {sid}")),
+            Some(Link::Thought(id)) => id,
+            None => what.to_string(),
+        };
+        if !id.contains(char::is_whitespace) {
+            let sid = id.strip_prefix("session:").unwrap_or(&id);
+            if let Some(b) = self.session_brief(sid) {
+                return Ok(b);
+            }
+            if id.starts_with("session:") {
+                return Err(format!("Pensieve has no session {sid}"));
+            }
+            if id.starts_with("th_") {
+                return self.thought_brief(&id).ok_or_else(|| format!("no thought {id}"));
+            }
+        }
+        let id = self.thoughts_list(&id, 1)["thoughts"][0]["id"].as_str().map(String::from)
+            .ok_or_else(|| format!("no thought matches \"{what}\""))?;
+        self.thought_brief(&id).ok_or_else(|| format!("no thought {id}"))
     }
 
     pub fn thought_count(&self) -> i64 {
@@ -1252,6 +1304,34 @@ mod tests {
         assert_eq!(link("pensieve://thought/x"), None);
         assert_eq!(link("pensieve://session/abc"), None);
         assert_eq!(link("th_ab12"), None);
+    }
+
+    #[test]
+    fn recall_takes_the_ids_that_search_gives_and_refuses_an_empty_argument() {
+        let ix = testing::index();
+        add(&ix, &session("claude:aaaaaaaa", "Parser grammar", &PARSER));
+        ix.db.tx(|t| {
+            t.execute("INSERT INTO sessions(id, source, project, title, n_chunks) VALUES(?,'claude','/work/app','Memory: style',1)",
+                      ["claude:memory/-work-app/style"])?;
+            t.execute("INSERT INTO chunks(id, session_id, idx, hash, text) VALUES(1, ?, 0, 'h', 'style: house style\n\nUse tabs, never spaces.')",
+                      ["claude:memory/-work-app/style"])
+        }).unwrap();
+
+        assert!(ix.recall("").is_err());
+        assert!(ix.recall("   ").is_err());
+        let memory = ix.recall("session:claude:memory/-work-app/style").unwrap();
+        assert!(memory.contains("Use tabs, never spaces."), "{memory}");
+        assert_eq!(ix.recall("pensieve://session/claude:memory/-work-app/style").unwrap(), memory);
+        let brief = ix.recall("claude:aaaaaaaa").unwrap();
+        assert!(brief.starts_with("# Session: Parser grammar"), "{brief}");
+        assert!(brief.contains("added the parser grammar test"), "{brief}");
+        assert_eq!(ix.recall("session:claude:aaaaaaaa").unwrap(), brief);
+        assert!(ix.recall("session:claude:nosuchid").unwrap_err().contains("no session"));
+
+        ix.thoughts_rebuild(60.0, &|_| {});
+        let brief = ix.recall("claude:aaaaaaaa").unwrap();
+        assert!(brief.contains("It has 1 parts"), "{brief}");
+        assert!(ix.recall("nested lexer grammar").unwrap().starts_with("# Thought: "));
     }
 
     #[test]

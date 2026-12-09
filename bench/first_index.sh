@@ -1,7 +1,7 @@
 #!/bin/zsh
 # First index of one repo by one daemon, on a scratch home folder, with the energy sampler on the daemon.
 #
-#   bench/first_index.sh lite|021 REPO WORK
+#   bench/first_index.sh 022|021 REPO WORK
 #
 # REPO: the repo to index (copied into WORK/home/code). WORK: a scratch folder for the home, the data and the samples.
 # 021 needs PENSIEVE_021, the folder of a Pensieve 0.21 checkout with its .venv.

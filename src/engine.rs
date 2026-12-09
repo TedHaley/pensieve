@@ -4,8 +4,9 @@
 //! The file watch and the transcript watch wake the loops. A loop that has no event sleeps for IDLE_WAIT, and a full
 //! sweep runs every SWEEP_SECONDS as a safety net (GOALS.md, principle 3).
 
+use std::collections::VecDeque;
 use std::path::Path;
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::sync::{Arc, Condvar, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
@@ -31,6 +32,8 @@ const FOLDER_WAIT: Duration = Duration::from_secs(600);
 const THOUGHT_QUIET: Duration = Duration::from_secs(20);
 const THOUGHT_CAP: Duration = Duration::from_secs(300);
 const THOUGHT_BATCH_SECONDS: f64 = 30.0;
+/// The memory cache reads the use counts again this often (spec 7.4); a memory change rebuilds it at once.
+const MEMORY_USE_REFRESH: Duration = Duration::from_secs(600);
 
 /// EmbeddingGemma 2 behind the index's `Embed`. The model loads at its first use, and its text part downloads when
 /// it is missing. Document vectors go through the embedding cache.
@@ -39,11 +42,101 @@ pub struct Gemma {
     loading: Mutex<()>,
     cache: Option<EmbedCache>,
     pub downloading: Mutex<Option<(u64, u64)>>,
+    /// Set by the first background load (the hook's or the warm-up's), so that at most one starts per daemon.
+    load_started: AtomicBool,
+    /// The hook's last RECENT_QUERIES query vectors, newest last, keyed by a hash of the text and the token cap: a
+    /// prompt that fires the hook again in the same turn costs a lookup.
+    recent_queries: Mutex<VecDeque<(u64, Vec<f32>)>>,
+    /// The `memory_hook` mode that the bulk cap and the warm-up were last set for (HOOK_MODE_UNSET at start).
+    hook_mode: AtomicU8,
+    /// Set when the warm-up started, so that it runs once per daemon.
+    warmed: AtomicBool,
 }
+
+const HOOK_MODE_UNSET: u8 = u8::MAX;
+
+const RECENT_QUERIES: usize = 64;
 
 impl Gemma {
     fn new(cache: Option<EmbedCache>) -> Gemma {
-        Gemma { model: OnceLock::new(), loading: Mutex::new(()), cache, downloading: Mutex::new(None) }
+        Gemma { model: OnceLock::new(), loading: Mutex::new(()), cache, downloading: Mutex::new(None),
+                load_started: AtomicBool::new(false), recent_queries: Mutex::new(VecDeque::new()),
+                hook_mode: AtomicU8::new(HOOK_MODE_UNSET), warmed: AtomicBool::new(false) }
+    }
+
+    /// The model if a load finished without error. Unlike `model`, it never starts a load.
+    pub fn loaded(&self) -> Option<Arc<Embedder>> {
+        self.model.get().and_then(|m| m.as_ref().ok().cloned())
+    }
+
+    /// Start loading the model on a background thread, once per daemon. True when this call started it.
+    pub fn start_load(self: &Arc<Self>) -> bool {
+        if self.model.get().is_some() || self.load_started.swap(true, Ordering::SeqCst) {
+            return false;
+        }
+        let me = self.clone();
+        spawn("model-load", move || {
+            let _ = me.model();
+        });
+        true
+    }
+
+    /// The hook's query vector (spec 8.5): the text cut to `max_tokens` tokens, waiting at most `wait` for the
+    /// model's lock, with bulk work yielding to it. Never loads the model.
+    pub fn embed_query_capped(&self, text: &str, max_tokens: usize, wait: Duration) -> Result<Vec<f32>, crate::hook::Miss> {
+        use std::hash::{Hash, Hasher};
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        (text, max_tokens).hash(&mut h);
+        let key = h.finish();
+        if let Some((_, v)) = self.recent_queries.lock().unwrap_or_else(|e| e.into_inner()).iter().find(|(k, _)| *k == key) {
+            return Ok(v.clone());
+        }
+        let m = self.loaded().ok_or(crate::hook::Miss::NotLoaded)?;
+        match m.embed_query_capped(text, max_tokens, wait) {
+            Ok(Some(v)) => {
+                let mut r = self.recent_queries.lock().unwrap_or_else(|e| e.into_inner());
+                if r.len() >= RECENT_QUERIES {
+                    r.pop_front();
+                }
+                r.push_back((key, v.clone()));
+                Ok(v)
+            }
+            Ok(None) => Err(crate::hook::Miss::Busy),
+            Err(e) => Err(crate::hook::Miss::Failed(format!("{e:#}"))),
+        }
+    }
+
+    /// Set the bulk cap for `mode`, and start the warm-up (once per daemon) when the hook may run, on the first call
+    /// and whenever the mode differs from the last call's. Cheap when nothing changed.
+    pub fn apply_hook_mode(self: &Arc<Self>, mode: crate::hook::HookMode) {
+        let code = mode as u8;
+        if self.hook_mode.swap(code, Ordering::SeqCst) == code {
+            return;
+        }
+        if let Some(m) = self.loaded() {
+            m.set_bulk_call_tokens(bulk_call_tokens_for(mode));
+        }
+        // the model on disk only (no download here); PENSIEVE_NO_WARMUP: eval C (3) measures a start without it
+        if mode != crate::hook::HookMode::Off && embed::files::part_here(MODEL, Part::Text)
+            && std::env::var_os("PENSIEVE_NO_WARMUP").is_none() && !self.warmed.swap(true, Ordering::SeqCst) {
+            let g = self.clone();
+            spawn("hook-warm-up", move || g.warm_up());
+        }
+    }
+
+    /// Load the model and embed queries of 64 and 128 tokens, so that the hook's first prompt finds both GPU
+    /// kernels built (spec 8.5). Logs the time and the process's CPU seconds.
+    fn warm_up(&self) {
+        self.load_started.store(true, Ordering::SeqCst);
+        let (t0, cpu0) = (Instant::now(), cpu_seconds());
+        if self.model().is_err() {
+            return;
+        }
+        let words = "pensieve memory hook warm up query about code reviews and repos ";
+        for (text, cap) in [(words.repeat(2), 64), (words.repeat(12), crate::hook::HOOK_QUERY_TOKENS)] {
+            let _ = self.embed_query_capped(&text, cap, Duration::from_secs(30));
+        }
+        eprintln!("memory hook warm-up: {} ms, {:.2} CPU s", t0.elapsed().as_millis(), cpu_seconds() - cpu0);
     }
 
     /// The model, loaded (and its text part downloaded) on the first call.
@@ -56,9 +149,12 @@ impl Gemma {
             return m.clone();
         }
         let m = self.load();
-        if let Err(e) = &m {
-            eprintln!("embedding model: {e}");
-            return m;
+        match &m {
+            Ok(e) => e.set_bulk_call_tokens(bulk_call_tokens()),
+            Err(e) => {
+                eprintln!("embedding model: {e}");
+                return m;
+            }
         }
         self.model.get_or_init(|| m).clone()
     }
@@ -91,6 +187,22 @@ impl index::Embed for Gemma {
             eprintln!("embed: {e:#}");
             zero()
         })
+    }
+
+    fn decision_floor(&self) -> Option<f32> {
+        Some(index::decisions::FLOOR)
+    }
+
+    fn memory_prompt_floor(&self) -> Option<f32> {
+        index::memory::HOOK_FLOOR
+    }
+
+    fn memory_query_floor(&self) -> Option<f32> {
+        Some(index::memory::QUERY_FLOOR)
+    }
+
+    fn memory_dup_floor(&self) -> Option<f32> {
+        Some(index::memory::DUP_FLOOR)
     }
 
     fn dim(&self) -> usize {
@@ -209,6 +321,7 @@ impl Engine {
     /// Save changed settings and index with them from now on.
     pub fn change_settings(&self, changes: &serde_json::Map<String, Value>) -> Result<Value, String> {
         let saved = settings::update(changes)?;
+        self.gemma.apply_hook_mode(crate::hook::mode());
         self.ix.set_config(config());
         self.resync_files.store(true, std::sync::atomic::Ordering::Relaxed);
         self.wake_all();
@@ -333,6 +446,26 @@ impl Engine {
         self.set_content_ready();
         let me = self.clone();
         self.ix.watch.set_wake(move || me.wake_all());
+        // before any loop: every change of a memory file the index sees is stored as a version first
+        self.ix.on_memory_change(crate::memstore::observe);
+        self.ix.on_memory_use(crate::memstore::use_counts);
+        let weak = Arc::downgrade(&self.ix);
+        self.ix.on_session_indexed(move |d| {
+            if let Some(ix) = weak.upgrade() {
+                crate::memstore::evidence(&ix, d);
+            }
+        });
+        let ix = self.ix.clone();
+        spawn("memory-import", move || {
+            crate::memstore::import(&ix, &log);
+            // use counts change with every use; the cache takes them up at most this often
+            loop {
+                std::thread::sleep(MEMORY_USE_REFRESH);
+                ix.memory_rebuild();
+            }
+        });
+        crate::hook::preload();
+        self.gemma.apply_hook_mode(crate::hook::mode());
         let ix = self.ix.clone();
         spawn("usage-backfill", move || {
             ix.backfill_usage(&log);
@@ -470,6 +603,29 @@ impl Engine {
     }
 }
 
+/// With the prompt hook on or in shadow, an indexing call of the model holds one text of MAX_TOKENS at most (about
+/// 30 ms), so that the hook's query waits for that and not for a batch of 8 (about 200 ms). It costs indexing of
+/// long texts about a third more GPU time; with the hook off, indexing batches as before.
+fn bulk_call_tokens() -> usize {
+    bulk_call_tokens_for(crate::hook::mode())
+}
+
+fn bulk_call_tokens_for(mode: crate::hook::HookMode) -> usize {
+    if mode == crate::hook::HookMode::Off { 0 } else { embed::MAX_TOKENS }
+}
+
+/// CPU seconds of every thread of the daemon, not only the caller's: the warm-up's cost for the GOALS energy
+/// measure includes the threads that the model load starts.
+fn cpu_seconds() -> f64 {
+    // SAFETY: getrusage writes only into the struct it is given
+    let mut u: libc::rusage = unsafe { std::mem::zeroed() };
+    if unsafe { libc::getrusage(libc::RUSAGE_SELF, &mut u) } != 0 {
+        return 0.0;
+    }
+    let s = |t: libc::timeval| t.tv_sec as f64 + t.tv_usec as f64 / 1e6;
+    s(u.ru_utime) + s(u.ru_stime)
+}
+
 /// A thread for background work. It runs in the Darwin background band: low CPU priority and throttled disk I/O.
 /// Only these threads are in the band, so the request threads of the server stay fast while indexing runs.
 fn spawn(name: &str, f: impl FnOnce() + Send + 'static) {
@@ -478,4 +634,18 @@ fn spawn(name: &str, f: impl FnOnce() + Send + 'static) {
         unsafe { libc::setpriority(libc::PRIO_DARWIN_THREAD, 0, libc::PRIO_DARWIN_BG) };
         f()
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use index::Embed;
+
+    #[test]
+    fn the_app_model_returns_the_measured_memory_floors() {
+        let g = super::Gemma::new(None);
+        assert_eq!(g.memory_prompt_floor(), None, "the hook floor did not meet its bar on 2026-12-08");
+        assert_eq!(g.memory_query_floor(), Some(index::memory::QUERY_FLOOR));
+        assert_eq!(g.memory_dup_floor(), Some(index::memory::DUP_FLOOR));
+        assert!(index::memory::DUP_FLOOR > index::memory::QUERY_FLOOR);
+    }
 }

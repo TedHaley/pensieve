@@ -67,12 +67,12 @@ that does not build does not stop the others. It joins the workspace when the ap
   the agents, files and repos of `/api/sources` match 0.21. Not run: the content downloads (images, video, sound).
 - [x] app: import from 0.21 also copies the collected documents, connections, sign-ins, People tables and the
   embedding cache
-- [x] menu bar app: `mac/` builds `Pensieve Lite.app` with the daemon inside (`tools.pensieve.lite`, scheme
-  `pensieve-lite://`, port 8790), so it runs beside 0.21
+- [x] menu bar app: `mac/` builds `Pensieve.app` with the daemon inside (`tools.pensieve`, scheme
+  `pensieve://`, port 8790)
 
 ## Differences from 0.21 to settle
 
 - `thread --agent` returns the 0.21 page JSON, not the shorter agent JSON of `cards.render_agent`.
-- `pensieve-lite serve` does not open the browser. `pensieve-lite open` does.
+- `pensieve serve` does not open the browser. `pensieve open` does.
 - `transcript` reads Claude Code sessions only, until the index crate brings the parsers of the other agents.
 - Thread ids are `tl_…` (a hash of session and branch), not `th_…`. Hand-set states of 0.21 do not carry over.
