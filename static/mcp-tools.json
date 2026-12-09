@@ -1,0 +1,285 @@
+[
+ {
+  "name": "search",
+  "description": "Find code (or docs, past agent sessions) in one call; use before Grep/Glob. Best query: what the code does plus\nnames you'd guess it uses (\"retry failed webhook delivery with backoff retryWebhook\"); a bare name or an error\nstring also works. \"quotes\" = exact, -word excludes, ext:py, in:<path>, by:<person>, person:<name>,\nkind:code|doc|session|folder|repo|person, since:/until: (2026-10-01, 3d, 2w, yesterday), project:<name>\n(sessions of that project). kind:session since:yesterday alone lists those sessions, newest first. One line per hit, best first: path:line  enclosing definition ▸ the\nline that matched  [id for read/similar]. If those lines show what you need, use the hit: no grep to confirm.",
+  "inputSchema": {
+   "properties": {
+    "query": {
+     "title": "Query",
+     "type": "string"
+    },
+    "limit": {
+     "default": 8,
+     "title": "Limit",
+     "type": "integer"
+    },
+    "kind": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Kind"
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "title": "searchArguments",
+   "type": "object"
+  }
+ },
+ {
+  "name": "read",
+  "description": "Full text of a search result id: code with its owners and recent commits, a document, or a session. Several\nids, separated by spaces, are read in one call (\"code:12 code:40 session:…\"), sharing max_chars.\nWith max_chars set, a code hit goes on into the code after it in its file, up to max_chars.\nWith ref (a git ref such as origin/main), a code id is read as the file is at that ref: the same\ndefinition, found again there by its name, in place of the indexed checkout.",
+  "inputSchema": {
+   "properties": {
+    "id": {
+     "title": "Id",
+     "type": "string"
+    },
+    "max_chars": {
+     "default": 12000,
+     "title": "Max Chars",
+     "type": "integer"
+    },
+    "ref": {
+     "title": "Ref",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "title": "readArguments",
+   "type": "object"
+  }
+ },
+ {
+  "name": "similar",
+  "description": "Items most similar in meaning to a search result id (e.g. other code that does the same thing).",
+  "inputSchema": {
+   "properties": {
+    "id": {
+     "title": "Id",
+     "type": "string"
+    },
+    "limit": {
+     "default": 8,
+     "title": "Limit",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "title": "similarArguments",
+   "type": "object"
+  }
+ },
+ {
+  "name": "list_repos",
+  "description": "Indexed git repos (in this connection's scope) with their size and how many agent sessions ran in each.",
+  "inputSchema": {
+   "properties": {},
+   "title": "list_reposArguments",
+   "type": "object"
+  }
+ },
+ {
+  "name": "repo",
+  "description": "One repo. part:\n- overview: where things are, in one call: size, languages, top folders, the README's start, dependencies, the\n  largest files, then topics (files grouped by meaning) with their files and authors. It does not say what the\n  code does: read a topic's main files before you describe it. repo: the one you are in by default.\n- gaps: areas mostly written (git blame) by people with no commits in `inactive_days`: who wrote each, who active\n  knows it best (`ask`), and its bus factor.\n- unexplored: areas next to the user's own work that their agent sessions haven't touched yet, and who owns them.",
+  "inputSchema": {
+   "properties": {
+    "repo": {
+     "default": "",
+     "title": "Repo",
+     "type": "string"
+    },
+    "part": {
+     "default": "overview",
+     "title": "Part",
+     "type": "string"
+    },
+    "inactive_days": {
+     "default": 180,
+     "title": "Inactive Days",
+     "type": "integer"
+    }
+   },
+   "title": "repoArguments",
+   "type": "object"
+  }
+ },
+ {
+  "name": "recall",
+  "description": "The context of one thought: a piece of work that the user explored, joined across their agent sessions. Returns\neach session's part in time order, with the user's prompts, the files and where the last reply ended. thought: a\nthought id (th_...), a link that the user pasted (pensieve://thought/... for the thought, pensieve://session/...\nfor all the parts of one session), the id of a session hit of search (session:claude:<id>, which also gives the\ntext of a Claude memory file), or words that describe the work (\"the retry logic for webhooks\"). Call it when\nthe user refers to earlier work that this session does not hold, or pastes a pensieve:// link.",
+  "inputSchema": {
+   "properties": {
+    "thought": {
+     "title": "Thought",
+     "type": "string"
+    }
+   },
+   "required": [
+    "thought"
+   ],
+   "title": "recallArguments",
+   "type": "object"
+  }
+ },
+ {
+  "name": "decisions",
+  "description": "Earlier decisions about a topic from the user's other agent sessions and Claude memory files. Call it before\nyou recommend or choose a design, a threshold, a table, a library, a rule or an approach, to check whether the\nuser already discussed or decided it in another session. Returns at most a few lines per earlier session, newest\nfirst, grouped by thought: the date, the pensieve://session/ link, what the user asked and the part of the reply\nabout the topic. The best rows come first in the length limit, and the header says how many more did not fit.\n\"No earlier decisions\" means that no session or memory file is about the topic. recall a link for the full\ncontext. query: the choice you are about to make (\"retry policy for webhooks\"). since: 2w or 2026-10-01.\nproject: part of a project name or folder. The calling session is left out: Pensieve takes the session in this\nfolder (or a folder inside it) whose transcript changed in the last 5 minutes and holds the query, and names it\nat the end. exclude_session: a session id or link to leave out as well.",
+  "inputSchema": {
+   "properties": {
+    "query": {
+     "title": "Query",
+     "type": "string"
+    },
+    "limit": {
+     "default": 8,
+     "title": "Limit",
+     "type": "integer"
+    },
+    "since": {
+     "default": "",
+     "title": "Since",
+     "type": "string"
+    },
+    "project": {
+     "default": "",
+     "title": "Project",
+     "type": "string"
+    },
+    "exclude_session": {
+     "default": "",
+     "title": "Exclude Session",
+     "type": "string"
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "title": "decisionsArguments",
+   "type": "object"
+  }
+ },
+ {
+  "name": "thoughts",
+  "description": "The user's thoughts: pieces of work that Pensieve joined across their agent sessions. Returns JSON, one card\nfor each thought: its name, the user's own words at its start (asked) and at its end (left_off), how the last reply\nended, the session titles, the pull requests, tickets and files that the sessions name, a command that resumes\nthe newest session (resume), a command that starts a new session on the thought (start), and the links that the\nuser can paste to recall the thought (link) or its newest session (session_link). query: words that describe the\nwork, or one thought id or pensieve:// link for the card of that thought. Without a query, the newest thoughts\ncome first. Call it\nwhen the user asks what they worked on, where they left off, or which work a pull request, ticket or file belongs\nto. The pensieve-thoughts skill tells you how to show the cards. Call recall(id) for the full context of one card.",
+  "inputSchema": {
+   "properties": {
+    "query": {
+     "default": "",
+     "title": "Query",
+     "type": "string"
+    },
+    "limit": {
+     "default": 8,
+     "title": "Limit",
+     "type": "integer"
+    }
+   },
+   "title": "thoughtsArguments",
+   "type": "object"
+  }
+ },
+ {
+  "name": "name_thought",
+  "description": "Save a name for one thought. The name stays when Pensieve builds the thoughts again. id: the thought id\n(th_...). name: 3 to 6 words that say what the work is, in the user's words. An empty name gives the thought its\nautomatic name back. Call it when the user gives a thought a name. Also call it after recall, when the card's\n`named` is false and its name does not say what the work is.",
+  "inputSchema": {
+   "properties": {
+    "id": {
+     "title": "Id",
+     "type": "string"
+    },
+    "name": {
+     "title": "Name",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "name"
+   ],
+   "title": "nameThoughtArguments",
+   "type": "object"
+  }
+ },
+ {
+  "name": "remember",
+  "description": "Save a memory: a rule, preference, decision, project fact or reference that you will need in later sessions.\nUse it when the user corrects you, states a preference, confirms an approach or makes a decision. Do not save what\nthe code or git history shows, details of only this conversation, or secrets. Pensieve writes a Claude Code memory\nfile in the repo's memory folder and its line in MEMORY.md. description is one line that states the rule or fact.\nbody has absolute dates (YYYY-MM-DD) and PR and ticket keys; a feedback body has **Why:** and **How to apply:**.\nTo update a memory, pass its id and the sha you read (expect_sha). If remember says that a similar memory exists,\nupdate that one, or pass force_new=true when the fact is different. scope=global: a rule for every repo.\nproject=<repo path>: the repo, when it is not the folder the session started in.",
+  "inputSchema": {
+   "properties": {
+    "name": {"title": "Name", "type": "string", "maxLength": 64, "description": "short title, kebab-case"},
+    "description": {"title": "Description", "type": "string", "maxLength": 200, "description": "one line that states the rule or fact"},
+    "type": {"title": "Type", "type": "string", "enum": ["user", "feedback", "project", "reference"]},
+    "body": {"title": "Body", "type": "string", "maxLength": 12000},
+    "id": {"title": "Id", "type": "string", "description": "the memory to update (claude:memory/<folder>/<stem>)"},
+    "expect_sha": {"title": "Expect Sha", "type": "string", "description": "sha256 of the file you read; a changed file gives a conflict"},
+    "force_new": {"default": false, "title": "Force New", "type": "boolean"},
+    "scope": {"default": "project", "title": "Scope", "type": "string", "enum": ["project", "global"]},
+    "project": {"title": "Project", "type": "string", "description": "repo path, when it is not the session's folder"},
+    "section": {"title": "Section", "type": "string", "description": "a ## header of MEMORY.md for the new line"},
+    "session": {"title": "Session", "type": "string", "description": "your Claude session id, when you know it"}
+   },
+   "required": ["name", "description", "type", "body"],
+   "title": "rememberArguments",
+   "type": "object"
+  }
+ },
+ {
+  "name": "forget",
+  "description": "Remove a wrong or obsolete memory. Pensieve moves its file to a trash folder, removes its line from MEMORY.md\nand keeps its text, so `pensieve memory restore <id>` can bring it back. reason says why it is wrong or no longer\nneeded. Pass the sha you read as expect_sha to make sure you remove the text you read.",
+  "inputSchema": {
+   "properties": {
+    "id": {"title": "Id", "type": "string", "description": "claude:memory/<folder>/<stem>, or the file's path"},
+    "reason": {"title": "Reason", "type": "string"},
+    "expect_sha": {"title": "Expect Sha", "type": "string"},
+    "session": {"title": "Session", "type": "string"}
+   },
+   "required": ["id", "reason"],
+   "title": "forgetArguments",
+   "type": "object"
+  }
+ },
+ {
+  "name": "memory",
+  "description": "The user's saved memories (Claude Code memory files). Call it at the start of a task in a repo, before you\nrely on a rule or fact from an earlier session, and before you save one with remember. query: a topic; returns the\nmemories that rank for it, one line each, and the start of the best one. id (or a memory file's path): one memory\nin full, with its sha (for expect_sha), the sessions that wrote and edited it, its PRs, tickets and files, its\nversions and its links; history=true adds the earlier texts. Neither: the memories of this repo and of home,\nnewest first, and this repo's open work. Memories are saved notes and can be stale: check PR and ticket state with\ngh. project=<repo path>: the repo, when it is not the folder the session started in.",
+  "inputSchema": {
+   "properties": {
+    "query": {"title": "Query", "type": "string", "description": "a topic: what you are about to do or decide"},
+    "id": {"title": "Id", "type": "string", "description": "claude:memory/<folder>/<stem>, or the file's path"},
+    "project": {"title": "Project", "type": "string", "description": "repo path, when it is not the session's folder"},
+    "scope": {"default": "all", "title": "Scope", "type": "string", "enum": ["project", "all"]},
+    "type": {"title": "Type", "type": "array", "items": {"type": "string", "enum": ["user", "feedback", "project", "reference"]}},
+    "limit": {"default": 5, "title": "Limit", "type": "integer", "minimum": 1, "maximum": 10},
+    "history": {"default": false, "title": "History", "type": "boolean"},
+    "session": {"title": "Session", "type": "string", "description": "your Claude session id, when you know it"}
+   },
+   "title": "memoryArguments",
+   "type": "object"
+  }
+ },
+ {
+  "name": "record_state",
+  "description": "Record what the evidence of your work cannot show: the next step, a blocker, or who or what the work waits on.\nPensieve shows the state of a piece of work from its evidence first (prompts, replies, PRs, tickets); this line is\nadded after it, with its date, and is flagged when newer work exists. Call it when you stop or hand off work. Do\nnot record what a PR or ticket shows. status: active, waiting, blocked, done or dropped (default: blocked when\nblocked is given, waiting when waiting_on is given, else active). thought: the thought id (th_...) when Pensieve\ncannot tell your session.",
+  "inputSchema": {
+   "properties": {
+    "status": {"title": "Status", "type": "string", "enum": ["active", "waiting", "blocked", "done", "dropped"]},
+    "next": {"title": "Next", "type": "string", "maxLength": 300, "description": "the next step"},
+    "blocked": {"title": "Blocked", "type": "string", "maxLength": 300, "description": "what stops the work"},
+    "waiting_on": {"title": "Waiting On", "type": "string", "maxLength": 300, "description": "who or what the work waits for"},
+    "thought": {"title": "Thought", "type": "string", "description": "th_... or a pensieve://thought/ link"},
+    "session": {"title": "Session", "type": "string", "description": "your Claude session id, when you know it"}
+   },
+   "title": "record_stateArguments",
+   "type": "object"
+  }
+ }
+]

@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pensieve: never lose the thread · MCP server for AI agents</title>
-<meta name="description" content="Pensieve MCP server for AI coding agents: context for Claude Code, Codex and Cursor in one search. Local, free and open source. Mac app for developers.">
+<title>Pensieve: search, thoughts and memory for coding agents · MCP server for Mac</title>
+<meta name="description" content="Pensieve is a local MCP server for Claude Code and Codex on a Mac. Agents find code in one search, continue earlier work and recall memories. Free and open source.">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="keywords" content="Pensieve, Pensieve MCP, Pensieve MCP server, Pensieve AI, Pensieve Claude Code, MCP server, Claude Code, Codex, Cursor, AI coding agents, context engineering, threads, semantic code search, git blame ownership, Mac">
+<meta name="keywords" content="Pensieve, Pensieve MCP, Pensieve MCP server, MCP server, Claude Code, Codex, AI coding agents, semantic code search, agent memory, Claude Code memory, thoughts, Mac, Apple silicon">
 <link rel="canonical" href="https://pensieve.tools/">
 <meta name="theme-color" content="#121211">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Pensieve">
-<meta property="og:title" content="Pensieve: never lose the thread · MCP server for AI agents">
-<meta property="og:description" content="Pensieve for developers: a local MCP server that gives Claude Code, Codex and Cursor your context. A thread for every piece of work. Free and open source, for Mac.">
+<meta property="og:title" content="Pensieve: search, thoughts and memory for coding agents · MCP server for Mac">
+<meta property="og:description" content="A local MCP server for Claude Code and Codex. Agents search code, documents and agent sessions in one call, continue earlier work as thoughts and recall memories. Free and open source, for Mac.">
 <meta property="og:url" content="https://pensieve.tools/">
-<meta property="og:image" content="https://pensieve.tools/og.png?v=2">
+<meta property="og:image" content="https://pensieve.tools/og.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Pensieve: never lose the thread. A thread that links a Slack message, a Jira ticket, a Notion spec, a spreadsheet, a PR and a Claude Code session.">
-<meta name="twitter:image:alt" content="Pensieve: never lose the thread. A thread that links a Slack message, a Jira ticket, a Notion spec, a spreadsheet, a PR and a Claude Code session.">
+<meta property="og:image:alt" content="Pensieve: less grep, more memory. A thought that joins three agent sessions with a pull request, a ticket and a file.">
+<meta name="twitter:image:alt" content="Pensieve: less grep, more memory. A thought that joins three agent sessions with a pull request, a ticket and a file.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Pensieve: never lose the thread · MCP server for AI agents">
-<meta name="twitter:description" content="Pensieve for developers: a local MCP server that gives Claude Code, Codex and Cursor your context. A thread for every piece of work. Free and open source, for Mac.">
-<meta name="twitter:image" content="https://pensieve.tools/og.png?v=2">
+<meta name="twitter:title" content="Pensieve: search, thoughts and memory for coding agents · MCP server for Mac">
+<meta name="twitter:description" content="A local MCP server for Claude Code and Codex. Agents search code, documents and agent sessions in one call, continue earlier work as thoughts and recall memories. Free and open source, for Mac.">
+<meta name="twitter:image" content="https://pensieve.tools/og.png?v=3">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23121211'/%3E%3Cpath fill='%23f4f3ee' fill-rule='evenodd' d='M6.39 6.5a2.42 2.42 0 1 0 4.84 0a2.42 2.42 0 1 0-4.84 0ZM6.39 17.5a2.42 2.42 0 1 0 4.84 0a2.42 2.42 0 1 0-4.84 0ZM7.93 8.92a4.84 4.84 0 1 0 9.68 0a4.84 4.84 0 1 0-9.68 0Z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,41 +37,42 @@
    "url": "https://pensieve.tools/",
    "name": "Pensieve",
    "alternateName": ["Pensieve MCP", "Pensieve for developers"],
-   "description": "Pensieve: never lose the thread. A local MCP server and Mac app that gives AI coding agents your context.",
+   "description": "Pensieve: a local MCP server and menu bar app that makes coding agents faster, makes them use fewer tokens, and keeps work together across agent sessions.",
    "inLanguage": "en"
   },
   {
    "@type": "SoftwareApplication",
    "@id": "https://pensieve.tools/#app",
    "name": "Pensieve",
-   "alternateName": ["Pensieve MCP", "Pensieve MCP server", "Pensieve AI", "Pensieve for developers"],
-   "slogan": "Never lose the thread",
+   "alternateName": ["Pensieve MCP", "Pensieve MCP server", "Pensieve for developers"],
+   "slogan": "Less grep. More memory.",
    "applicationCategory": "DeveloperApplication",
    "applicationSubCategory": "MCP server",
-   "operatingSystem": "macOS 14 or later (Apple Silicon)",
-   "description": "Pensieve is a local MCP server and Mac app for developers and their AI coding agents (Claude Code, Codex, Cursor, Gemini CLI and others). A thread for each agent session, joined with its branch, pull requests and tickets, and to-dos from Jira, Linear and Asana. Ship or discard the work with the steps left. The MCP server helps coding agents find the right code in fewer tool calls: in a benchmark, it solved as many tasks as grep with 47% fewer tool calls and 23% lower cost per lookup. Code ownership and knowledge gaps from git blame. Everything runs on the Mac. Free and open source.",
-   "keywords": "MCP server, Claude Code, Codex, Cursor, AI coding agents, context engineering, threads, semantic code search, local, open source",
+   "operatingSystem": "macOS 26 or later (Apple Silicon)",
+   "softwareVersion": "0.22.0",
+   "description": "Pensieve is a local MCP server and menu bar app for Claude Code and Codex on a Mac with Apple silicon. It indexes code, documents and agent sessions. Agents find code in one search instead of chains of grep. Pensieve joins the agent sessions of one piece of work into a thought, with its pull requests, tickets and files. It indexes and writes Claude Code memory files, and agents get a memory when it applies. Its one model is EmbeddingGemma, for embeddings. It has no text model. Everything stays on the Mac. Free and open source.",
+   "keywords": "MCP server, Claude Code, Codex, AI coding agents, semantic code search, agent memory, Claude Code memory, thoughts, local, open source",
    "featureList": [
-    "Threads: one thread per agent session with its branch, pull requests and tickets, one of six states and the steps left; the threads of one branch grouped in a cluster",
-    "To-dos: tickets from Jira, Linear and Asana, with a session in a new worktree in one click",
-    "Ship and Discard: the steps left to close the work, done by your agent in Terminal",
-    "MCP server that points coding agents to the most relevant passages, scoped to the repo they work in",
-    "Who knows what: code ownership and domain knowledge from git blame",
-    "Knowledge gaps: code mostly written by people no longer active in the repo",
-    "Local semantic and exact search over the repos, agent sessions and folders that you choose (Developer mode)",
-    "Runs entirely on your Mac; Threads mode needs no index and no model"
+    "Search for agents: code, documents and past agent sessions in one MCP call, by meaning, keywords and exact names",
+    "Thoughts: the agent sessions of one piece of work, joined with the pull requests, tickets and files that they name, with a pensieve://thought/ link",
+    "Memory: indexes and writes Claude Code memory files; agents find a memory when it applies, not at the start of each session",
+    "Decisions: earlier decisions about a topic from other agent sessions and memory files",
+    "13 MCP tools and three skills for Claude Code and Codex, set up by pensieve install",
+    "Menu bar item: status, query stats (estimated tokens and time saved and spent per day, week and month) and settings",
+    "One local model (EmbeddingGemma) for embeddings, and no text model",
+    "Runs at background priority and starts work only on file events; everything stays on your Mac"
    ],
    "url": "https://pensieve.tools/",
    "installUrl": "https://pensieve.tools/install.sh",
-   "downloadUrl": "https://github.com/TedHaley/pensieve/releases",
+   "downloadUrl": "https://github.com/TedHaley/pensieve/releases/latest/download/Pensieve.dmg",
    "codeRepository": "https://github.com/TedHaley/pensieve",
    "sameAs": ["https://github.com/TedHaley/pensieve"],
    "isAccessibleForFree": true,
    "license": "https://opensource.org/licenses/MIT",
    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
    "author": {"@type": "Person", "name": "Ted Haley", "url": "https://tedhaley.ca"},
-   "dateModified": "2026-10-18",
-   "screenshot": "https://pensieve.tools/og.png?v=2"
+   "dateModified": "2026-12-08",
+   "screenshot": "https://pensieve.tools/og.png?v=3"
   }
  ]
 }
@@ -82,7 +83,7 @@
   --card:#ffffff;--card-edge:rgba(18,18,17,.08);
   --night:#121211;--night-2:#1c1c1a;--night-3:#272724;--night-ink:#f4f3ee;--night-ink-2:#a3a199;--night-line:rgba(244,243,238,.12);
   --c-context:#ff6a3d;--c-agents:#3d7bff;--c-share:#a35cff;--c-owners:#1fae6a;
-  /* the app's state colors, from pensieve/task_states.py */
+  /* state colors (not used by 0.22 content; kept for the shared styles) */
   --s-open:#34c759;--s-loose-ends:#ff9f0a;--s-todo:#bf5af2;--s-thoughts:#5ac8fa;--s-complete:#8e8e93;--s-forgotten:#ff453a;
   --shadow:0 40px 80px -30px rgba(18,18,17,.35),0 12px 30px -12px rgba(18,18,17,.18);
   --r:22px;--gut:max(16px,4vw);--max:1200px;
@@ -331,6 +332,10 @@ sup.dev{font-size:.45em;vertical-align:super;margin-left:.1em;color:var(--c);fon
 @keyframes marquee{to{transform:translateX(-50%)}}
 .agents span{display:inline-flex;align-items:center;gap:12px;margin-right:56px;font-size:18px;font-weight:500;color:var(--night-ink);white-space:nowrap}
 .agents svg{width:28px;height:28px;flex:none;fill:currentColor;color:var(--night-ink)}
+/* a short list does not scroll: it stands still, without the copy that the script adds */
+.agents.static{-webkit-mask-image:none;mask-image:none}
+.agents.static .track{animation:none;flex-wrap:wrap;width:auto;row-gap:16px}
+.agents.static .track [aria-hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.agents{-webkit-mask-image:none;mask-image:none}.agents .track{animation:none;flex-wrap:wrap;width:auto;row-gap:16px}.agents .track [aria-hidden]{display:none}}
 @media (max-width:900px){.term-pair{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stat{padding-bottom:12px}}
 
@@ -529,10 +534,10 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
 
 <nav class="dock" aria-label="Sections">
   <a class="home" href="#top" aria-label="Top"><svg aria-hidden="true"><use href="#mark"/></svg></a>
-  <a href="#context" style="--c:var(--c-context)"><i></i><span>Organize</span></a>
-  <a href="#agents" style="--c:var(--c-agents)"><i></i><span>Recall</span></a>
-  <a href="#ship" style="--c:var(--c-share)"><i></i><span>Deploy</span></a>
-  <a href="#owners" style="--c:var(--c-owners)"><i></i><span>Share</span></a>
+  <a href="#search" style="--c:var(--c-agents)"><i></i><span>Search</span></a>
+  <a href="#thoughts" style="--c:var(--c-context)"><i></i><span>Thoughts</span></a>
+  <a href="#memory" style="--c:var(--c-share)"><i></i><span>Memory</span></a>
+  <a href="#menu" style="--c:var(--c-owners)"><i></i><span>Menu bar</span></a>
   <a class="get" href="#get">Install</a>
 </nav>
 
@@ -543,54 +548,53 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
   <div class="scroll-cue">Scroll</div>
   <div class="hero-in">
     <div class="head">
-      <h1><span>Never lose</span><span>the thread.</span></h1>
-      <p class="what">Pensieve for developers: a local MCP server that gives AI agents like Claude Code, Codex and Cursor the right context.</p>
+      <h1><span>Less grep.</span><span>More memory.</span></h1>
+      <p class="what">Pensieve is a local MCP server for Claude Code and Codex. Your agents find code in one search, continue earlier work and recall what other sessions decided.</p>
     </div>
     <div class="side">
-      <p><b>Pensieve keeps every thread, file and agent session in one place</b>, so you and your coding agents always pick up with the right context.</p>
+      <p><b>Pensieve indexes your code, documents and agent sessions on your Mac.</b> Your agents use fewer tokens, and your work stays together across sessions.</p>
       <div class="ctas">
         <a class="btn light" href="#get">Install for Mac</a>
-        <a class="btn ghost" href="#context">See how</a>
+        <a class="btn ghost" href="#search">See how</a>
       </div>
-      <p class="meta">Free and open source · runs on your Mac</p>
+      <p class="meta">Free and open source · Apple silicon · macOS 26</p>
     </div>
   </div>
 </section>
 
-<!-- THE PROBLEM, THEN ONE THREAD: notifications from every tool pile up; the related ones join into one thread -->
-<section class="pile" aria-label="Your context is scattered. Pensieve links it into one thread.">
+<!-- THE PROBLEM, THEN ONE THOUGHT: agent sessions, PRs, tickets and files pile up; the related ones join into one thought -->
+<section class="pile" aria-label="Your work is in many agent sessions. Pensieve joins one piece of work into one thought.">
   <div class="stick">
     <div class="say">
       <div class="a">
-        <h2>So much context.<br><span class="soft">Scattered everywhere.</span></h2>
-        <p class="sub">Slack threads, Jira tickets, Notion docs, spreadsheets, PRs and agent sessions. Every tool adds more, and soon you can't tell where anything came from.</p>
+        <h2>So many sessions.<br><span class="soft">Each one starts empty.</span></h2>
+        <p class="sub">Claude Code and Codex sessions, branches, pull requests, tickets and files. A new session does not know what the last session did.</p>
       </div>
       <div class="b">
-        <h2>All your context.<br><span class="soft">One place.</span></h2>
-        <p class="sub">Pensieve links related information into a single thread.</p>
+        <h2>One piece of work.<br><span class="soft">One thought.</span></h2>
+        <p class="sub">Pensieve joins the sessions of one piece of work into a thought, with the pull requests, tickets and files that they name.</p>
       </div>
     </div>
     <div class="notes" aria-hidden="true"></div>
-    <article class="tcard" aria-label="Example thread">
+    <article class="tcard" aria-label="Example thought">
       <div class="hd">
         <div>
           <div class="ttl">Retry declined card payments</div>
-          <div class="where">Working in <code>acme-app</code> <span class="br"><svg><use href="#g-branch"/></svg><code>fix-card-retries</code></span> <span class="unc">1 uncommitted file</span></div>
+          <div class="where"><code>acme-app</code> · 3 sessions · 2026-12-02 to 2026-12-08</div>
         </div>
-        <div class="hr"><span class="ago">20 min ago</span><span class="state" style="--sc:var(--s-open)">Open</span></div>
+        <div class="hr"><span class="ago">20 min ago</span></div>
       </div>
       <ol>
         <i class="tl"></i>
-        <li><span class="ap" style="background:#d97757"><svg><use href="#g-term"/></svg></span><span><b>Add backoff to retry.py</b><small>Claude Code session · 20 min ago</small></span><span class="lk">holds the branch</span></li>
-        <li><span class="ap" style="background:#24292f"><svg><use href="#g-pr"/></svg></span><span><b>PR #412</b> Retry declined cards<small>GitHub · checks pass</small></span><span class="lk">opened from the branch</span></li>
-        <li><span class="ap" style="background:#2684ff"><svg><use href="#g-ticket"/></svg></span><span><b>PAY-142</b> Retry soft declines<small>Jira · In progress</small></span><span class="lk">in the branch name</span></li>
-        <li><span class="ap" style="background:#4a154b"><svg><use href="#g-hash"/></svg></span><span><b>#payments</b> Renewals failing for EU cards again?<small>Slack · 3 replies</small></span><span class="lk">names PAY-142</span></li>
-        <li><span class="ap" style="background:#191919">N</span><span><b>Payments retry spec</b><small>Notion · edited Tuesday</small></span><span class="lk">read by the agent</span></li>
-        <li><span class="ap" style="background:#0f9d58"><svg><use href="#g-grid"/></svg></span><span><b>Decline codes by issuer</b><small>Google Sheets</small></span><span class="lk">read by the agent</span></li>
-        <li><span class="ap" style="background:#ea4335"><svg><use href="#g-mail"/></svg></span><span><b>Soft decline rate up 12%</b><small>Gmail · from Stripe</small></span><span class="lk">read by the agent</span></li>
+        <li><span class="ap" style="background:#d97757"><svg><use href="#g-term"/></svg></span><span><b>Why do card retries stop after a decline?</b><small>Claude Code session · 2026-12-02</small></span><span class="lk">asked</span></li>
+        <li><span class="ap" style="background:#121211"><svg><use href="#g-term"/></svg></span><span><b>Write tests for soft declines</b><small>Codex session · 2026-12-05</small></span><span class="lk">same files</span></li>
+        <li><span class="ap" style="background:#d97757"><svg><use href="#g-term"/></svg></span><span><b>Add backoff to retry.py</b><small>Claude Code session · 20 min ago</small></span><span class="lk">left off</span></li>
+        <li><span class="ap" style="background:#24292f"><svg><use href="#g-pr"/></svg></span><span><b>acme/acme-app#412</b> Retry declined cards<small>pull request</small></span><span class="lk">named in a session</span></li>
+        <li><span class="ap" style="background:#5f5e58"><svg><use href="#g-ticket"/></svg></span><span><b>PAY-142</b><small>ticket</small></span><span class="lk">named in a session</span></li>
+        <li><span class="ap" style="background:#8d8b84"><svg><use href="#g-code"/></svg></span><span><b>payments/retry.py</b><small>file</small></span><span class="lk">edited in 2 sessions</span></li>
       </ol>
       <div class="bar">
-        <span class="bt pri">▶ Resume session</span><span class="bt">✦ Fork session</span><span class="bt">Ship <i>2</i></span><span class="bt">Discard <i>3</i></span>
+        <span class="bt pri">pensieve open 2</span><span class="bt">pensieve recall 2</span><span class="bt">pensieve://thought/th_4f2a91…</span>
       </div>
     </article>
   </div>
@@ -598,78 +602,18 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
 
 <!-- WORD STACK -->
 <section class="words" aria-label="What Pensieve does">
-  <a class="rv" href="#context" style="--c:var(--c-context)"><span class="ico"><svg><use href="#i-card"/></svg></span>Organize</a>
-  <a class="rv d1" href="#agents" style="--c:var(--c-agents)"><span class="ico"><svg><use href="#i-bolt"/></svg></span>Recall</a>
-  <a class="rv d2" href="#ship" style="--c:var(--c-share)"><span class="ico"><svg><use href="#i-send"/></svg></span>Deploy</a>
-  <a class="rv d3" href="#owners" style="--c:var(--c-owners)"><span class="ico"><svg><use href="#i-people"/></svg></span>Share</a>
+  <a class="rv" href="#search" style="--c:var(--c-agents)"><span class="ico"><svg><use href="#i-bolt"/></svg></span>Search</a>
+  <a class="rv d1" href="#thoughts" style="--c:var(--c-context)"><span class="ico"><svg><use href="#i-card"/></svg></span>Thoughts</a>
+  <a class="rv d2" href="#memory" style="--c:var(--c-share)"><span class="ico"><svg><use href="#g-doc"/></svg></span>Memory</a>
+  <a class="rv d3" href="#menu" style="--c:var(--c-owners)"><span class="ico"><svg><use href="#g-grid"/></svg></span>Menu bar</a>
 </section>
 
-<!-- 01 CONTEXT -->
-<section class="feat" id="context" style="--c:var(--c-context)">
+<!-- 01 SEARCH -->
+<section class="feat band" id="search" style="--c:var(--c-agents)">
   <div class="wrap">
-    <div class="grid2">
-      <div>
-        <div class="num rv"><b>01</b>Threads</div>
-        <h2 class="rv">One task.<br><em>One thread.</em></h2>
-        <p class="lede rv d1">Pensieve joins each agent session with its branch, PRs and tickets into <b>one thread</b>: where it stands, and what's left to close it. Resume the session in one click. No index and no model needed.</p>
-        <div class="states-row rv d2">
-          <span class="state" style="--sc:var(--s-open)">Open</span>
-          <span class="state" style="--sc:var(--s-todo)">To-do</span>
-          <span class="state" style="--sc:var(--s-thoughts)">Thoughts</span>
-          <span class="state" style="--sc:var(--s-loose-ends)">Loose ends</span>
-          <span class="state" style="--sc:var(--s-complete)">Closed</span>
-          <span class="state" style="--sc:var(--s-forgotten)">Forgotten</span>
-        </div>
-      </div>
-      <div class="stage" data-scroll data-scroll-end=".55">
-        <article class="ccard cl" aria-label="Example: the threads of one branch">
-          <div class="cl-h">
-            <div class="cl-t">Retry declined cards</div>
-            <div class="where"><code>acme-app</code> <span class="br"><svg><use href="#g-branch"/></svg><code>fix-card-retries</code></span> <span class="unc">1 uncommitted file</span></div>
-            <div class="bar"><span class="bt pri">▶ Resume</span><span class="bt">Ship <i>2</i></span><span class="bt">Discard <i>3</i></span><span class="bt">✦ Fork from all 2</span></div>
-          </div>
-          <div class="cc" style="--sc:var(--s-open)">
-            <div class="cc-hd">
-              <div><div class="cc-t">Add backoff to retry.py</div><span class="pill ok">holds the branch · 82% of the branch's lines</span></div>
-              <div class="hr"><span class="ago">20 min ago</span><span class="state" style="--sc:var(--s-open)">Open</span></div>
-            </div>
-            <div class="sec"><h5>Conversation snippet</h5>
-              <p><b>You</b>Retries stop after the first soft decline. Add backoff.</p>
-              <p><b>Agent</b>Backoff is in <code>payments/retry.py</code>, and the tests pass. PR #412 is open.</p>
-            </div>
-            <div class="sec"><h5>Data sources in session</h5>
-              <p><span class="pill">PR</span><b>#412</b> Retry declined cards<span class="pill ok">checks pass</span></p>
-              <p><span class="pill">ticket</span><b>PAY-142</b> Retry soft declines<span class="pill">In progress</span></p>
-            </div>
-            <div class="sec"><h5>Slack</h5>
-              <p><span class="pill">Slack</span>#payments: Is #412 ready for review?<span class="why">links PR #412</span></p>
-            </div>
-            <div class="bar"><span class="bt pri">▶ Resume session</span><span class="bt">✦ Fork session</span></div>
-          </div>
-          <div class="cc" style="--sc:var(--s-open)">
-            <div class="cc-hd">
-              <div><div class="cc-t">Check the retry tests</div><span class="pill">review</span></div>
-              <div class="hr"><span class="ago">2 h ago</span><span class="state" style="--sc:var(--s-open)">Open</span></div>
-            </div>
-          </div>
-        </article>
-      </div>
-    </div>
-    <div class="points">
-      <div class="rv"><h3>Sorts itself</h3><p>Each thread's state comes from its PRs, branches and tickets. Quiet work becomes a loose end, so you see what to close.</p></div>
-      <div class="rv d1"><h3>Reads your tracker and Slack</h3><p>Sign in to Jira, Linear or Asana. Your tickets become to-dos, and a ticket that is done closes its thread. Connect Slack, and a message that names a thread's ticket, PR or branch shows on that thread. Read-only.</p></div>
-      <div class="rv d2"><h3>Groups by branch</h3><p>The sessions of one branch sit together. The one that wrote most of the branch holds it. Fork a new session from all of them.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- 02 AGENTS -->
-<section class="feat band" id="agents" style="--c:var(--c-agents)">
-  <div class="wrap">
-    <div class="num rv"><b>02</b>Native to your agent</div>
-    <h2 class="rv">Your agent starts <em>on the right code.</em><sup class="dev" title="Developer mode">*</sup></h2>
-    <p class="lede rv d1">Connected over MCP, your coding agent asks Pensieve one question and gets the few passages that matter, with file and line. <b>Less grepping, fewer tokens, better answers.</b></p>
-    <p class="devnote rv d1">* In Developer mode, which adds a local index and search model. In Threads mode, your agent reads your threads over MCP.</p>
+    <div class="num rv"><b>01</b>Search</div>
+    <h2 class="rv">Your agent starts <em>on the right code.</em></h2>
+    <p class="lede rv d1">Your agent asks Pensieve one question over MCP. Pensieve ranks code, documents and past agent sessions by meaning, keywords and exact names. It returns the passages, with file and line. <b>Fewer grep calls, fewer tokens.</b></p>
     <div class="stage term-pair" id="terms">
       <div class="term rv">
         <div class="lbl">Without Pensieve <span>grep and read</span></div>
@@ -688,121 +632,167 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
         <div class="line bul">● pensieve · search "card retry after decline"</div>
         <div class="line hit">&nbsp;&nbsp;<u>payments/retry.py:42</u> stop on hard_decline</div>
         <div class="line hit">&nbsp;&nbsp;<u>Incident review.md</u> why we changed it</div>
-        <div class="line bul">● pensieve · read payments/retry.py:42</div>
+        <div class="line bul">● Read payments/retry.py:42</div>
         <div class="line hit">Hard declines skip the retry queue.</div>
         <div class="foot"><span>Tool calls</span><b>2</b></div>
       </div>
     </div>
-    <div class="stats">
-      <div class="stat rv"><div class="v" data-count="47">47<small>%</small></div><div class="k">fewer tool calls</div><div class="d">1.8 per lookup, not 3.4</div></div>
-      <div class="stat rv d1"><div class="v" data-count="23">23<small>%</small></div><div class="k">cheaper</div><div class="d">$0.039 per lookup, not $0.051</div></div>
-      <div class="stat rv d2"><div class="v" data-count="29">29<small>%</small></div><div class="k">faster</div><div class="d">6.8 s per lookup, not 9.5 s</div></div>
-      <div class="stat rv d3"><div class="v" data-count="90">90<small>%</small></div><div class="k">of tasks solved</div><div class="d">the same as with grep alone</div></div>
-    </div>
-    <p class="fine">Latest batch, October 2026: Claude Sonnet in Claude Code, 72 held-out tasks in four real repos (504 to 34,847 files), each run twice, with and without Pensieve. <a href="https://github.com/TedHaley/pensieve/tree/main/bench">Method and scripts</a>. The terminals above are illustrative.</p>
-    <p class="agents-lbl rv">Works with the agents you already use</p>
-    <div class="agents rv" role="list">
+    <p class="fine">The terminals above are illustrative. There is no benchmark of agent tokens and time for version 0.22 yet. The search tools are <code>search</code>, <code>read</code>, <code>similar</code>, <code>repo</code> and <code>list_repos</code>. The <code>pensieve-search</code> skill tells your agent when a search is better than grep.</p>
+    <p class="agents-lbl rv"><code>pensieve install</code> sets up</p>
+    <div class="agents static rv" role="list">
       <div class="track">
         <span role="listitem"><svg viewBox="0 0 24 24"><use href="#l-claude"/></svg>Claude Code</span>
         <span role="listitem"><svg viewBox="0 0 24 24"><use href="#l-codex"/></svg>Codex</span>
-        <span role="listitem"><svg viewBox="0 0 24 24"><use href="#l-cursor"/></svg>Cursor</span>
-        <span role="listitem"><svg viewBox="0 0 24 24"><use href="#l-gemini"/></svg>Gemini CLI</span>
-        <span role="listitem"><svg viewBox="0 0 24 24"><use href="#l-qwen"/></svg>Qwen Code</span>
-        <span role="listitem"><svg viewBox="0 0 24 24"><use href="#l-windsurf"/></svg>Windsurf</span>
-        <span role="listitem"><svg viewBox="0 0 24 24"><use href="#l-claude"/></svg>Claude Desktop</span>
-        <span role="listitem"><svg viewBox="0 0 24 24"><use href="#l-vscode"/></svg>VS Code</span>
-        <span role="listitem"><svg viewBox="0 0 24 24"><use href="#l-mcp"/></svg>any MCP client</span>
+        <span role="listitem"><svg viewBox="0 0 24 24"><use href="#l-mcp"/></svg>other MCP clients: <code>pensieve mcp</code></span>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 03 SHIP -->
-<section class="feat" id="ship" style="--c:var(--c-share)">
+<!-- 02 THOUGHTS -->
+<section class="feat" id="thoughts" style="--c:var(--c-context)">
   <div class="wrap">
-    <div class="sec-hd">
+    <div class="grid2">
       <div>
-        <div class="num rv"><b>03</b>Ship or discard</div>
-        <h2 class="rv">Ship more,<br><em>forget less.</em></h2>
+        <div class="num rv"><b>02</b>Thoughts</div>
+        <h2 class="rv">Pick up <em>where you left off.</em></h2>
+        <p class="lede rv d1">Ask your agent “where did I leave off?” Pensieve shows your thoughts: <b>your work, joined across agent sessions</b>. Each thought shows what you asked first, where you left off, and the pull requests, tickets and files of the work.</p>
       </div>
-      <p class="lede rv d1">With many agents making many changes, work piles up on branches that never merge. Pensieve keeps every branch with work on it in view until it is <b>shipped or discarded</b>. Ship and Discard list the steps left, and your agent does them in Terminal. It asks before each step that leaves your Mac.</p>
-    </div>
-    <div class="close-stage rv d1">
-      <div class="lanes" aria-label="Example: loose ends">
-        <div class="lanes-h"><span class="state" style="--sc:var(--s-loose-ends)">Loose ends</span><span>3 branches</span></div>
-        <div class="lane">
-          <div><div class="ln-t"><svg><use href="#g-branch"/></svg>fix-card-retries</div><div class="ln-s">acme-app · 2 sessions · #412 checks pass · 3 days quiet</div></div>
-          <div class="ln-b"><span class="bt on">Ship <i>5</i></span><span class="bt">Discard <i>4</i></span></div>
-        </div>
-        <div class="lane">
-          <div><div class="ln-t"><svg><use href="#g-branch"/></svg>spike-queue-v2</div><div class="ln-s">acme-app · 1 session · <span class="unc">9 uncommitted files</span> · 6 days quiet</div></div>
-          <div class="ln-b"><span class="bt">Ship <i>2</i></span><span class="bt">Discard <i>3</i></span></div>
-        </div>
-        <div class="lane">
-          <div><div class="ln-t"><svg><use href="#g-branch"/></svg>pay-139-refund-timeout</div><div class="ln-s">billing-api · 1 session · PAY-139 In progress · 4 days quiet</div></div>
-          <div class="ln-b"><span class="bt">Ship <i>3</i></span><span class="bt">Discard <i>2</i></span></div>
-        </div>
-      </div>
-      <div class="ship" role="img" aria-label="Example Ship modal">
-        <div class="sh-h"><b>Ship the work on</b><span class="br"><svg><use href="#g-branch"/></svg><code>fix-card-retries</code></span><span class="x">✕</span></div>
-        <p class="sh-cap">The steps that take this work to merged and done, for 2 threads.</p>
-        <ul>
-          <li>Commit 3 changed files on fix-card-retries</li>
-          <li>Get #412 reviewed</li>
-          <li>Merge #412</li>
-          <li>Close PAY-142: its pull request merged</li>
-          <li>Delete branch fix-card-retries after the merge</li>
-        </ul>
-        <div class="sh-f"><span class="bt">Cancel</span><span class="bt pri">✦ Start shipping</span></div>
+      <div class="stage" data-scroll data-scroll-end=".55">
+        <article class="ccard cl" aria-label="Example: the output of pensieve thoughts">
+          <div class="cl-h">
+            <div class="cl-t"><code>pensieve thoughts</code></div>
+            <div class="where">a numbered list of your work, newest first</div>
+          </div>
+          <div class="cc" style="--sc:var(--c-context)">
+            <div class="cc-hd">
+              <div><div class="cc-t">1. Retry declined card payments</div><span class="pill">acme-app · 3 sessions</span></div>
+              <div class="hr"><span class="ago">2026-12-02 to 2026-12-08</span></div>
+            </div>
+            <div class="sec"><h5>From the sessions</h5>
+              <p><b>Asked</b>Why do card retries stop after a decline?</p>
+              <p><b>Left off</b>Get #412 reviewed, then merge it.</p>
+            </div>
+            <div class="sec"><h5>Named in the sessions</h5>
+              <p><span class="pill">PR</span><b>acme/acme-app#412</b></p>
+              <p><span class="pill">ticket</span><b>PAY-142</b></p>
+              <p><span class="pill">files</span><code>payments/retry.py</code>, <code>tests/test_retry.py</code></p>
+            </div>
+            <div class="sec"><h5>Link</h5>
+              <p><code>pensieve://thought/th_4f2a91…</code></p>
+            </div>
+            <div class="bar"><span class="bt pri">pensieve open 1</span><span class="bt">pensieve open 1 --new</span></div>
+          </div>
+          <div class="cc" style="--sc:var(--c-context)">
+            <div class="cc-hd">
+              <div><div class="cc-t">2. Upgrade Node to 22</div><span class="pill">billing-api · 1 session</span></div>
+              <div class="hr"><span class="ago">2026-11-30</span></div>
+            </div>
+          </div>
+        </article>
       </div>
     </div>
     <div class="points">
-      <div class="rv"><h3>Only the steps left</h3><p>The modal reads git, GitHub and your tracker, and lists only what is still to do.</p></div>
-      <div class="rv d1"><h3>You approve each step</h3><p>The agent asks before each step that leaves your Mac: a push, a PR, a merge or a delete.</p></div>
-      <div class="rv d2"><h3>To-dos start in one click</h3><p>Start session in worktree makes a branch and a worktree from a ticket, and starts your agent with the ticket.</p></div>
+      <div class="rv"><h3>Joined across sessions</h3><p>A thought joins the Claude Code and Codex sessions of one piece of work. It shows the pull requests, tickets and files that the sessions name.</p></div>
+      <div class="rv d1"><h3>Continue in one command</h3><p><code>pensieve open 2</code> resumes the newest session of thought 2 in a new tab. With <code>--new</code>, it starts a new session that reads the thought.</p></div>
+      <div class="rv d2"><h3>A link for each thought</h3><p>Paste a <code>pensieve://thought/</code> link into an agent session. The agent calls <code>recall</code> and gets the full context of the work.</p></div>
     </div>
   </div>
 </section>
 
-<!-- 04 OWNERS -->
-<section class="feat" id="owners" style="--c:var(--c-owners);padding-top:0">
+<!-- 03 MEMORY -->
+<section class="feat" id="memory" style="--c:var(--c-share)">
   <div class="wrap">
     <div class="sec-hd">
       <div>
-        <div class="num rv"><b>04</b>Share and ask</div>
-        <h2 class="rv">Share more,<br><em>silo less.</em></h2>
+        <div class="num rv"><b>03</b>Memory</div>
+        <h2 class="rv">Remember more,<br><em>load less.</em></h2>
+      </div>
+      <p class="lede rv d1">Pensieve indexes and writes your Claude Code memory files. <b>Your agent gets a memory when it applies</b>, not every memory at the start of each session. Each memory links to the sessions that read or changed it.</p>
+    </div>
+    <div class="trio">
+      <div class="share rv" aria-label="Example: remember writes a memory file">
+        <div class="sh-file"><svg><use href="#g-doc"/></svg><span><b>feedback_retry_policy.md</b><small>~/.claude/projects/…/memory</small></span></div>
+        <div class="sh-t"><code>remember</code> <span class="state" style="--sc:var(--c-share)">MCP tool</span></div>
+        <dl>
+          <div><dt>Rule</dt><dd>Back off 2 s, 4 s, then 8 s on a soft decline.</dd></div>
+          <div><dt>Why</dt><dd>PAY-142: retries stopped after the first decline.</dd></div>
+          <div><dt>Index</dt><dd>One line in MEMORY.md</dd></div>
+        </dl>
+        <p class="tip">To change a memory, the agent gives its id. <code>forget</code> moves a wrong memory to a trash folder, and <code>pensieve memory restore</code> brings it back.</p>
+      </div>
+      <div class="share rv d1" aria-label="Example: memory finds the memories for a topic">
+        <div class="sh-t"><code>memory</code> <span class="state" style="--sc:var(--c-share)">MCP tool</span></div>
+        <dl>
+          <div><dt>Topic</dt><dd>retry policy</dd></div>
+          <div><dt>Found</dt><dd>feedback_retry_policy.md</dd></div>
+          <div><dt>Sessions</dt><dd>2 sessions wrote or changed it</dd></div>
+          <div><dt>Named</dt><dd>PAY-142 · #412 · payments/retry.py</dd></div>
+        </dl>
+        <p class="tip">The agent calls <code>memory</code> at the start of a task in a repo, and before it relies on a rule from an earlier session.</p>
+      </div>
+      <div class="share rv d2" aria-label="Example: decisions finds what another session decided">
+        <div class="sh-t"><code>decisions</code> <span class="state" style="--sc:var(--c-share)">MCP tool</span></div>
+        <dl>
+          <div><dt>Topic</dt><dd>retry policy for webhooks</dd></div>
+          <div><dt>Found</dt><dd>2026-11-20 · what you asked, and the part of the reply about the topic</dd></div>
+          <div><dt>Link</dt><dd><code>pensieve://session/…</code></dd></div>
+        </dl>
+        <p class="tip">The agent calls <code>decisions</code> before it chooses a design, a threshold or a library. Then it does not decide the same thing again.</p>
+      </div>
+    </div>
+    <div class="points">
+      <div class="rv"><h3>State that evidence cannot show</h3><p><code>record_state</code> keeps the next step and the blocker of a piece of work. The next session reads it with the thought.</p></div>
+      <div class="rv d1"><h3>A prompt hook with a floor</h3><p>The hook adds a memory to a prompt only when its score is more than a measured floor. It starts in shadow mode: it logs the memories that it selects, and it shows nothing.</p></div>
+      <div class="rv d2"><h3>Three skills</h3><p><code>pensieve-search</code>, <code>pensieve-thoughts</code> and <code>pensieve-memory</code> tell your agent when to call each tool.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 MENU BAR -->
+<section class="feat" id="menu" style="--c:var(--c-owners);padding-top:0">
+  <div class="wrap">
+    <div class="sec-hd">
+      <div>
+        <div class="num rv"><b>04</b>Menu bar</div>
+        <h2 class="rv">Quiet,<br><em>and measured.</em></h2>
       </div>
       <div>
-        <p class="lede rv d1"><b>Hand a thread to a coworker</b>, and they pick up where you left off. Ask about a topic, not a file, and Pensieve names the people who know it best.<sup class="dev">*</sup> It also shows where knowledge sits with one person, or with someone who has moved on, so your team can spread it around.<sup class="dev">*</sup></p>
-        <p class="devnote rv d1">* In Developer mode: People and Insights read the index of your repos.</p>
+        <p class="lede rv d1">The menu bar item shows the status, the query stats and the settings. <b>Pensieve shows no notifications.</b> The query stats give the queries of the last day, week and month, with the tokens and time that they saved and spent.</p>
+        <p class="devnote rv d1">The savings are estimates, from a model of grep hunts in agent transcripts.</p>
       </div>
     </div>
     <div class="trio">
-      <div class="share rv" aria-label="Example: a shared thread">
-        <div class="sh-file"><svg><use href="#g-doc"/></svg><span><b>fix-card-retries.html</b><small>Saved to Downloads · 1 file</small></span></div>
-        <div class="sh-t">Retry declined cards <span class="state" style="--sc:var(--s-loose-ends)">Loose ends</span></div>
+      <div class="share rv" aria-label="Example: the menu">
+        <div class="sh-t">Running · 1,204 sessions · 87 thoughts · 23 repos</div>
         <dl>
-          <div><dt>Kept</dt><dd>PR #412 · PAY-142 · the branch · #payments thread</dd></div>
-          <div><dt>Summed up</dt><dd>2 sessions · 3 uncommitted files</dd></div>
-          <div><dt>Left out</dt><dd>Direct messages · your local files</dd></div>
+          <div><dt>Last day</dt><dd>42 queries · tokens ~31k saved, ~11k spent · time ~9 min saved, ~2 min spent</dd></div>
+          <div><dt>Last week</dt><dd>230 queries · tokens ~170k saved, ~60k spent · time ~49 min saved, ~12 min spent</dd></div>
+          <div><dt>Last month</dt><dd>910 queries · tokens ~680k saved, ~240k spent · time ~3.2 h saved, ~48 min spent</dd></div>
         </dl>
-        <p class="tip">Their agent reads the thread's JSON in the page, then picks up the work.</p>
+        <p class="tip">Settings… opens four tabs: General, Sources, File Types and Privacy.</p>
       </div>
       <div class="rv d1">
-        <div class="who" aria-label="Example: who knows about billing retries">
-          <div class="q">Who knows about <b>“billing retries”</b></div>
-          <div class="person"><span class="av" style="background:#3d7bff">MR</span><p>Maya Rivera<small>wrote most of payments/retry</small></p><b>62%</b><span class="t"><i style="--w:62%"></i></span></div>
-          <div class="person"><span class="av" style="background:#a35cff">JO</span><p>Jonah Okafor<small>active this week</small></p><b>24%</b><span class="t"><i style="--w:24%"></i></span></div>
-          <div class="person"><span class="av" style="background:#8d8b84">You</span><p>You<small>2 commits nearby</small></p><b>9%</b><span class="t"><i style="--w:9%"></i></span></div>
+        <div class="risk" aria-label="Measured: the first index of one repo, 0.21 and 0.22">
+          <div class="hd"><b>First index of one repo</b><span>0.21 and 0.22</span></div>
+          <div class="recall" style="margin-top:16px">
+            <div class="bar"><span>CPU s, 0.21</span><span class="t"><i style="--w:100%;background:var(--ink-3)"></i></span><b>64.1</b></div>
+            <div class="bar"><span>CPU s, 0.22</span><span class="t"><i style="--w:8%"></i></span><b>5.2</b></div>
+            <div class="bar"><span>Energy × s, 0.21</span><span class="t"><i style="--w:100%;background:var(--ink-3)"></i></span><b>2,730</b></div>
+            <div class="bar"><span>Energy × s, 0.22</span><span class="t"><i style="--w:14.5%"></i></span><b>396</b></div>
+          </div>
+          <p class="tip">0.22 used about 1/7 of the Energy Impact of 0.21 for the same index. When idle, it used almost none (0.02, against 9.4). These are not verified energy numbers: CPU seconds do not include GPU time.</p>
         </div>
       </div>
-      <div class="rv d2">
-        <div class="risk" aria-label="Example knowledge gap">
-          <div class="hd"><b>billing/tax</b><span>Who wrote it</span></div>
-          <div class="seg"><i style="flex:78;background:var(--ink-3);opacity:.55"></i><i style="flex:14;background:var(--c-owners)"></i><i style="flex:8;background:var(--line)"></i></div>
-          <div class="legend"><span style="--lc:var(--ink-3)">Daniel Kim · moved on · 78%</span><span style="--lc:var(--c-owners)">Priya Nair · 14%</span><span style="--lc:var(--line)">Others · 8%</span></div>
-          <p class="tip">Priya knows it best today. Ask her, and write down what Daniel knew.</p>
-        </div>
+      <div class="share rv d2" aria-label="The settings window">
+        <div class="sh-t">Settings</div>
+        <dl>
+          <div><dt>General</dt><dd>The status, and install or uninstall for Claude Code and Codex</dd></div>
+          <div><dt>Sources</dt><dd>Document folders, repos, where to find git repos, and folders of agent sessions</dd></div>
+          <div><dt>File Types</dt><dd>Read each type by content, by name, or not at all</dd></div>
+          <div><dt>Privacy</dt><dd>Folders to never open, and file patterns to never index</dd></div>
+        </dl>
+        <p class="tip">By default, Privacy keeps keys, password exports and recovery codes out of the index.</p>
       </div>
     </div>
   </div>
@@ -813,8 +803,8 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
   <div class="wrap">
     <h2 class="rv">And it stays out of your way.</h2>
     <div class="tiles">
-      <div class="tile rv"><div class="g"><span class="pulse"></span></div><h3>Always current</h3><p>A new message in a session shows on its thread at once. Uncommitted changes and every worktree count. In Developer mode, search an edited file seconds later.</p></div>
-      <div class="tile rv d1"><div class="g"><svg width="40" height="40" style="color:var(--ink)"><use href="#mark"/></svg></div><h3>Stays on your Mac</h3><p>No account, no cloud. Threads mode needs no index and no model. Developer mode adds a local search model and a local index.</p></div>
+      <div class="tile rv"><div class="g"><span class="pulse"></span></div><h3>Works on events</h3><p>File events and new lines in agent transcripts start the work. Pensieve runs at background priority. One safety sweep runs every 6 hours.</p></div>
+      <div class="tile rv d1"><div class="g"><svg width="40" height="40" style="color:var(--ink)"><use href="#mark"/></svg></div><h3>Stays on your Mac</h3><p>No account, no cloud. One local model, EmbeddingGemma, makes the embeddings. Pensieve has no text model.</p></div>
     </div>
   </div>
 </section>
@@ -824,7 +814,7 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
   <svg class="ghost-mark" aria-hidden="true"><use href="#mark"/></svg>
   <div class="wrap">
     <h2 class="rv">Get<br>Pensieve.</h2>
-    <p class="lede rv d1">Free and open source. One command installs it, and your coding agent does the rest.</p>
+    <p class="lede rv d1">Free and open source. One command installs the app and runs <code>pensieve install</code>. It adds the MCP server and the three skills to Claude Code and Codex. It also adds a memory block to <code>~/.claude/CLAUDE.md</code> and the prompt hook in shadow mode.</p>
     <div class="steps">
       <div class="step rv">
         <h3>1. Install the app <span>in Terminal</span></h3>
@@ -832,12 +822,12 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
         <button class="copy" data-copy-from="cmd">Copy command</button>
       </div>
       <div class="step rv d1">
-        <h3>2. Ask your agent to connect it <span>in any coding agent</span></h3>
-        <pre id="prompt" class="prompt">Pensieve is installed on my Mac. Run pensieve integrate recommended to connect my coding agents. Then help me set it up: recommend Threads mode to start (pensieve setup threads), and tell me how to connect my issue tracker.</pre>
+        <h3>2. Ask your agent <span>in a new Claude Code or Codex session</span></h3>
+        <pre id="prompt" class="prompt">Where did I leave off?</pre>
         <button class="copy" data-copy-from="prompt">Copy prompt</button>
       </div>
     </div>
-    <p class="meta"><span id="relver"></span>Apple Silicon · macOS 14 or later · <a href="https://github.com/TedHaley/pensieve/releases/latest/download/Pensieve.dmg">Download the app instead</a></p>
+    <p class="meta"><span id="relver"></span>Apple silicon · macOS 26 or later · <a href="https://github.com/TedHaley/pensieve/releases/latest/download/Pensieve.dmg">Download Pensieve.dmg instead</a> · <code>pensieve status</code> shows the progress of the first index</p>
   </div>
 </section>
 
@@ -845,12 +835,15 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
 <section class="faq">
   <div class="wrap">
     <h2>Questions.</h2>
-    <details><summary>What does Pensieve index?</summary><p>Threads mode, the default, indexes nothing: it reads your agent sessions, git, GitHub, your issue tracker (Jira, Linear or Asana) and, if you connect it, Slack. Developer mode also indexes the files, folders and git repos that you choose, with uncommitted changes and worktrees. With MCP connections, it also collects items such as Notion pages. You choose each source. Direct messages and private channels stay on your Mac: a thread that you share leaves them out.</p></details>
-    <details><summary>Threads mode or Developer mode?</summary><p>Start with Threads mode. It needs no index and no model. Developer mode adds search for your agents, the Map, People and Insights, and it runs the search model on the GPU. You can switch in Settings.</p></details>
-    <details><summary>Does anything leave my Mac?</summary><p>Your files, code and sessions don't. Indexing and search run on your Mac. Pensieve downloads its models and checks GitHub for updates. Pensieve is a tool that your own agent drives. If you use a cloud agent with Pensieve, what that agent reads goes to its provider.</p></details>
-    <details><summary>Do I need an AI model?</summary><p>No. Threads, search, agent context, ownership and knowledge gaps need no text model. Developer mode runs a local search model. Session summaries and insights come from the agent that you connect over MCP, or from an engine that you choose in Settings → Models: the built-in Qwen 3.5 9B on your Mac, a command-line agent, or a model server that you run, such as LM Studio.</p></details>
-    <details><summary>How do I get my agent to use it instead of grep?</summary><p><code>pensieve integrate recommended</code> adds Pensieve as an MCP server to each agent on your Mac, plus a short “search before you grep” block and skills. In the benchmark, the agent used Pensieve in 143 or more of 144 runs.</p></details>
-    <details><summary>Does it work on Intel Macs or Linux?</summary><p>The app needs Apple Silicon. On Linux and Intel Macs, the same install command installs the backend and the browser app.</p></details>
+    <details><summary>What does Pensieve index?</summary><p>Your code, your documents and your Claude Code and Codex sessions, on your Mac. In Settings → Sources, you choose the document folders, the repos, where to find git repos, and other folders of agent sessions. A large repo is indexed only when an agent works in it, or when you add it. Settings → File Types sets which types Pensieve reads by content and which by name only. Pensieve reads images, video and audio by content only for the files that you use.</p></details>
+    <details><summary>Does anything leave my Mac?</summary><p>Your files, code and sessions do not. Indexing and search run on your Mac. Pensieve downloads the parts of its model from Hugging Face. Pensieve is a tool that your own agent uses. If you use a cloud agent with Pensieve, what that agent reads goes to its provider.</p></details>
+    <details><summary>Do I need an AI model?</summary><p>You do not need a text model. Pensieve has one model, EmbeddingGemma, for the embeddings, and it runs on your Mac. The agent that you already use reads the results and writes the answers.</p></details>
+    <details><summary>How do I get my agent to use it instead of grep?</summary><p><code>pensieve install</code> adds the MCP server and three skills to Claude Code and Codex. The <code>pensieve-search</code> skill tells the agent when a search is better than grep. The memory block in <code>~/.claude/CLAUDE.md</code> tells Claude Code to call <code>memory</code> at the start of a task and to save with <code>remember</code>.</p></details>
+    <details><summary>Which agents does it work with?</summary><p><code>pensieve install</code> sets up Claude Code and Codex, and Pensieve indexes the sessions of both. Another MCP client can run <code>pensieve mcp</code>, which serves the same tools over stdio.</p></details>
+    <details><summary>Which Macs does it run on?</summary><p>A Mac with Apple silicon and macOS 26 or later.</p></details>
+    <details><summary>I installed from Pensieve.dmg. How do I set up my agents?</summary><p>Open Settings → General in the menu bar item, and click “Install for Claude Code and Codex…”. This does the same as <code>pensieve install</code>.</p></details>
+    <details><summary>What changed from version 0.21?</summary><p>Version 0.22 is a new app in Rust. It keeps search, thoughts and memory. It removes the other parts of 0.21, its text model and its app window. For the same first index of one repo, 0.22 used about 1/7 of the Energy Impact of 0.21, and almost none when idle. These numbers come from one run on one Mac, and they are not verified energy numbers. The method is in <a href="https://github.com/TedHaley/pensieve/blob/main/BASELINE.md">BASELINE.md</a>.</p></details>
+    <details><summary>How do I remove it?</summary><p><code>pensieve uninstall</code> removes what <code>pensieve install</code> added. <code>pensieve uninstall --purge</code> also removes the index.</p></details>
     <details><summary>Is it free?</summary><p>Yes. Pensieve is free and open source under the MIT license. The code is on <a href="https://github.com/TedHaley/pensieve">GitHub</a>.</p></details>
   </div>
 </section>
@@ -941,11 +934,11 @@ document.addEventListener('click', e => {
   tick();
 })();
 
-// the problem, then one thread. While the stage sticks, scroll progress p runs from 0 to 1:
-//   0 to .46   notifications from every tool fly in and pile up, later ones higher, until they cover the headline
+// the problem, then one thought. While the stage sticks, scroll progress p runs from 0 to 1:
+//   0 to .46   sessions, pull requests, tickets and files fly in and pile up, later ones higher, until they cover the headline
 //   .48 to .68 the unrelated ones fall away; the related ones (rel) pull into one point and are gone
 //   .5 to .63  the headline changes to the answer
-//   .66 to .92 the thread comes out below the text; its rows link in one by one along the line
+//   .66 to .92 the thought comes out below the text; its rows link in one by one along the line
 (() => {
   const sec = document.querySelector('.pile');
   if (!sec) return;
@@ -953,31 +946,27 @@ document.addEventListener('click', e => {
   const stick = sec.querySelector('.stick'), layer = sec.querySelector('.notes'), card = sec.querySelector('.tcard');
   const A = sec.querySelector('.a'), B = sec.querySelector('.b'), line = card.querySelector('.tl'), rows = [...card.querySelectorAll('li')];
   const APP = {  // name, badge color, glyph (an icon id, or a letter)
-    slack: ['Slack', '#4a154b', '#g-hash'], jira: ['Jira', '#2684ff', '#g-ticket'], notion: ['Notion', '#191919', 'N'],
-    sheets: ['Google Sheets', '#0f9d58', '#g-grid'], gh: ['GitHub', '#24292f', '#g-pr'], gmail: ['Gmail', '#ea4335', '#g-mail'],
-    cal: ['Calendar', '#4285f4', '#g-cal'], figma: ['Figma', '#a259ff', 'F'], linear: ['Linear', '#5e6ad2', 'L'],
-    dd: ['Datadog', '#632ca6', '#g-bell'], claude: ['Claude Code', '#d97757', '#g-term'], conf: ['Confluence', '#1868db', 'C'],
-    drive: ['Google Docs', '#4285f4', '#g-doc'], pd: ['PagerDuty', '#06ac38', '#g-bell'],
+    claude: ['Claude Code session', '#d97757', '#g-term'], codex: ['Codex session', '#121211', '#g-term'],
+    pr: ['Pull request', '#24292f', '#g-pr'], ticket: ['Ticket', '#5f5e58', '#g-ticket'],
+    file: ['File', '#8d8b84', '#g-code'], branch: ['Branch', '#3d7bff', '#g-branch'], mem: ['Memory file', '#a35cff', '#g-doc'],
   };
-  // [app, title, body, related to the thread, time]; the related ones are the thread's rows, in the same words
+  // [kind, title, body, related to the thought, time]; the related ones are the thought's rows, in the same words
   const N = [
-    ['slack', '#general', 'Who took the last oat milk?', 0, 'now'], ['jira', 'PLAT-77', 'Upgrade Node to 22', 0, '2m'],
-    ['slack', '#payments', 'Renewals failing for EU cards again?', 1, '4m'], ['cal', 'Sprint review', 'Today 15:00 · 8 guests', 0, '5m'],
-    ['notion', 'Q4 planning', 'Draft · 14 comments', 0, '6m'], ['gh', 'PR #398', 'Bump lodash from 4.17.20', 0, '7m'],
-    ['dd', 'p95 latency high', 'checkout-api · 1.2 s', 0, '8m'], ['jira', 'PAY-142', 'Retry soft declines · In progress', 1, '9m'],
-    ['gmail', 'Weekly digest', '27 updates in your workspace', 0, '10m'], ['figma', 'Checkout v3', 'Maya left 4 comments', 0, '11m'],
-    ['sheets', 'Hiring plan', 'Edited by Sam', 0, '12m'], ['notion', 'Payments retry spec', 'Edited Tuesday', 1, '13m'],
-    ['slack', 'DM · Priya', 'Can you look at this today?', 0, '14m'], ['linear', 'ENG-512', 'Flaky test in CI', 0, '15m'],
-    ['conf', 'Onboarding guide', 'Updated by Alex', 0, '16m'], ['sheets', 'Decline codes by issuer', '2 tabs · shared with you', 1, '17m'],
-    ['pd', 'Incident #88', 'Acknowledged', 0, '18m'], ['slack', '#eng', '@here deploy freeze at 17:00', 0, '19m'],
-    ['gh', 'PR #412', 'Retry declined cards · checks pass', 1, '20m'], ['drive', 'Offsite agenda', 'You were added', 0, '21m'],
-    ['jira', 'PAY-139', 'Refund webhook times out', 0, '22m'], ['claude', 'Session', 'Add backoff to retry.py', 1, '23m'],
-    ['gmail', 'Invoice #4471', 'Your invoice is ready', 0, '24m'], ['slack', '#random', '3 new messages', 0, '25m'],
-    ['cal', '1:1 with Jordan', 'Moved to Thursday', 0, '26m'], ['gmail', 'Stripe', 'Soft decline rate up 12%', 1, '27m'],
-    ['notion', 'Team rituals', 'You were mentioned', 0, '28m'], ['dd', 'Error rate', 'billing-worker · 4.1%', 0, '29m'],
-    ['linear', 'ENG-498', 'Move cron to queue', 0, '30m'], ['slack', '#payments', 'Is #412 ready for review?', 0, '31m'],
-    ['figma', 'Settings page', 'New version', 0, '32m'], ['jira', 'OPS-21', 'Rotate API keys', 0, '33m'],
-    ['gh', 'Issue #77', 'Docs: typo in README', 0, '34m'], ['sheets', 'Q4 budget', '5 new comments', 0, '35m'],
+    ['claude', 'Upgrade Node to 22', 'billing-api', 0, 'now'], ['ticket', 'PLAT-77', 'named in 1 session', 0, '2m'],
+    ['claude', 'Why do card retries stop after a decline?', 'acme-app', 1, '4m'], ['branch', 'spike-queue-v2', 'acme-app · 9 changed files', 0, '5m'],
+    ['mem', 'Use pnpm, not npm', 'billing-api', 0, '6m'], ['pr', 'acme/acme-app#398', 'Bump lodash', 0, '7m'],
+    ['codex', 'Fix the flaky checkout test', 'checkout-api', 0, '8m'], ['ticket', 'PAY-142', 'named in 2 sessions', 1, '9m'],
+    ['file', 'README.md', 'docs-site', 0, '10m'], ['claude', 'Rename the config keys', 'docs-site', 0, '11m'],
+    ['branch', 'fix-node-22', 'billing-api', 0, '12m'], ['codex', 'Write tests for soft declines', 'acme-app', 1, '13m'],
+    ['mem', 'Deploy on Tuesdays only', 'acme-app', 0, '14m'], ['ticket', 'ENG-512', 'named in 1 session', 0, '15m'],
+    ['file', 'docker-compose.yml', 'billing-api', 0, '16m'], ['file', 'payments/retry.py', 'edited in 2 sessions', 1, '17m'],
+    ['claude', 'Why is p95 latency high?', 'checkout-api', 0, '18m'], ['codex', 'Move cron to a queue', 'billing-api', 0, '19m'],
+    ['pr', 'acme/acme-app#412', 'Retry declined cards', 1, '20m'], ['file', 'tax/rates.py', 'billing-api', 0, '21m'],
+    ['ticket', 'PAY-139', 'named in 1 session', 0, '22m'], ['claude', 'Add backoff to retry.py', 'acme-app', 1, '23m'],
+    ['pr', 'acme/docs-site#77', 'Fix a typo in README', 0, '24m'], ['claude', 'Explain this stack trace', 'checkout-api', 0, '25m'],
+    ['mem', 'Tests need a local Postgres', 'acme-app', 0, '26m'], ['branch', 'pay-139-refund-timeout', 'billing-api', 0, '27m'],
+    ['codex', 'Rotate the API keys', 'ops', 0, '28m'], ['file', 'billing/worker.py', 'billing-api', 0, '29m'],
+    ['ticket', 'OPS-21', 'named in 1 session', 0, '30m'], ['claude', 'Review PR #401', 'acme-app', 0, '31m'],
   ];
   const small = matchMedia('(max-width:640px)').matches;
   const list = small ? N.filter((n, i) => n[3] || i % 2) : N;

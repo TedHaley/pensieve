@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Install Pensieve on Mac or Linux: the MCP server for AI coding agents</title>
-<meta name="description" content="Install Pensieve with one command, connect Claude Code, Codex, Cursor and other agents with pensieve integrate recommended, and choose what to index. Requirements for Mac and Linux.">
+<title>Install Pensieve on a Mac: the MCP server for Claude Code and Codex</title>
+<meta name="description" content="Install Pensieve with one command on a Mac with Apple silicon and macOS 26. What pensieve install changes, how to update, and how to uninstall.">
 <link rel="canonical" href="https://pensieve.tools/docs/install/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Pensieve">
-<meta property="og:title" content="Install Pensieve on Mac or Linux: the MCP server for AI coding agents">
-<meta property="og:description" content="Install Pensieve with one command, connect Claude Code, Codex, Cursor and other agents with pensieve integrate recommended, and choose what to index. Requirements for Mac and Linux.">
+<meta property="og:title" content="Install Pensieve on a Mac: the MCP server for Claude Code and Codex">
+<meta property="og:description" content="Install Pensieve with one command on a Mac with Apple silicon and macOS 26. What pensieve install changes, how to update, and how to uninstall.">
 <meta property="og:url" content="https://pensieve.tools/docs/install/">
 <meta property="og:image" content="https://pensieve.tools/og.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/docs/docs.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Install Pensieve","description":"Install Pensieve with one command, connect Claude Code, Codex, Cursor and other agents with pensieve integrate recommended, and choose what to index. Requirements for Mac and Linux.","url":"https://pensieve.tools/docs/install/","isPartOf":{"@type":"WebSite","name":"Pensieve","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"Pensieve","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Install Pensieve","description":"Install Pensieve with one command on a Mac with Apple silicon and macOS 26. What pensieve install changes, how to update, and how to uninstall.","url":"https://pensieve.tools/docs/install/","isPartOf":{"@type":"WebSite","name":"Pensieve","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"Pensieve","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -36,88 +36,87 @@
   </nav>
 </header>
 <div class="layout">
-<details class="side" open id="docnav"><summary>Docs menu</summary><nav aria-label="Docs"><h2>Start</h2><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/install/" aria-current="page">Install</a></li><li><a href="/docs/faq/">FAQ</a></li></ul><h2>Agents</h2><ul><li><a href="/docs/agents/">Connect your agent</a><ul><li><a href="/docs/agents/claude-code/">Claude Code</a></li><li><a href="/docs/agents/codex/">Codex</a></li><li><a href="/docs/agents/cursor/">Cursor</a></li><li><a href="/docs/agents/gemini-cli/">Gemini CLI</a></li><li><a href="/docs/agents/qwen-code/">Qwen Code</a></li><li><a href="/docs/agents/windsurf/">Windsurf</a></li><li><a href="/docs/agents/claude-desktop/">Claude Desktop</a></li><li><a href="/docs/agents/vs-code/">VS Code</a></li></ul></li></ul><h2>Reference</h2><ul><li><a href="/docs/mcp-tools/">MCP tools</a></li><li><a href="/docs/threads/">Threads</a></li><li><a href="/docs/connections/">Connections</a></li></ul><h2>Evidence</h2><ul><li><a href="/docs/benchmark/">Benchmark</a></li><li><a href="/docs/privacy/">Privacy and data</a></li></ul></nav></details>
+<details class="side" open id="docnav"><summary>Docs menu</summary><nav aria-label="Docs"><h2>Start</h2><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/install/" aria-current="page">Install</a></li><li><a href="/docs/faq/">FAQ</a></li></ul><h2>Agents</h2><ul><li><a href="/docs/agents/">Agents</a></li></ul><h2>Reference</h2><ul><li><a href="/docs/mcp-tools/">MCP tools</a></li><li><a href="/docs/thoughts/">Thoughts</a></li><li><a href="/docs/memory/">Memory</a></li></ul><h2>Evidence</h2><ul><li><a href="/docs/benchmark/">Benchmark</a></li><li><a href="/docs/privacy/">Privacy and data</a></li></ul></nav></details>
 <main>
 <p class="crumb">Docs</p>
 <h1>Install Pensieve</h1>
-<p class="lede">This page tells you how to install Pensieve, connect your agents and choose what to index.</p>
+<p class="lede">This page tells you how to install, update and uninstall Pensieve, and what install changes on your Mac.</p>
 <h2 id="requirements">Requirements</h2>
-<div class="tbl"><table><thead><tr><th>Computer</th><th>What you get</th></tr></thead><tbody><tr><td>Mac with Apple Silicon, macOS 14 or later</td><td>The app (menu bar, Threads tab, Map) and the <code>pensieve</code> backend. This is the main platform.</td></tr><tr><td>Intel Mac</td><td>The backend and the Map in your browser. If the Xcode command-line tools are installed, the script also builds the app from source. The release download is for Apple Silicon only.</td></tr><tr><td>Linux</td><td>The backend, the MCP server and the Map in your browser. The menu bar app is macOS only.</td></tr></tbody></table></div>
-<p>On Apple Silicon, the search model runs on MLX. On other computers, it runs on sentence-transformers and
-PyTorch (CUDA or CPU). This makes the install about 650 MB larger.</p>
+<ul>
+  <li>A Mac with Apple silicon.</li>
+  <li>macOS 26 or later.</li>
+  <li>Claude Code, Codex, or both. Install sets up only these two agents. Other MCP clients need a manual entry (see <a href="/docs/agents/#other-clients">Other MCP clients</a>).</li>
+</ul>
 
 <h2 id="install">Install</h2>
+<h3 id="script">With the install script</h3>
 <ol>
-  <li>Open Terminal and run the install script:
+  <li>Open Terminal.</li>
+  <li>Run the install script:
 <pre><code>curl -fsSL https://pensieve.tools/install.sh | sh</code></pre></li>
-  <li>Connect the coding agents on your computer:
-<pre><code>pensieve integrate recommended</code></pre></li>
-  <li>Restart each agent that is open. An agent loads its MCP servers when it starts.</li>
-  <li>Do the setup steps in the app, or ask your agent to do them (see <a href="#setup">Choose what to index</a>).</li>
+  <li>Restart each Claude Code or Codex session that is open. An agent loads its MCP servers when it starts.</li>
 </ol>
-<p>You can also give the two commands to your coding agent. When an agent runs the install script, the script
-installs only and does not open the app.</p>
+<p>The script downloads the latest <code>Pensieve.dmg</code> from GitHub Releases. It copies the app to
+<code>~/Applications</code>, then runs <code>pensieve install</code> from the app. At the end, it opens the app.</p>
+<div class="tbl"><table><thead><tr><th>Variable</th><th>What it does</th></tr></thead><tbody><tr><td><code>PENSIEVE_REF=v0.22.0</code></td><td>Installs that release, not the latest.</td></tr><tr><td><code>PENSIEVE_APP=/path/Pensieve.app</code></td><td>Puts the app at that path.</td></tr><tr><td><code>PENSIEVE_NO_START=1</code></td><td>Does not open the app at the end.</td></tr></tbody></table></div>
 
-<h3 id="what-the-script-does">What the install script does</h3>
-<ul>
-  <li><strong>On an Apple Silicon Mac:</strong> it downloads the latest <code>Pensieve.dmg</code> from GitHub Releases and copies the app to Applications. Then it installs the <code>pensieve</code> backend from the package inside the app. You do not need git, the Xcode tools or Python.</li>
-  <li><strong>On Linux and Intel Macs:</strong> it installs <a href="https://docs.astral.sh/uv/">uv</a> if it is not there. Then it installs the backend from source with git, starts the backend and opens the Map at <code>http://localhost:8765</code>.</li>
-  <li>The <code>pensieve</code> command goes in <code>~/.local/bin</code>.</li>
-</ul>
-<p>Two environment variables change the script. <code>PENSIEVE_NO_START=1</code> never starts Pensieve.
-<code>PENSIEVE_NO_APP=1</code> skips the Mac app.</p>
-
-<h3 id="what-integrate-does">What <code>pensieve integrate recommended</code> does</h3>
-<p>The command finds the agents on your computer. It gives each one Pensieve as an MCP server, a short
-“search before you grep” instructions block, and the <code>pensieve-search</code> skill. For Claude Code, it also
-adds three hooks. <a href="/docs/agents/">Connect your agent</a> lists each change, file by file.</p>
-
-<h2 id="setup">Choose what to index</h2>
-<p>Pensieve reads and indexes nothing until you finish setup. This is also true after a reset. When the app opens,
-it shows these steps:</p>
+<h3 id="dmg">With the disk image</h3>
 <ol>
-  <li><strong>Welcome:</strong> read what Pensieve does.</li>
-  <li><strong>Choose a mode:</strong> Threads mode or Developer mode (see <a href="/docs/#modes">Two modes</a>). We recommend Threads mode to start.</li>
-  <li><strong>Connect your issue tracker:</strong> click Sign in for Jira, Linear or Asana. The sign-in opens in your browser. This step is optional. You can also connect a tracker later in Settings → Sources → Cloud connectors.</li>
+  <li>Download <code>Pensieve.dmg</code> from <a href="https://github.com/TedHaley/pensieve/releases/latest">GitHub Releases</a>.</li>
+  <li>Open it, and drag Pensieve to Applications.</li>
+  <li>Open Pensieve. Its item shows in the menu bar.</li>
+  <li>Click the menu bar item, then click <strong>Settings…</strong>.</li>
+  <li>On the General tab, click <strong>Install for Claude Code and Codex…</strong>, then click <strong>Continue</strong>.</li>
 </ol>
-<p>In Threads mode, click <strong>Start Threads mode</strong> after step 3. In Developer mode, these steps follow:</p>
-<ol start="4">
-  <li><strong>Allow Pensieve to look:</strong> Pensieve looks for sources in the folders that it lists. macOS can ask you to allow access to some folders.</li>
-  <li><strong>Choose what Pensieve indexes:</strong> add folders or repos that Pensieve did not find. Choose whether Pensieve reads images, video and audio by what they show or say. These are off by default.</li>
-  <li><strong>Choose your search model.</strong></li>
-  <li><strong>Start indexing.</strong></li>
-</ol>
-<p>When you switch the mode in Settings, the setup starts again at the mode step.</p>
-<p>To do setup from a terminal, use these commands:</p>
-<pre><code>pensieve setup threads          <span class="c"># Threads mode: read every agent session folder, index nothing</span>
-pensieve setup                  <span class="c"># Developer mode: list the sources that Pensieve found, with their sizes</span>
-pensieve setup recommended      <span class="c"># index the sources marked [x]</span>
-pensieve setup recommended images audio   <span class="c"># also read images and sound by content</span></code></pre>
-<p>An agent can also do setup in its chat. Until setup is done, every MCP connection gets the tools
-<code>setup_guide</code>, <code>setup_scan</code>, <code>setup_add_source</code> and <code>setup_start</code>.</p>
 
-<h2 id="first-index">The first index</h2>
-<p>This applies to Developer mode only. The first index uses a lot of energy. The search model runs until it finishes, at about 500 code files a minute
-on Apple Silicon. A repo with 35,000 files takes a little more than one hour. Search works while Pensieve indexes.
-Settings → Sources shows what is syncing now.</p>
-<div class="note"><p>If you use a laptop, connect it to power before the first index.</p></div>
+<h3 id="source">From source</h3>
+<p>You need Rust and the Swift command-line tools. Xcode is not necessary.</p>
+<pre><code>cargo build --release
+sh mac/build.sh                    <span class="c"># builds mac/build/Pensieve.app</span>
+target/release/pensieve install</code></pre>
 
-<h2 id="by-hand">Install by hand</h2>
-<pre><code>uv tool install git+https://github.com/TedHaley/pensieve   <span class="c"># the backend: `pensieve`</span>
-git clone https://github.com/TedHaley/pensieve &amp;&amp; pensieve/mac/build.sh --install   <span class="c"># the Mac app (needs the Xcode tools)</span></code></pre>
+<h2 id="what-install-does">What <code>pensieve install</code> changes</h2>
+<div class="tbl"><table><thead><tr><th>Change</th><th>Where</th></tr></thead><tbody><tr><td>Copies the program</td><td><code>~/.pensieve/bin/pensieve</code>. The LaunchAgent and the agents run this copy.</td></tr><tr><td>Adds a LaunchAgent that starts the daemon at login</td><td><code>~/Library/LaunchAgents/tools.pensieve.plist</code></td></tr><tr><td>Adds the MCP server for Claude Code</td><td><code>~/.claude.json</code>, through <code>claude mcp add --scope user</code></td></tr><tr><td>Adds the MCP server for Codex</td><td><code>~/.codex/config.toml</code>, between <code># pensieve:start</code> and <code># pensieve:end</code></td></tr><tr><td>Adds the three skills</td><td><code>~/.agents/skills</code>, with links in <code>~/.claude/skills</code> and <code>~/.codex/skills</code></td></tr><tr><td>Adds a memory block</td><td><code>~/.claude/CLAUDE.md</code>, between <code>&lt;!-- pensieve:memory:start --&gt;</code> markers</td></tr><tr><td>Adds the prompt hook in shadow mode</td><td><code>UserPromptSubmit</code> in <code>~/.claude/settings.json</code></td></tr></tbody></table></div>
+<ul>
+  <li>Install skips an agent that is not installed.</li>
+  <li>Install does not change an MCP server or a skill named <code>pensieve</code> that it did not add. It stops with an error that tells you what to remove.</li>
+  <li>Before install changes a file in <code>~/.claude</code>, it keeps a copy in <code>~/.pensieve/backup</code>. It keeps the 5 newest copies of each file.</li>
+  <li>Install does not change <code>settings.json</code> if the file is not in the 2-space JSON layout that Claude Code writes.</li>
+  <li>The prompt hook starts in shadow mode. It finds memories and logs them, but it shows nothing. See <a href="/docs/memory/#prompt-hook">The prompt hook</a>.</li>
+  <li>Install leaves Claude Code auto memory (<code>autoMemoryEnabled</code>) on. <code>pensieve install --memory</code> turns it off, but only after all its checks pass. See <a href="/docs/memory/#auto-memory">Auto memory</a>.</li>
+</ul>
+<p>Indexing starts at once. The daemon first downloads the text part of the model. To see the progress, run:</p>
+<pre><code>pensieve status</code></pre>
+<div class="note"><p>Install does not add <code>~/.pensieve/bin</code> to your <code>PATH</code>. To type
+<code>pensieve</code> in a terminal, add the line <code>export PATH="$HOME/.pensieve/bin:$PATH"</code> to
+<code>~/.zshrc</code>. Otherwise, type the full path <code>~/.pensieve/bin/pensieve</code>.</p></div>
+
+<h2 id="commands">Commands</h2>
+<div class="tbl"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>pensieve install [--memory]</code></td><td>Adds the parts in the table above.</td></tr><tr><td><code>pensieve status</code></td><td>Shows the daemon, the index, the model download, the prompt hook and auto memory.</td></tr><tr><td><code>pensieve uninstall [--purge]</code></td><td>Removes what install added. <code>--purge</code> also removes the index.</td></tr><tr><td><code>pensieve search &lt;query&gt;</code></td><td>Searches the index, as an agent does. Options: <code>--kind code|doc|session</code>, <code>--limit 8</code>.</td></tr><tr><td><code>pensieve thoughts</code>, <code>open</code>, <code>recall</code>, <code>watch</code>, <code>name</code></td><td>Your work across sessions (see <a href="/docs/thoughts/#cli">Thoughts</a>).</td></tr><tr><td><code>pensieve decisions &lt;topic&gt;</code></td><td>Earlier decisions about a topic. Options: <code>--limit 8</code>, <code>--since 2w</code>, <code>--project name</code>.</td></tr><tr><td><code>pensieve memory restore &lt;id&gt;</code></td><td>Writes a forgotten memory file back (see <a href="/docs/memory/#forget">Forget and restore</a>).</td></tr><tr><td><code>pensieve serve</code></td><td>Runs the daemon in this terminal. After install, launchd runs it.</td></tr><tr><td><code>pensieve mcp</code></td><td>MCP over stdio, connected to the daemon. Agents run this command.</td></tr></tbody></table></div>
+<p>Each command takes <code>--port N</code> (or <code>PENSIEVE_PORT</code>, default 8790) and <code>--data DIR</code>
+(or <code>PENSIEVE_DATA</code>, default <code>~/.pensieve</code>).</p>
 
 <h2 id="update">Update</h2>
-<p>The Mac app finds new releases on GitHub and installs them. You can also run the install script again.</p>
+<p>Pensieve does not look for updates. To update, run the install script again:</p>
+<pre><code>curl -fsSL https://pensieve.tools/install.sh | sh</code></pre>
+<p>The script quits the app, replaces it, and runs <code>pensieve install</code> again. Install copies the new
+program and starts the daemon again. If you use the disk image, drag the new app to Applications. Then click
+<strong>Install for Claude Code and Codex…</strong> again.</p>
 
 <h2 id="uninstall">Uninstall</h2>
 <ol>
-  <li>Remove what <code>pensieve integrate</code> added. Name each add-on that you installed:
-<pre><code>pensieve integrate claude claude-mcp claude-hook --remove</code></pre></li>
-  <li>Remove the backend, the index and the app:
-<pre><code>rm -rf ~/.local/share/uv/tools/pensieve ~/.local/bin/pensieve ~/.pensieve ~/Applications/Pensieve.app</code></pre></li>
+  <li>Remove what install added:
+<pre><code>pensieve uninstall           <span class="c"># the index stays in ~/.pensieve</span>
+pensieve uninstall --purge   <span class="c"># also removes ~/.pensieve</span></code></pre></li>
+  <li>Remove <code>Pensieve.app</code> from <code>~/Applications</code> or <code>/Applications</code>.</li>
 </ol>
-<p>If the app is in <code>/Applications</code>, remove it from there.</p>
-<nav class="pager" aria-label="Pages"><a class="prev" href="/docs/"><small>Previous</small>Overview</a><a class="next" href="/docs/agents/"><small>Next</small>Connect your agent</a></nav>
+<p>Uninstall removes the prompt hook, the memory block, the skills, the MCP servers and the LaunchAgent. If
+<code>install --memory</code> turned auto memory off, uninstall puts back the earlier value. Uninstall does not
+remove your memory files. It does not remove the model, which is in the Hugging Face cache
+(<code>~/.cache/huggingface/hub/models--google--embeddinggemma-2</code>).</p>
+<p>You can also click <strong>Uninstall…</strong> on the General tab of the settings window. This keeps the
+index.</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="/docs/"><small>Previous</small>Overview</a><a class="next" href="/docs/agents/"><small>Next</small>Agents</a></nav>
 <p class="edit">Something wrong or missing? <a href="https://github.com/TedHaley/pensieve/issues/new/choose">Tell us on GitHub</a>.</p>
 </main>
 </div>
