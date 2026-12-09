@@ -58,36 +58,38 @@ li small{display:block;color:var(--ink-3);font-size:12px}
 <symbol id="g-term" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="m7.5 10 2.5 2-2.5 2M12.5 15h4"/></g></symbol>
 <symbol id="g-mail" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7 7.5 6 7.5-6"/></g></symbol>
 <symbol id="g-cal" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></g></symbol>
-<symbol id="g-bell" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15Z"/><path d="M10 20.5h4"/></g></symbol>
+<symbol id="g-code" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M14 3.5H7.5A2 2 0 0 0 5.5 5.5v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8Z"/><path d="M14 3.5V8h4.5M10.5 12.5 9 14.5l1.5 2M13.5 12.5l1.5 2-1.5 2"/></g></symbol>
+<symbol id="g-doc" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M14 3.5H7.5A2 2 0 0 0 5.5 5.5v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8Z"/><path d="M14 3.5V8h4.5M9 13h6M9 16.5h4"/></g></symbol>
+<symbol id="g-bell"viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15Z"/><path d="M10 20.5h4"/></g></symbol>
 </svg>
 
-<div class="note" style="right:-60px;top:500px;transform:rotate(-9deg);opacity:.55"><span class="ap" style="background:#632ca6"><svg><use href="#g-bell"/></svg></span><small>Datadog · 8m</small><b>p95 latency high</b><p>checkout-api · 1.2 s</p></div>
-<div class="note" style="right:250px;top:520px;transform:rotate(7deg);opacity:.5"><span class="ap" style="background:#4285f4"><svg><use href="#g-cal"/></svg></span><small>Calendar · 5m</small><b>Sprint review</b><p>Today 15:00 · 8 guests</p></div>
-<div class="note" style="right:520px;top:548px;transform:rotate(-5deg);opacity:.32"><span class="ap" style="background:#191919">N</span><small>Notion · 6m</small><b>Q4 planning</b><p>Draft · 14 comments</p></div>
-<div class="note" style="right:-120px;top:22px;transform:rotate(11deg);opacity:.4"><span class="ap" style="background:#2684ff"><svg><use href="#g-ticket"/></svg></span><small>Jira · 2m</small><b>PLAT-77</b><p>Upgrade Node to 22</p></div>
+<div class="note" style="right:-60px;top:500px;transform:rotate(-9deg);opacity:.55"><span class="ap" style="background:#121211;border:1px solid rgba(244,243,238,.2)"><svg><use href="#g-term"/></svg></span><small>Codex session · 8m</small><b>Fix the flaky checkout test</b><p>checkout-api</p></div>
+<div class="note" style="right:250px;top:520px;transform:rotate(7deg);opacity:.5"><span class="ap" style="background:#d97757"><svg><use href="#g-term"/></svg></span><small>Claude Code session · 5m</small><b>Upgrade Node to 22</b><p>billing-api</p></div>
+<div class="note" style="right:520px;top:548px;transform:rotate(-5deg);opacity:.32"><span class="ap" style="background:#a35cff"><svg><use href="#g-doc"/></svg></span><small>Memory file · 6m</small><b>Use pnpm, not npm</b><p>billing-api</p></div>
+<div class="note" style="right:-120px;top:22px;transform:rotate(11deg);opacity:.4"><span class="ap" style="background:#5f5e58"><svg><use href="#g-ticket"/></svg></span><small>Ticket · 2m</small><b>PLAT-77</b><p>named in 1 session</p></div>
 
 <div class="left">
   <div class="brand"><svg><use href="#mark"/></svg>Pensieve</div>
-  <h1><span>Never lose</span><span class="soft">the thread.</span></h1>
-  <p class="sub">Your files, repos, agent sessions, tickets and messages, <b>linked into one thread per task</b>. A local MCP server for Claude Code, Codex and Cursor.</p>
-  <div class="meta"><span class="url">pensieve.tools</span><i></i><span>Free and open source</span><i></i><span>Mac</span></div>
+  <h1><span>Less grep.</span><span class="soft">More memory.</span></h1>
+  <p class="sub">Search, thoughts and memory for Claude Code and Codex. <b>A local MCP server for your Mac.</b></p>
+  <div class="meta"><span class="url">pensieve.tools</span><i></i><span>Free and open source</span><i></i><span>Apple silicon</span></div>
 </div>
 
 <article class="card">
   <div class="hd">
-    <div><div class="ttl">Retry declined card payments</div><div class="where">acme-app · fix-card-retries</div></div>
-    <span class="state">Open</span>
+    <div><div class="ttl">Retry declined card payments</div><div class="where">acme-app · 3 sessions · 2026-12-02 to 2026-12-08</div></div>
+    <span class="state">Thought</span>
   </div>
   <ol>
     <i class="tl"></i>
-    <li><span class="ap" style="background:#4a154b"><svg><use href="#g-hash"/></svg></span><span><b>#payments</b> Renewals failing for EU cards again?<small>Slack · 3 replies</small></span><span class="lk">linked</span></li>
-    <li><span class="ap" style="background:#2684ff"><svg><use href="#g-ticket"/></svg></span><span><b>PAY-142</b> Retry soft declines<small>Jira · In progress</small></span><span class="lk">linked</span></li>
-    <li><span class="ap" style="background:#191919">N</span><span><b>Payments retry spec</b><small>Notion · edited Tuesday</small></span><span class="lk">linked</span></li>
-    <li><span class="ap" style="background:#0f9d58"><svg><use href="#g-grid"/></svg></span><span><b>Decline codes by issuer</b><small>Google Sheets</small></span><span class="lk">linked</span></li>
-    <li><span class="ap" style="background:#24292f"><svg><use href="#g-pr"/></svg></span><span><b>PR #412</b> Retry declined cards<small>GitHub · checks pass</small></span><span class="lk">linked</span></li>
-    <li><span class="ap" style="background:#d97757"><svg><use href="#g-term"/></svg></span><span><b>Add backoff to retry.py</b><small>Claude Code session · 20 min ago</small></span><span class="lk">linked</span></li>
+    <li><span class="ap" style="background:#d97757"><svg><use href="#g-term"/></svg></span><span><b>Why do card retries stop after a decline?</b><small>Claude Code session</small></span><span class="lk">asked</span></li>
+    <li><span class="ap" style="background:#121211"><svg><use href="#g-term"/></svg></span><span><b>Write tests for soft declines</b><small>Codex session</small></span><span class="lk">same files</span></li>
+    <li><span class="ap" style="background:#24292f"><svg><use href="#g-pr"/></svg></span><span><b>acme/acme-app#412</b> Retry declined cards<small>pull request</small></span><span class="lk">named</span></li>
+    <li><span class="ap" style="background:#5f5e58"><svg><use href="#g-ticket"/></svg></span><span><b>PAY-142</b><small>ticket</small></span><span class="lk">named</span></li>
+    <li><span class="ap" style="background:#8d8b84"><svg><use href="#g-code"/></svg></span><span><b>payments/retry.py</b><small>file</small></span><span class="lk">edited</span></li>
+    <li><span class="ap" style="background:#d97757"><svg><use href="#g-term"/></svg></span><span><b>Add backoff to retry.py</b><small>Claude Code session · 20 min ago</small></span><span class="lk">left off</span></li>
   </ol>
-  <div class="nx"><b>Next:</b> get a review on #412, then close PAY-142.</div>
+  <div class="nx"><b>Left off:</b> get #412 reviewed, then merge it.</div>
 </article>
 </body>
 </html>

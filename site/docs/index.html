@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pensieve docs: threads and an MCP server for AI coding agents</title>
-<meta name="description" content="Pensieve documentation. A free, local Mac app and MCP server that gives you and your AI coding agents the right context: threads, code search, who knows what, and knowledge gaps.">
+<title>Pensieve docs: a local index and MCP server for Claude Code and Codex</title>
+<meta name="description" content="Pensieve documentation. A free Mac app that indexes your code, documents and agent sessions, and gives Claude Code and Codex search, thoughts and memory over MCP.">
 <link rel="canonical" href="https://pensieve.tools/docs/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Pensieve">
-<meta property="og:title" content="Pensieve docs: threads and an MCP server for AI coding agents">
-<meta property="og:description" content="Pensieve documentation. A free, local Mac app and MCP server that gives you and your AI coding agents the right context: threads, code search, who knows what, and knowledge gaps.">
+<meta property="og:title" content="Pensieve docs: a local index and MCP server for Claude Code and Codex">
+<meta property="og:description" content="Pensieve documentation. A free Mac app that indexes your code, documents and agent sessions, and gives Claude Code and Codex search, thoughts and memory over MCP.">
 <meta property="og:url" content="https://pensieve.tools/docs/">
 <meta property="og:image" content="https://pensieve.tools/og.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/docs/docs.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Pensieve documentation","description":"Pensieve documentation. A free, local Mac app and MCP server that gives you and your AI coding agents the right context: threads, code search, who knows what, and knowledge gaps.","url":"https://pensieve.tools/docs/","isPartOf":{"@type":"WebSite","name":"Pensieve","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"Pensieve","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Pensieve documentation","description":"Pensieve documentation. A free Mac app that indexes your code, documents and agent sessions, and gives Claude Code and Codex search, thoughts and memory over MCP.","url":"https://pensieve.tools/docs/","isPartOf":{"@type":"WebSite","name":"Pensieve","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"Pensieve","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -36,93 +36,72 @@
   </nav>
 </header>
 <div class="layout">
-<details class="side" open id="docnav"><summary>Docs menu</summary><nav aria-label="Docs"><h2>Start</h2><ul><li><a href="/docs/" aria-current="page">Overview</a></li><li><a href="/docs/install/">Install</a></li><li><a href="/docs/faq/">FAQ</a></li></ul><h2>Agents</h2><ul><li><a href="/docs/agents/">Connect your agent</a><ul><li><a href="/docs/agents/claude-code/">Claude Code</a></li><li><a href="/docs/agents/codex/">Codex</a></li><li><a href="/docs/agents/cursor/">Cursor</a></li><li><a href="/docs/agents/gemini-cli/">Gemini CLI</a></li><li><a href="/docs/agents/qwen-code/">Qwen Code</a></li><li><a href="/docs/agents/windsurf/">Windsurf</a></li><li><a href="/docs/agents/claude-desktop/">Claude Desktop</a></li><li><a href="/docs/agents/vs-code/">VS Code</a></li></ul></li></ul><h2>Reference</h2><ul><li><a href="/docs/mcp-tools/">MCP tools</a></li><li><a href="/docs/threads/">Threads</a></li><li><a href="/docs/connections/">Connections</a></li></ul><h2>Evidence</h2><ul><li><a href="/docs/benchmark/">Benchmark</a></li><li><a href="/docs/privacy/">Privacy and data</a></li></ul></nav></details>
+<details class="side" open id="docnav"><summary>Docs menu</summary><nav aria-label="Docs"><h2>Start</h2><ul><li><a href="/docs/" aria-current="page">Overview</a></li><li><a href="/docs/install/">Install</a></li><li><a href="/docs/faq/">FAQ</a></li></ul><h2>Agents</h2><ul><li><a href="/docs/agents/">Agents</a></li></ul><h2>Reference</h2><ul><li><a href="/docs/mcp-tools/">MCP tools</a></li><li><a href="/docs/thoughts/">Thoughts</a></li><li><a href="/docs/memory/">Memory</a></li></ul><h2>Evidence</h2><ul><li><a href="/docs/benchmark/">Benchmark</a></li><li><a href="/docs/privacy/">Privacy and data</a></li></ul></nav></details>
 <main>
 <p class="crumb">Docs</p>
 <h1>Pensieve documentation</h1>
 <p class="lede">This page tells you what Pensieve is, what its parts do, and where to start.</p>
-<p>Pensieve keeps the context of your work in one place on your Mac. It reads your AI agent sessions, git, GitHub
-and your issue tracker, and it makes a thread for each piece of work. In Developer mode, it also indexes the repos and
-files that you choose. You search them from a panel, and your coding agents search them over MCP. Each person's
-context is different, so Pensieve builds it from your own work and keeps it on your Mac.</p>
-<p>Pensieve is free and open source under the MIT license. It is for developers and their AI agents.</p>
+<p>Pensieve makes your coding agents faster, and it makes them use fewer tokens. It indexes your code, documents and
+agent sessions on your Mac. Your agents search the index over MCP in one call, in place of a chain of grep calls.
+Pensieve also joins your work across agent sessions as <a href="/docs/thoughts/">thoughts</a>, and it keeps the
+memories of your agents.</p>
+<p>Pensieve is free and open source under the MIT license. It runs on a Mac with Apple silicon and macOS 26.</p>
 
 <div class="cards">
-  <a href="/docs/install/"><b><i style="--c:var(--ink)"></i>Install</b><span>One command for the app and the backend, then one command for your agents.</span></a>
-  <a href="/docs/agents/"><b><i style="--c:var(--c-agents)"></i>Connect your agent</b><span>Claude Code, Codex, Cursor, Gemini CLI, Qwen Code, Windsurf, Claude Desktop and VS Code.</span></a>
-  <a href="/docs/mcp-tools/"><b><i style="--c:var(--c-agents)"></i>MCP tools</b><span>Each tool, its arguments and what it returns.</span></a>
-  <a href="/docs/benchmark/"><b><i style="--c:var(--c-owners)"></i>Benchmark</b><span>The method, the results and what we did not measure.</span></a>
+  <a href="/docs/install/"><b><i style="--c:var(--ink)"></i>Install</b><span>One command. It sets up Claude Code and Codex.</span></a>
+  <a href="/docs/agents/"><b><i style="--c:var(--c-agents)"></i>Agents</b><span>What install adds to Claude Code and Codex, and how to connect other MCP clients.</span></a>
+  <a href="/docs/mcp-tools/"><b><i style="--c:var(--c-agents)"></i>MCP tools</b><span>The 13 tools, their arguments and what they return.</span></a>
+  <a href="/docs/memory/"><b><i style="--c:var(--c-owners)"></i>Memory</b><span>How Pensieve saves, finds and forgets the memories of your agents.</span></a>
 </div>
 
-<h2 id="modes">Two modes</h2>
-<p>You choose a mode at setup. We recommend Threads mode to start. To change the mode, go to Settings. The setup then
-starts again at the mode step.</p>
-<div class="tbl"><table><thead><tr><th>Mode</th><th>What it does</th><th>What it needs</th></tr></thead><tbody><tr><td>Threads mode (the default)</td><td>Reads your agent sessions, git, GitHub and your issue tracker, and makes threads from them.</td><td>No index and no model.</td></tr><tr><td>Developer mode</td><td>Everything that Threads mode does. It also indexes the repos and files that you choose, so that your agents can search them. It adds the Map, People and Insights tabs.</td><td>The search model. It runs on the GPU of your Mac.</td></tr></tbody></table></div>
+<h2 id="parts">The four parts</h2>
+<div class="tbl"><table><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td>Background indexer</td><td>Indexes your code, documents and agent sessions. File events start the work. Indexing runs at background priority.</td></tr><tr><td>MCP server</td><td>Gives your agents 13 tools: search, thoughts across sessions, earlier decisions and memory.</td></tr><tr><td>Three skills</td><td><code>pensieve-search</code> tells agents when a search is better than grep. <code>pensieve-thoughts</code> tells them how to show your thoughts. <code>pensieve-memory</code> tells them how to save and find memories.</td></tr><tr><td>Menu bar item</td><td>Shows the status and the query stats. It opens the settings window.</td></tr></tbody></table></div>
+<p>You use Pensieve through your agents and the <code>pensieve</code> command. The menu bar item has no other
+window. Pensieve shows no notifications.</p>
 
-<h2 id="parts">The main parts</h2>
+<h2 id="search">Search</h2>
+<p>Search finds code, documents and agent sessions by meaning and by exact words in one call. Each hit shows the
+path, the line, the enclosing definition and the line that matched. Your agents search with the <code>search</code>
+tool. You can run the same search in a terminal:</p>
+<pre><code>pensieve search &quot;retry logic for webhooks&quot; --kind code</code></pre>
+<div class="tbl"><table><thead><tr><th>Query</th><th>Finds</th></tr></thead><tbody><tr><td><code>retry failed webhook delivery</code></td><td>Items about that subject, by meaning and by words</td></tr><tr><td><code>"rate limit"</code></td><td>Items that contain those exact words</td></tr><tr><td><code>-draft</code></td><td>Items without that word</td></tr><tr><td><code>kind:code</code></td><td>Code only. Also <code>kind:doc</code>, <code>kind:session</code>, <code>kind:folder</code>, <code>kind:repo</code> and <code>kind:person</code></td></tr><tr><td><code>ext:py</code></td><td>One file type</td></tr><tr><td><code>in:my-app</code></td><td>The path contains this text</td></tr><tr><td><code>by:sam</code></td><td>Only what that person wrote</td></tr><tr><td><code>since:3d</code>, <code>until:2026-10-01</code></td><td>Only what changed in that time. Use a date, a time back (<code>3d</code>, <code>2w</code>) or <code>yesterday</code>.</td></tr><tr><td><code>project:my-app</code></td><td>Agent sessions of that project only</td></tr><tr><td><code>kind:session since:yesterday</code></td><td>With no other words: the sessions of that time, newest first</td></tr></tbody></table></div>
 
-<h3 id="threads">Threads</h3>
-<p>Pensieve makes one thread for each agent session and each branch that the session did work on. A thread joins
-the session with its branch, PRs and tickets, and with the Slack messages that name them. It gives the steps left to close the work, and the command that
-resumes the session. The threads of one branch sit together in a cluster. A ticket that is assigned to you, with no
-work on it yet, is a to-do. Each thread has one of six states:
-<span class="state" style="--sc:var(--s-open)">Open</span>,
-<span class="state" style="--sc:var(--s-todo)">To-do</span>,
-<span class="state" style="--sc:var(--s-thoughts)">Thoughts</span>,
-<span class="state" style="--sc:var(--s-loose-ends)">Loose ends</span>,
-<span class="state" style="--sc:var(--s-complete)">Closed</span> or
-<span class="state" style="--sc:var(--s-forgotten)">Forgotten</span>. Threads need no index and no model.
-<a href="/docs/threads/">Read about threads</a>.</p>
+<h2 id="thoughts">Thoughts</h2>
+<p>A thought is one piece of work that Pensieve joins across your agent sessions, with its pull requests, tickets
+and files. Ask your agent “where did I leave off?”, or run <code>pensieve thoughts</code>. Each thought has a
+<code>pensieve://thought/th_…</code> link. Paste the link into an agent session to continue that work.
+<a href="/docs/thoughts/">Read about thoughts</a>.</p>
 
-<h3 id="mcp-server">MCP server</h3>
-<p>Pensieve is an MCP server. Your coding agent asks it one question and gets the few files and lines that match.
-Each hit shows the path, the line, the enclosing definition and the line that matched. Each agent connection works
-in a scope. By default, the scope is the repo that the agent started in.
-<a href="/docs/agents/">Connect your agent</a>, or read the <a href="/docs/mcp-tools/">MCP tools reference</a>.</p>
+<h2 id="memory">Memory</h2>
+<p>Pensieve indexes the Claude Code memory files in <code>~/.claude/projects/*/memory</code>. Agents save memories
+with <code>remember</code> and find them with <code>memory</code> when a memory applies. The <code>decisions</code>
+tool finds earlier decisions on a topic in your other sessions and memory files.
+<a href="/docs/memory/">Read about memory</a>.</p>
 
-<h3 id="search">Search</h3>
-<p>Search is part of Developer mode. It finds items by meaning and by exact words. It blends a vector search with
-a full-text search. Then it
-gives more weight to exact text and to names that a file defines. A search takes about 0.1 to 0.2 seconds. Your
-agents search over MCP, and you search in the app with <kbd>⌘</kbd>+<kbd>K</kbd>. Search covers only the sources that
-you chose.</p>
-<div class="tbl"><table><thead><tr><th>Query</th><th>Finds</th></tr></thead><tbody><tr><td><code>pricing model</code></td><td>Items about that subject, by meaning</td></tr><tr><td><code>"rate limit"</code></td><td>Items that contain those exact words (case-insensitive)</td></tr><tr><td><code>-draft</code></td><td>Leaves out items with that word</td></tr><tr><td><code>kind:code</code></td><td>Code only. Also <code>kind:doc</code>, <code>kind:session</code>, <code>kind:folder</code>, <code>kind:repo</code>, <code>kind:person</code></td></tr><tr><td><code>by:sam terraform</code></td><td>Only what that person wrote (code by git blame, documents by author)</td></tr><tr><td><code>ext:pdf</code></td><td>One file type</td></tr><tr><td><code>in:my-app</code></td><td>The path or the repo contains this text</td></tr><tr><td><code>since:3d</code>, <code>until:2026-10-01</code></td><td>Only what changed in that time: a session by its last activity, code by its last commit, a file by its last change. Use a date, a time back (<code>12h</code>, <code>3d</code>, <code>2w</code>, <code>1m</code>), <code>today</code> or <code>yesterday</code>. <code>until:</code> includes that day.</td></tr><tr><td><code>project:my-app</code></td><td>Agent sessions of that project only</td></tr><tr><td><code>kind:session since:yesterday</code></td><td>With no other words: the sessions that match, newest first</td></tr></tbody></table></div>
-
-<h3 id="who-knows">Who knows what</h3>
-<p>In Developer mode, Pensieve reads git blame for each indexed repo. Ask about a subject, not a file, and it names
-the people who wrote the most related code. Agents get the same data from the <code>people</code> tool.</p>
-
-<h3 id="knowledge-gaps">Knowledge gaps</h3>
-<p>A knowledge gap is an area of a repo that people who are no longer active wrote most of. In Developer mode, the
-Insights tab shows the gaps. For each area, Pensieve
-shows who wrote it, which active person knows it best, and its bus factor. The bus factor is the number of active
-people who hold 10% or more of the lines. By default, a person with no commit in 180 days is not active.</p>
-
-<h3 id="connections">Connections</h3>
-<p>Connections collect your tickets, messages and pages from MCP servers. To connect Jira, Linear or Asana, sign in
-at setup or in Settings → Sources → Cloud connectors. Your tickets then become to-do threads, and a ticket that is done
-closes its thread. Pensieve calls only read-only tools.
-<a href="/docs/connections/">Read about connections</a>.</p>
+<h2 id="query-stats">Query stats</h2>
+<p>The menu shows the queries of your agents in the last day, week and month. For each window, it shows the tokens
+and the time that the queries saved and spent. The saving is an estimate. It comes from a model of grep hunts,
+measured in agent transcripts.</p>
+<ul>
+  <li>Each query that found something gets the cost of one grep hunt, times the share of queries that replace a hunt (19 of 45 in a replay).</li>
+  <li>A grep hunt in code costs about 1,421 tokens and 14.1 seconds. A grep hunt in past sessions costs about 2,819 tokens and 21.7 seconds. These numbers come from 2,150 hunts.</li>
+  <li>The output and the time of each query count as spent, also when the query saved nothing.</li>
+  <li><code>read</code>, <code>list_repos</code>, <code>name_thought</code> and the memory tools are not queries. They get no saving.</li>
+</ul>
 
 <h2 id="what-gets-indexed">What Pensieve indexes</h2>
-<p>Threads mode reads your agent sessions and indexes nothing. In Developer mode, you choose each source at setup. You
-can change your choice in Settings → Sources.</p>
 <ul>
-  <li><strong>AI agent sessions:</strong> Claude Code, Codex and Qwen Code transcripts.</li>
-  <li><strong>Files and folders:</strong> documents in <code>~/Documents</code>, <code>~/Desktop</code>, <code>~/Downloads</code> and the folders that you add.</li>
-  <li><strong>Git repositories:</strong> committed, staged, modified and untracked files, and linked worktrees.</li>
-  <li><strong>Connections:</strong> items from MCP servers. Each one is off by default.</li>
+  <li><strong>Agent sessions:</strong> the Claude Code sessions in <code>~/.claude</code> and the Codex sessions in <code>~/.codex</code>. You can add other folders of sessions in Settings → Sources.</li>
+  <li><strong>Git repositories:</strong> the repos below your home folder, to 4 folder levels. A repo with more than 5,000 tracked files is indexed only when an agent works in it, or when you add it.</li>
+  <li><strong>Documents:</strong> the files in <code>~/Documents</code>, <code>~/Desktop</code>, <code>~/Downloads</code> and the folders that you add.</li>
+  <li><strong>Images, video and audio:</strong> by content, only for the files that you use. A file is in use after 2 opens, 2 edits at least one hour apart, or 1 agent session. The other files in the folder of a file in use are also in use. Pensieve downloads the image part or the sound part of the model when the first such file is in use.</li>
 </ul>
-<p>Pensieve never indexes files that look like secrets, such as <code>.env</code> files, keys and credentials.</p>
+<p>Pensieve never indexes files that look like secrets, such as <code>.env</code> files, keys and password exports.
+The settings window has four tabs: General, Sources, File Types and Privacy.</p>
 
-<h2 id="models">Models</h2>
-<p>Threads mode runs no model. Developer mode runs one model: the search model. It turns text into vectors, and it
-always runs on your computer. The default for a new index is EmbeddingGemma 2.</p>
-<p>Session summaries, topic names and insights are text jobs. By default, Pensieve runs no text model of its own. The
-agent that you connect over MCP does the jobs when you ask it to do Pensieve's pending work. In Settings → Models →
-Summaries and insights, you can choose another engine: the built-in Qwen 3.5 9B on your Mac, a command-line agent, or a
-model server that you run, such as LM Studio or Ollama. Threads, search, agent context, ownership and knowledge gaps
-need none of them.</p>
+<h2 id="model">The model</h2>
+<p>Pensieve has one model: EmbeddingGemma 2. It turns text, images and sound into vectors on the GPU of your Mac.
+Pensieve has no text model, and it needs no API key.</p>
 <nav class="pager" aria-label="Pages"><a class="next" href="/docs/install/"><small>Next</small>Install</a></nav>
 <p class="edit">Something wrong or missing? <a href="https://github.com/TedHaley/pensieve/issues/new/choose">Tell us on GitHub</a>.</p>
 </main>

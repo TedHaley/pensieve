@@ -30,5 +30,5 @@ git push -q origin "v$VERSION"
 gh release create "v$VERSION" mac/build/Pensieve.dmg --repo "$REPO" --title "Pensieve $VERSION for Mac" \
   --notes "$NOTES
 
-**Install:** \`curl -fsSL https://pensieve.tools/install.sh | sh\`, or open Pensieve.dmg, drag Pensieve to Applications and choose Install in its menu (Apple silicon, macOS 26)."
+**Install:** \`curl -fsSL https://pensieve.tools/install.sh | sh\`, or open Pensieve.dmg, drag Pensieve to Applications, and click Install in Settings → General (Apple silicon, macOS 26)."
 echo "Released v$VERSION."

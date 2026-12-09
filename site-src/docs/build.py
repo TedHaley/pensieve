@@ -18,11 +18,11 @@ by = {p["slug"]: p for p in pages_a.PAGES}
 GROUPS = [
     ("Start", ["", "install", "faq"]),
     ("Agents", ["agents"]),
-    ("Reference", ["mcp-tools", "threads", "connections"]),
+    ("Reference", ["mcp-tools", "thoughts", "memory"]),
     ("Evidence", ["benchmark", "privacy"]),
 ]
 CLIENT_SLUGS = [s for s in by if s.startswith("agents/")]
-ORDER = ["", "install", "agents", *CLIENT_SLUGS, "mcp-tools", "threads", "connections", "benchmark", "privacy", "faq"]
+ORDER = ["", "install", "agents", *CLIENT_SLUGS, "mcp-tools", "thoughts", "memory", "benchmark", "privacy", "faq"]
 assert sorted(ORDER) == sorted(by), set(by) ^ set(ORDER)
 
 
@@ -41,7 +41,7 @@ def sidebar(cur):
     for name, slugs in GROUPS:
         out.append(f"<h2>{name}</h2><ul>")
         for s in slugs:
-            if s == "agents":
+            if s == "agents" and CLIENT_SLUGS:
                 out.append(f"<li>{link(s, cur)}<ul>" + "".join(f"<li>{link(c, cur)}</li>" for c in CLIENT_SLUGS) + "</ul></li>")
             else:
                 out.append(f"<li>{link(s, cur)}</li>")
@@ -71,7 +71,7 @@ def render(p):
     crumb = p["crumb"]
     ld = ('{"@context":"https://schema.org","@type":"TechArticle","headline":' + _j(p["h1"]) + ',"description":' + _j(p["desc"]) +
           ',"url":' + _j(canon) + ',"isPartOf":{"@type":"WebSite","name":"Pensieve","url":"https://pensieve.tools/"},'
-          '"about":{"@type":"SoftwareApplication","name":"Pensieve","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}')
+          '"about":{"@type":"SoftwareApplication","name":"Pensieve","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}')
     return f"""<!doctype html>
 <html lang="en">
 <head>

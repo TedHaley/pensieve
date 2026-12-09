@@ -76,12 +76,15 @@ enum Program {
 
     static func install() {
         confirmAndRun(["install"], "Install Pensieve?",
-                      "This starts the daemon at login, adds the MCP server to Claude Code and Codex, and adds the Pensieve skills.")
+                      "This starts the daemon at login, adds the MCP server to Claude Code and Codex, and adds the Pensieve skills. "
+                      + "It also adds a memory block to ~/.claude/CLAUDE.md and a prompt hook to ~/.claude/settings.json. "
+                      + "The hook starts in shadow mode: it logs what it would show and shows nothing.")
     }
 
     static func uninstall() {
         confirmAndRun(["uninstall"], "Uninstall Pensieve?",
-                      "This stops the daemon and removes the MCP server and the skills. The index stays in ~/.pensieve.")
+                      "This stops the daemon and removes the MCP server, the skills, the memory block in CLAUDE.md and the "
+                      + "prompt hook. The index stays in ~/.pensieve.")
     }
 
     static func openData() {

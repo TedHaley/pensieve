@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Connect Pensieve to your AI coding agent over MCP</title>
-<meta name="description" content="Connect Pensieve to Claude Code, Codex, Cursor, Gemini CLI, Qwen Code, Windsurf, Claude Desktop or VS Code as an MCP server. One command, scopes, skills, hooks and the instructions block.">
+<title>Pensieve for Claude Code, Codex and other MCP clients</title>
+<meta name="description" content="What pensieve install adds to Claude Code and Codex: the MCP server, the skills, the memory block and the prompt hook. How to connect other MCP clients over stdio or HTTP, and how scopes work.">
 <link rel="canonical" href="https://pensieve.tools/docs/agents/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Pensieve">
-<meta property="og:title" content="Connect Pensieve to your AI coding agent over MCP">
-<meta property="og:description" content="Connect Pensieve to Claude Code, Codex, Cursor, Gemini CLI, Qwen Code, Windsurf, Claude Desktop or VS Code as an MCP server. One command, scopes, skills, hooks and the instructions block.">
+<meta property="og:title" content="Pensieve for Claude Code, Codex and other MCP clients">
+<meta property="og:description" content="What pensieve install adds to Claude Code and Codex: the MCP server, the skills, the memory block and the prompt hook. How to connect other MCP clients over stdio or HTTP, and how scopes work.">
 <meta property="og:url" content="https://pensieve.tools/docs/agents/">
 <meta property="og:image" content="https://pensieve.tools/og.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/docs/docs.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Connect your agent","description":"Connect Pensieve to Claude Code, Codex, Cursor, Gemini CLI, Qwen Code, Windsurf, Claude Desktop or VS Code as an MCP server. One command, scopes, skills, hooks and the instructions block.","url":"https://pensieve.tools/docs/agents/","isPartOf":{"@type":"WebSite","name":"Pensieve","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"Pensieve","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Agents","description":"What pensieve install adds to Claude Code and Codex: the MCP server, the skills, the memory block and the prompt hook. How to connect other MCP clients over stdio or HTTP, and how scopes work.","url":"https://pensieve.tools/docs/agents/","isPartOf":{"@type":"WebSite","name":"Pensieve","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"Pensieve","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -36,54 +36,68 @@
   </nav>
 </header>
 <div class="layout">
-<details class="side" open id="docnav"><summary>Docs menu</summary><nav aria-label="Docs"><h2>Start</h2><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/install/">Install</a></li><li><a href="/docs/faq/">FAQ</a></li></ul><h2>Agents</h2><ul><li><a href="/docs/agents/" aria-current="page">Connect your agent</a><ul><li><a href="/docs/agents/claude-code/">Claude Code</a></li><li><a href="/docs/agents/codex/">Codex</a></li><li><a href="/docs/agents/cursor/">Cursor</a></li><li><a href="/docs/agents/gemini-cli/">Gemini CLI</a></li><li><a href="/docs/agents/qwen-code/">Qwen Code</a></li><li><a href="/docs/agents/windsurf/">Windsurf</a></li><li><a href="/docs/agents/claude-desktop/">Claude Desktop</a></li><li><a href="/docs/agents/vs-code/">VS Code</a></li></ul></li></ul><h2>Reference</h2><ul><li><a href="/docs/mcp-tools/">MCP tools</a></li><li><a href="/docs/threads/">Threads</a></li><li><a href="/docs/connections/">Connections</a></li></ul><h2>Evidence</h2><ul><li><a href="/docs/benchmark/">Benchmark</a></li><li><a href="/docs/privacy/">Privacy and data</a></li></ul></nav></details>
+<details class="side" open id="docnav"><summary>Docs menu</summary><nav aria-label="Docs"><h2>Start</h2><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/install/">Install</a></li><li><a href="/docs/faq/">FAQ</a></li></ul><h2>Agents</h2><ul><li><a href="/docs/agents/" aria-current="page">Agents</a></li></ul><h2>Reference</h2><ul><li><a href="/docs/mcp-tools/">MCP tools</a></li><li><a href="/docs/thoughts/">Thoughts</a></li><li><a href="/docs/memory/">Memory</a></li></ul><h2>Evidence</h2><ul><li><a href="/docs/benchmark/">Benchmark</a></li><li><a href="/docs/privacy/">Privacy and data</a></li></ul></nav></details>
 <main>
 <p class="crumb">Docs</p>
-<h1>Connect your agent</h1>
-<p class="lede">This page tells you how to give your coding agents Pensieve as an MCP server, and what each add-on does.</p>
-<h2 id="one-command">One command for every agent</h2>
-<pre><code>pensieve integrate recommended</code></pre>
-<p>This command finds the agents on your computer. An agent counts as installed when its settings folder exists.
-For each agent, the command adds:</p>
-<ul>
-  <li>Pensieve as an MCP server, for every project.</li>
-  <li>The instructions block, where the agent has a global instructions file. It says to search with Pensieve before grep, and to offer to close the thread closest to done.</li>
-  <li>The <code>pensieve-search</code> skill.</li>
-  <li>For Claude Code, three hooks (see <a href="/docs/agents/claude-code/#hooks">Claude Code</a>).</li>
-</ul>
-<p>Restart each agent that is open. To see what is available and what is installed, run
-<code>pensieve integrate</code> with no items.</p>
+<h1>Agents</h1>
+<p class="lede">This page tells you what install adds to Claude Code and Codex, and how to connect other MCP clients.</p>
+<p><code>pensieve install</code> sets up Claude Code and Codex. It skips an agent that is not installed. Restart
+each open session after install, because an agent loads its MCP servers when it starts. You can connect other MCP
+clients manually.</p>
 
-<h2 id="clients">Each agent</h2>
-<div class="tbl"><table><thead><tr><th>Agent</th><th>MCP id</th><th>MCP settings file</th><th>Instructions</th></tr></thead><tbody><tr><td><a href="/docs/agents/claude-code/">Claude Code</a></td><td><code>claude-mcp</code></td><td><code>~/.claude.json</code> (through <code>claude mcp add --scope user</code>)</td><td><code>~/.claude/CLAUDE.md</code></td></tr><tr><td><a href="/docs/agents/codex/">Codex</a></td><td><code>codex-mcp</code></td><td><code>~/.codex/config.toml</code></td><td><code>~/.codex/AGENTS.md</code></td></tr><tr><td><a href="/docs/agents/cursor/">Cursor</a></td><td><code>cursor-mcp</code></td><td><code>~/.cursor/mcp.json</code></td><td>Copy into the agent's rules</td></tr><tr><td><a href="/docs/agents/gemini-cli/">Gemini CLI</a></td><td><code>gemini-mcp</code></td><td><code>~/.gemini/settings.json</code></td><td><code>~/.gemini/GEMINI.md</code></td></tr><tr><td><a href="/docs/agents/qwen-code/">Qwen Code</a></td><td><code>qwen-mcp</code></td><td><code>~/.qwen/settings.json</code></td><td><code>~/.qwen/QWEN.md</code></td></tr><tr><td><a href="/docs/agents/windsurf/">Windsurf</a></td><td><code>windsurf-mcp</code></td><td><code>~/.codeium/windsurf/mcp_config.json</code></td><td>Copy into the agent's rules</td></tr><tr><td><a href="/docs/agents/claude-desktop/">Claude Desktop</a></td><td><code>claude-desktop-mcp</code></td><td><code>~/Library/Application Support/Claude/claude_desktop_config.json</code></td><td>Copy into the agent's rules</td></tr><tr><td><a href="/docs/agents/vs-code/">VS Code</a></td><td><code>vscode-mcp</code></td><td><code>~/Library/Application Support/Code/User/mcp.json</code></td><td>Copy into the agent's rules</td></tr></tbody></table></div>
-<p>Any other MCP client can use Pensieve too. It speaks stdio through <code>pensieve mcp</code>, and streamable HTTP
-at <code>http://127.0.0.1:8765/mcp</code>. <code>pensieve mcp</code> starts the backend if it is not running.</p>
-<pre><code>{&quot;mcpServers&quot;: {&quot;pensieve&quot;: {&quot;command&quot;: &quot;pensieve&quot;, &quot;args&quot;: [&quot;mcp&quot;]}}}</code></pre>
+<h2 id="claude-code">Claude Code</h2>
+<div class="tbl"><table><thead><tr><th>Part</th><th>Where</th><th>What it does</th></tr></thead><tbody><tr><td>MCP server</td><td><code>~/.claude.json</code>, through <code>claude mcp add --scope user</code></td><td>Gives Claude Code the 13 tools in every project. Claude Code shows them as <code>mcp__pensieve__search</code>, <code>mcp__pensieve__read</code> and more.</td></tr><tr><td>Skills</td><td><code>~/.agents/skills</code>, with a link in <code>~/.claude/skills</code></td><td><code>pensieve-search</code>, <code>pensieve-thoughts</code> and <code>pensieve-memory</code>.</td></tr><tr><td>Memory block</td><td><code>~/.claude/CLAUDE.md</code></td><td>Tells Claude to call <code>memory</code> at the start of a task, to save with <code>remember</code>, and to call <code>record_state</code> when it stops.</td></tr><tr><td>Prompt hook</td><td><code>UserPromptSubmit</code> in <code>~/.claude/settings.json</code></td><td>Finds memories that can apply to a prompt. It starts in shadow mode and shows nothing (see <a href="/docs/memory/#prompt-hook">The prompt hook</a>).</td></tr></tbody></table></div>
+<p>Install uses the <code>claude</code> command to add the MCP server. If the command is not found, install skips
+the MCP server for Claude Code.</p>
+
+<h2 id="codex">Codex</h2>
+<div class="tbl"><table><thead><tr><th>Part</th><th>Where</th><th>What it does</th></tr></thead><tbody><tr><td>MCP server</td><td><code>~/.codex/config.toml</code></td><td>Gives Codex the 13 tools.</td></tr><tr><td>Skills</td><td><code>~/.agents/skills</code>, with a link in <code>~/.codex/skills</code></td><td>The same three skills.</td></tr></tbody></table></div>
+<p>Install writes its entry between two marker lines. When uninstall removes the entry, the rest of the file stays
+the same.</p>
+<pre><code><span class="c"># pensieve:start</span>
+[mcp_servers.pensieve]
+command = &quot;/Users/you/.pensieve/bin/pensieve&quot;
+args = [&quot;mcp&quot;]
+<span class="c"># pensieve:end</span></code></pre>
+<p>Codex has no memory block and no prompt hook. Pensieve indexes your Codex sessions from <code>~/.codex</code>,
+so <code>search</code>, <code>thoughts</code> and <code>decisions</code> also find earlier Codex work.</p>
+
+<h2 id="instructions">How agents know when to use Pensieve</h2>
+<ul>
+  <li>The MCP server sends short instructions when an agent connects. They tell the agent to search before grep, to call <code>recall</code> for a <code>pensieve://</code> link, and to call <code>decisions</code> before it recommends a design.</li>
+  <li>The description of each tool says when to call it.</li>
+  <li>The three skills give the details. Agents that read <code>~/.agents/skills</code> also get them.</li>
+</ul>
+
+<h2 id="other-clients">Other MCP clients</h2>
+<p>Install does not set up other MCP clients. To connect one, add a stdio server that runs
+<code>pensieve mcp</code>. Use the full path of the program, because install does not add it to your
+<code>PATH</code>. Replace <code>/Users/you</code> with your home folder.</p>
+<pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;pensieve&quot;: {
+      &quot;command&quot;: &quot;/Users/you/.pensieve/bin/pensieve&quot;,
+      &quot;args&quot;: [&quot;mcp&quot;]
+    }
+  }
+}</code></pre>
+<p>The key and the file name are different for each client. Read the MCP documentation of your client.</p>
+<ul>
+  <li><code>pensieve mcp</code> connects to the daemon on port 8790. It does not start the daemon. The LaunchAgent that install adds keeps the daemon running.</li>
+  <li>A client that speaks streamable HTTP can connect to <code>http://127.0.0.1:8790/mcp</code>.</li>
+  <li>To use the skills, copy them from <code>~/.agents/skills</code> to the skills folder of your client, if it has one.</li>
+</ul>
 
 <h2 id="scope">Scopes</h2>
-<p>Each agent connection works in a scope: a part of the index. Every tool obeys the scope. Pensieve refuses an item
-outside it.</p>
+<p>Each MCP connection works in a scope: a part of the index. The tools return only items in the scope.</p>
 <ul>
-  <li><strong>auto</strong> is the default for <code>pensieve mcp</code>. It uses the folder that the agent started in. If a named scope includes that repo, the agent gets that scope. If not, it gets the repo, its worktrees and the agent sessions in it. Outside a repo, <code>auto</code> is everything.</li>
-  <li><strong>Named scopes</strong> are lists of sources, for example the repos and documents of one project. Make them in Settings → Scopes. A scope only filters the index, so nothing is indexed twice.</li>
-  <li><strong>HTTP connections</strong> cannot see the agent's folder. Give a scope in the URL: <code>?scope=payments</code>. With no scope, an HTTP connection gets everything.</li>
+  <li><strong>auto</strong> is the default for <code>pensieve mcp</code>. It uses the folder that the agent started in. In an indexed repo, the scope is that repo. Outside a repo, the scope is everything.</li>
+  <li>In a repo that Pensieve does not index, <code>search</code> tells the agent to use grep for code. Agent sessions and memory files are still in the scope.</li>
+  <li>An HTTP connection has no folder. With no <code>?scope=</code> in the URL, it gets everything.</li>
 </ul>
-<pre><code>pensieve mcp --scope payments     <span class="c"># stdio, one named scope</span>
-pensieve mcp --all-tools          <span class="c"># also the tools that change Pensieve&#x27;s settings</span></code></pre>
-<p>In a repo that Pensieve does not index, <code>search</code> tells the agent to use grep. It does not return code
-from your other repos.</p>
-
-<h2 id="add-ons">Add-ons</h2>
-<p>Agents grep by habit, also with Pensieve connected. The add-ons make them use it. Install them from
-Settings → Agents → Agent add-ons, or with <code>pensieve integrate</code>.</p>
-<div class="tbl"><table><thead><tr><th>Id</th><th>What it does</th><th>Recommended</th></tr></thead><tbody><tr><td><code>claude-mcp</code>, <code>codex-mcp</code>, <code>cursor-mcp</code>, <code>gemini-mcp</code>, <code>qwen-mcp</code>, <code>windsurf-mcp</code>, <code>claude-desktop-mcp</code>, <code>vscode-mcp</code></td><td>Pensieve as the agent's MCP server, for every project. In each settings file, Pensieve changes only its own entry.</td><td>Yes</td></tr><tr><td><code>claude</code>, <code>codex</code>, <code>gemini</code>, <code>qwen</code></td><td>The <a href="https://github.com/TedHaley/pensieve/blob/main/pensieve/integrations/instructions.md">instructions block</a> in the agent's global instructions file. It tells the agent to call Pensieve <code>search</code> before Grep or Glob for each code lookup. It also tells the agent to call <code>threads</code> at the start of a session and at natural pauses, and to offer to close the thread closest to done.</td><td>Yes</td></tr><tr><td><code>pensieve-search</code></td><td>A skill: query styles, when to use grep, similar code before new code, past sessions.</td><td>Yes</td></tr><tr><td><code>pensieve-teammates</code></td><td>A skill: who knows an area, from git blame, and a draft question. It never sends a message.</td><td>No</td></tr><tr><td><code>pensieve-plan</code></td><td>A skill: plans for new code list code to reuse, earlier attempts, people to ask and knowledge risks.</td><td>No</td></tr><tr><td><code>pensieve-wrap-up</code></td><td>A skill: gets the threads closest to done and does the steps that close them in git, GitHub and the tracker. It asks before a merge or a close.</td><td>No</td></tr><tr><td><code>claude-hook</code>, <code>claude-repo-check</code>, <code>claude-prompt-search</code>, <code>claude-search-gate</code></td><td>Claude Code hooks (see <a href="/docs/agents/claude-code/#hooks">Claude Code</a>). The search gate makes Claude search Pensieve before it greps.</td><td>Yes</td></tr></tbody></table></div>
-<p>Skills go once into <code>~/.agents/skills</code>, the user skills folder that many agents read. Claude Code reads
-only its own folder, so it gets a link in <code>~/.claude/skills</code>. Pensieve makes no folder for an agent that
-is not installed.</p>
-<pre><code>pensieve integrate cursor-mcp codex                  <span class="c"># only these</span>
-pensieve integrate pensieve-teammates pensieve-plan  # the optional skills
-pensieve integrate claude --remove                   <span class="c"># removes exactly what was added</span></code></pre>
-<nav class="pager" aria-label="Pages"><a class="prev" href="/docs/install/"><small>Previous</small>Install</a><a class="next" href="/docs/agents/claude-code/"><small>Next</small>Claude Code</a></nav>
+<pre><code>pensieve mcp --scope all                  <span class="c"># everything</span>
+pensieve mcp --scope repos/&lt;repo path&gt;    <span class="c"># one repo</span></code></pre>
+<nav class="pager" aria-label="Pages"><a class="prev" href="/docs/install/"><small>Previous</small>Install</a><a class="next" href="/docs/mcp-tools/"><small>Next</small>MCP tools</a></nav>
 <p class="edit">Something wrong or missing? <a href="https://github.com/TedHaley/pensieve/issues/new/choose">Tell us on GitHub</a>.</p>
 </main>
 </div>
