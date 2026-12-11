@@ -1,8 +1,8 @@
-# Parity with pond 0.21
+# Parity with pensieve 0.21
 
 [`GOALS.md`](GOALS.md) comes first. A 0.21 feature that breaks a goal there does not get ported.
 
-This file tracks the port of pond 0.21 (Python, `~/Desktop/pensieve`) to Rust in this repository. The goal is
+This file tracks the port of pensieve 0.21 (Python, `~/Desktop/pensieve`) to Rust in this repository. The goal is
 the same features in Threads mode and in Developer mode, behind the same page (`static/app.js`), the same REST API
 and the same MCP tools.
 

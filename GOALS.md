@@ -56,7 +56,7 @@ save and find memories. The menu bar item opens a settings window. Apart from it
 `powermetrics` gives energy in mWh, but it needs root. Use it when root is available, and record which tool gave each
 number.
 
-## Baseline: pond 0.21
+## Baseline: pensieve 0.21
 
 See [`BASELINE.md`](BASELINE.md).
 

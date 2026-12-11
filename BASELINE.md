@@ -14,7 +14,7 @@ All numbers come from one Mac: Apple M4 Max, 64 GB, on AC power, on 2026-11-12. 
 - `powermetrics` was not used, because it needs root. Thus there is no number in mWh yet.
 - The idle-wakeup column of `top` gave values that did not change for minutes. These values are not used.
 
-## pond 0.21 in normal use
+## pensieve 0.21 in normal use
 
 One hour of the installed 0.21 on a Mac in daily use. The server indexed repos in 75% of the samples.
 
