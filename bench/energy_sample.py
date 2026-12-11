@@ -1,4 +1,4 @@
-"""Sample the CPU time, Energy Impact, idle wakeups and memory of Pensieve processes without root.
+"""Sample the CPU time, Energy Impact, idle wakeups and memory of memowees processes without root.
 
 Usage: python3 -I energy_sample.py OUT.jsonl SECONDS INTERVAL [STATUS_URL] -- PID [PID ...]
 Children of each PID are included (git, workers). Each line of OUT is one sample.

@@ -87,7 +87,7 @@ pub fn caller_family(p: &Path, home: &Path) -> Option<String> {
 }
 
 /// The memory id that `what` names, when it names one: an id, a search id (`session:claude:memory/…`), a
-/// pensieve://session/ link to one, or a memory file's path.
+/// memowees://session/ link to one, or a memory file's path.
 pub fn memory_id_of(what: &str, home: &Path) -> Option<String> {
     let w = what.trim();
     let w = match index::thoughts::link(w) {
@@ -447,7 +447,7 @@ pub fn record_state_in(db: &Db, ix: &Index, a: &Map<String, Value>, c: &Caller) 
         Some(t)
     };
     if session.is_none() && thought.is_none() {
-        return Err("Pensieve cannot tell which session or thought this state is for: pass thought (th_... from the thoughts tool) \
+        return Err("memowees cannot tell which session or thought this state is for: pass thought (th_... from the thoughts tool) \
                     or session (your Claude session id)".into());
     }
     let cwd = (!c.cwd.is_empty()).then(|| c.cwd.to_string());

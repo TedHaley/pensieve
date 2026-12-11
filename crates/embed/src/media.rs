@@ -2,8 +2,8 @@
 //! windows of at most VIDEO_SEGMENT (video) or AUDIO_SEGMENT (sound) seconds, since the model reads 32 frames or 30
 //! seconds of sound at most. Each window becomes one chunk of the file.
 //!
-//! The decoder is `pensieve-media` (AVFoundation: every format macOS plays). It is built into the pensieve
-//! binary, which writes it to data_dir/bin. PENSIEVE_MEDIA_TOOL names another copy. Without the decoder, video and
+//! The decoder is `memowees-media` (AVFoundation: every format macOS plays). It is built into the memowees
+//! binary, which writes it to data_dir/bin. MEMOWEES_MEDIA_TOOL names another copy. Without the decoder, video and
 //! sound are not read.
 
 use std::path::{Path, PathBuf};
@@ -25,14 +25,14 @@ pub const MAX_SEGMENTS: usize = 240;
 /// Part of a video or sound file's index mode: bump to read every such file again.
 pub const VERSION: &str = "m2";
 
-/// The pensieve-media decoder, or None.
+/// The memowees-media decoder, or None.
 pub fn tool() -> Option<PathBuf> {
-    let env = std::env::var_os("PENSIEVE_MEDIA_TOOL").map(PathBuf::from);
+    let env = std::env::var_os("MEMOWEES_MEDIA_TOOL").map(PathBuf::from);
     [env, Some(installed_tool())].into_iter().flatten().find(|p| is_executable(p))
 }
 
 pub fn installed_tool() -> PathBuf {
-    store::data_dir().join("bin").join("pensieve-media")
+    store::data_dir().join("bin").join("memowees-media")
 }
 
 fn is_executable(p: &Path) -> bool {
@@ -40,17 +40,17 @@ fn is_executable(p: &Path) -> bool {
     std::fs::metadata(p).is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
 }
 
-/// "pensieve-media", or None when no decoder is here.
+/// "memowees-media", or None when no decoder is here.
 pub fn decoder() -> Option<&'static str> {
-    tool().map(|_| "pensieve-media")
+    tool().map(|_| "memowees-media")
 }
 
 fn run(args: &[&str]) -> anyhow::Result<String> {
-    let t = tool().context("no video and sound decoder (pensieve-media)")?;
+    let t = tool().context("no video and sound decoder (memowees-media)")?;
     let o = Command::new(t).args(args).output()?;
     if !o.status.success() {
         let e = String::from_utf8_lossy(&o.stderr).trim().to_string();
-        bail!("{}", if e.is_empty() { format!("pensieve-media {} failed", args[0]) } else { e });
+        bail!("{}", if e.is_empty() { format!("memowees-media {} failed", args[0]) } else { e });
     }
     Ok(String::from_utf8_lossy(&o.stdout).trim().to_string())
 }

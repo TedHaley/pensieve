@@ -4,8 +4,8 @@ import AppKit
 enum Daemon {
     static let base: URL = {
         let env = ProcessInfo.processInfo.environment
-        if let u = env["PENSIEVE_URL"].flatMap(URL.init(string:)) { return u }
-        return URL(string: "http://127.0.0.1:\(env["PENSIEVE_PORT"] ?? "8790")")!
+        if let u = env["MEMOWEES_URL"].flatMap(URL.init(string:)) { return u }
+        return URL(string: "http://127.0.0.1:\(env["MEMOWEES_PORT"] ?? "8790")")!
     }()
 
     static func call(_ path: String, post body: [String: Any]? = nil) -> [String: Any]? {
@@ -29,8 +29,8 @@ enum Daemon {
 
     /// The answer of /status in one line. Before the daemon's first count, the counts are absent.
     static func statusLine(_ s: [String: Any]?) -> String {
-        guard let s else { return "Pensieve is not running" }
-        if s["opening"] as? Bool == true { return "Pensieve opens its index…" }
+        guard let s else { return "memowees is not running" }
+        if s["opening"] as? Bool == true { return "memowees opens its index…" }
         if s["sessions"] == nil { return "Running · counting the index…" }
         let n = { (k: String) in (s[k] as? Int) ?? 0 }
         return "Running · \(n("sessions")) sessions · \(n("thoughts")) thoughts · \(n("repos")) repos"
@@ -65,30 +65,30 @@ enum Daemon {
     }
 }
 
-/// The `pensieve` program: in the app when build.sh put it there, else the copy that install made.
+/// The `memowees` program: in the app when build.sh put it there, else the copy that install made.
 @MainActor
 enum Program {
     static var path: String? {
-        let inApp = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/pensieve").path
-        let installed = ("~/.pensieve/bin/pensieve" as NSString).expandingTildeInPath
+        let inApp = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/memowees").path
+        let installed = ("~/.memowees/bin/memowees" as NSString).expandingTildeInPath
         return [inApp, installed].first { FileManager.default.isExecutableFile(atPath: $0) }
     }
 
     static func install() {
-        confirmAndRun(["install"], "Install Pensieve?",
-                      "This starts the daemon at login, adds the MCP server to Claude Code and Codex, and adds the Pensieve skills. "
+        confirmAndRun(["install"], "Install memowees?",
+                      "This starts the daemon at login, adds the MCP server to Claude Code and Codex, and adds the memowees skills. "
                       + "It also adds a memory block to ~/.claude/CLAUDE.md and a prompt hook to ~/.claude/settings.json. "
                       + "The hook starts in shadow mode: it logs what it would show and shows nothing.")
     }
 
     static func uninstall() {
-        confirmAndRun(["uninstall"], "Uninstall Pensieve?",
+        confirmAndRun(["uninstall"], "Uninstall memowees?",
                       "This stops the daemon and removes the MCP server, the skills, the memory block in CLAUDE.md and the "
-                      + "prompt hook. The index stays in ~/.pensieve.")
+                      + "prompt hook. The index stays in ~/.memowees.")
     }
 
     static func openData() {
-        NSWorkspace.shared.open(URL(fileURLWithPath: ("~/.pensieve" as NSString).expandingTildeInPath))
+        NSWorkspace.shared.open(URL(fileURLWithPath: ("~/.memowees" as NSString).expandingTildeInPath))
     }
 
     private static func confirmAndRun(_ args: [String], _ title: String, _ text: String) {
@@ -125,8 +125,8 @@ enum Program {
     }
 }
 
-/// Pensieve has no Dock icon. The menu bar item shows what the daemon does and opens the settings window. All other
-/// use is through the `pensieve` command and the agents' MCP tools.
+/// memowees has no Dock icon. The menu bar item shows what the daemon does and opens the settings window. All other
+/// use is through the `memowees` command and the agents' MCP tools.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -157,7 +157,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         menu.addItem(action("Settings…", #selector(openSettings), key: ","))
         menu.addItem(.separator())
-        menu.addItem(action("Quit Pensieve Menu", #selector(quit), key: "q"))
+        menu.addItem(action("Quit memowees Menu", #selector(quit), key: "q"))
     }
 
     @objc private func openSettings() {

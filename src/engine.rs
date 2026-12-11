@@ -116,9 +116,9 @@ impl Gemma {
         if let Some(m) = self.loaded() {
             m.set_bulk_call_tokens(bulk_call_tokens_for(mode));
         }
-        // the model on disk only (no download here); PENSIEVE_NO_WARMUP: eval C (3) measures a start without it
+        // the model on disk only (no download here); MEMOWEES_NO_WARMUP: eval C (3) measures a start without it
         if mode != crate::hook::HookMode::Off && embed::files::part_here(MODEL, Part::Text)
-            && std::env::var_os("PENSIEVE_NO_WARMUP").is_none() && !self.warmed.swap(true, Ordering::SeqCst) {
+            && std::env::var_os("MEMOWEES_NO_WARMUP").is_none() && !self.warmed.swap(true, Ordering::SeqCst) {
             let g = self.clone();
             spawn("hook-warm-up", move || g.warm_up());
         }
@@ -132,7 +132,7 @@ impl Gemma {
         if self.model().is_err() {
             return;
         }
-        let words = "pensieve memory hook warm up query about code reviews and repos ";
+        let words = "memowees memory hook warm up query about code reviews and repos ";
         for (text, cap) in [(words.repeat(2), 64), (words.repeat(12), crate::hook::HOOK_QUERY_TOKENS)] {
             let _ = self.embed_query_capped(&text, cap, Duration::from_secs(30));
         }
@@ -287,9 +287,9 @@ pub fn config() -> Config {
     Config::new(Value::Object(settings::load()), store::home())
 }
 
-/// Background indexing is on unless PENSIEVE_NO_INDEX is set (route diffs against a copy of an index).
+/// Background indexing is on unless MEMOWEES_NO_INDEX is set (route diffs against a copy of an index).
 fn indexing_allowed() -> bool {
-    std::env::var_os("PENSIEVE_NO_INDEX").is_none()
+    std::env::var_os("MEMOWEES_NO_INDEX").is_none()
 }
 
 fn log(m: &str) {

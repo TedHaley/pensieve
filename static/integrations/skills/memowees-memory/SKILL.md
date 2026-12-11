@@ -1,11 +1,11 @@
 ---
-name: pensieve-memory
-description: Save, update, find and forget memories with Pensieve. Use when the user corrects you, states a preference, confirms an approach or makes a decision; when you need earlier rules or facts about a repo; and when you stop or hand off a piece of work.
+name: memowees-memory
+description: Save, update, find and forget memories with memowees. Use when the user corrects you, states a preference, confirms an approach or makes a decision; when you need earlier rules or facts about a repo; and when you stop or hand off a piece of work.
 ---
 
-# Memory with Pensieve
+# Memory with memowees
 
-Pensieve keeps memories as Claude Code memory files in `~/.claude/projects/*/memory`. Save them with `remember`,
+memowees keeps memories as Claude Code memory files in `~/.claude/projects/*/memory`. Save them with `remember`,
 find them with `memory`, and remove a wrong one with `forget`.
 
 ## When to save
@@ -26,7 +26,7 @@ Save a memory when:
 - Git history.
 - Details of only this conversation.
 - Secrets.
-- The current state of a PR or a ticket. Write its number. Pensieve finds the state.
+- The current state of a PR or a ticket. Write its number. memowees finds the state.
 
 ## Types
 
@@ -66,11 +66,11 @@ Save a memory when:
 
 ## State
 
-- Pensieve shows the state of the work from evidence first: PRs, tickets, commits.
+- memowees shows the state of the work from evidence first: PRs, tickets, commits.
 - `record_state` adds only what the evidence cannot show: the next step, a blocker, or a person that you wait for.
 - Call `record_state` when you stop or hand off a piece of work.
 
 ## Do not edit memory files directly
 
-Do not edit memory files with Write, Edit or Bash, unless the user asks. Pensieve sees such edits within seconds
+Do not edit memory files with Write, Edit or Bash, unless the user asks. memowees sees such edits within seconds
 and keeps the old text. But it cannot check for duplicates, and it cannot always record the session.

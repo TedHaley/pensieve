@@ -1,12 +1,12 @@
 {
-  "name": "pensieve",
+  "name": "memowees",
   "version": "0.22.0",
-  "description": "Pensieve for Claude Code: search across your repos, documents and agent sessions, and your work across sessions as thoughts (MCP server), with the skills for search and thoughts. Needs the `pensieve` command on this Mac.",
+  "description": "memowees for Claude Code: search across your repos, documents and agent sessions, and your work across sessions as thoughts (MCP server), with the skills for search and thoughts. Needs the `memowees` command on this Mac.",
   "author": {
     "name": "Ted Haley"
   },
-  "homepage": "https://github.com/TedHaley/pensieve",
-  "repository": "https://github.com/TedHaley/pensieve",
+  "homepage": "https://github.com/TedHaley/memowees",
+  "repository": "https://github.com/TedHaley/memowees",
   "license": "MIT",
   "keywords": [
     "search",
@@ -17,8 +17,8 @@
   ],
   "skills": "./static/integrations/skills/",
   "mcpServers": {
-    "pensieve": {
-      "command": "${HOME}/.local/bin/pensieve",
+    "memowees": {
+      "command": "${HOME}/.local/bin/memowees",
       "args": [
         "mcp"
       ]

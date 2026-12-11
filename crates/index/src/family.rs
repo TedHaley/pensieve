@@ -197,7 +197,7 @@ mod tests {
 
     fn tmp(name: &str) -> PathBuf {
         // /tmp, not $TMPDIR: a Claude Code folder name cannot be decoded back to a path that has `_` in it
-        let d = PathBuf::from("/tmp").canonicalize_or_self().join(format!("pensieve-family-{name}-{}", std::process::id()));
+        let d = PathBuf::from("/tmp").canonicalize_or_self().join(format!("memowees-family-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         d
@@ -278,10 +278,10 @@ mod tests {
     #[test]
     fn a_repo_without_a_remote_is_keyed_by_its_main_root() {
         let d = tmp("local");
-        let main = d.join("pensieve");
+        let main = d.join("memowees");
         repo(&main, None, "invisible");
-        let wt = d.join("pensieve-wt");
-        worktree(&main, &wt, "pensieve-wt", "x");
+        let wt = d.join("memowees-wt");
+        worktree(&main, &wt, "memowees-wt", "x");
         let k = Some(main.to_string_lossy().into_owned());
         assert_eq!(key_uncached(&main), k);
         assert_eq!(key_uncached(&wt), k);

@@ -7,23 +7,23 @@ use std::process::Command;
 use regex::Regex;
 use serde_json::{Value, json};
 
-const LABEL: &str = "tools.pensieve";
-const SERVER: &str = "pensieve";
+const LABEL: &str = "ai.memowees";
+const SERVER: &str = "memowees";
 const SKILLS: [(&str, &str); 3] = [
-    ("pensieve-search", include_str!("../static/integrations/skills/pensieve-search/SKILL.md")),
-    ("pensieve-thoughts", include_str!("../static/integrations/skills/pensieve-thoughts/SKILL.md")),
-    ("pensieve-memory", include_str!("../static/integrations/skills/pensieve-memory/SKILL.md")),
+    ("memowees-search", include_str!("../static/integrations/skills/memowees-search/SKILL.md")),
+    ("memowees-thoughts", include_str!("../static/integrations/skills/memowees-thoughts/SKILL.md")),
+    ("memowees-memory", include_str!("../static/integrations/skills/memowees-memory/SKILL.md")),
 ];
-const MD_START: &str = "<!-- pensieve:memory:start -->";
-const MD_END: &str = "<!-- pensieve:memory:end -->";
+const MD_START: &str = "<!-- memowees:memory:start -->";
+const MD_END: &str = "<!-- memowees:memory:end -->";
 /// Backups of each file that install changes in ~/.claude, kept per file name.
 const BACKUPS_KEPT: usize = 5;
 /// The hook's timeout in Claude Code's settings, in seconds: a backstop only, the client's own deadline is 120 ms.
 const HOOK_TIMEOUT_S: u64 = 1;
-/// A file in each folder that Pensieve made, so that uninstall removes only its own folders.
-const MARK: &str = ".pensieve";
-const TOML_START: &str = "# pensieve:start";
-const TOML_END: &str = "# pensieve:end";
+/// A file in each folder that memowees made, so that uninstall removes only its own folders.
+const MARK: &str = ".memowees";
+const TOML_START: &str = "# memowees:start";
+const TOML_END: &str = "# memowees:end";
 
 fn home() -> PathBuf {
     store::home()
@@ -36,7 +36,7 @@ fn plist_path() -> PathBuf {
 /// Install keeps its own copy of the program, so that `cargo clean` or a moved download does not break the
 /// LaunchAgent or the agents' MCP entries.
 fn installed_exe() -> PathBuf {
-    store::data_dir().join("bin/pensieve")
+    store::data_dir().join("bin/memowees")
 }
 
 fn exe() -> String {
@@ -44,7 +44,7 @@ fn exe() -> String {
     if p.is_file() {
         return p.to_string_lossy().to_string();
     }
-    std::env::current_exe().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|_| "pensieve".into())
+    std::env::current_exe().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|_| "memowees".into())
 }
 
 /// Copy through a temporary name, so that a daemon that runs the old copy never sees a half-written file.
@@ -60,9 +60,9 @@ fn copy_exe() -> Result<String, String> {
     Ok(to.display().to_string())
 }
 
-/// With PENSIEVE_NO_LAUNCHD set, install writes the files but does not load the LaunchAgent (tests).
+/// With MEMOWEES_NO_LAUNCHD set, install writes the files but does not load the LaunchAgent (tests).
 fn launchd_allowed() -> bool {
-    std::env::var_os("PENSIEVE_NO_LAUNCHD").is_none()
+    std::env::var_os("MEMOWEES_NO_LAUNCHD").is_none()
 }
 
 fn domain() -> String {
@@ -106,7 +106,7 @@ fn write(f: &Path, text: &str) -> Result<(), String> {
     if let Some(d) = f.parent() {
         std::fs::create_dir_all(d).map_err(|e| e.to_string())?;
     }
-    let tmp = f.with_extension("pensieve-tmp");
+    let tmp = f.with_extension("memowees-tmp");
     std::fs::write(&tmp, text).map_err(|e| e.to_string())?;
     std::fs::rename(&tmp, f).map_err(|e| e.to_string())
 }
@@ -144,14 +144,14 @@ fn launch_agent(port: u16, on: bool) -> Result<(), String> {
     Ok(())
 }
 
-/// Claude Code, through its CLI, which owns ~/.claude.json. A server named pensieve that runs another program
-/// stays: Pensieve does not change what it did not add.
+/// Claude Code, through its CLI, which owns ~/.claude.json. A server named memowees that runs another program
+/// stays: memowees does not change what it did not add.
 fn claude_mcp(on: bool) -> Result<&'static str, String> {
     let Some(claude) = which("claude") else { return Ok("Claude Code is not installed") };
     let have = run(&claude, &["mcp", "get", SERVER]).ok();
     let ours = have.as_deref().is_some_and(|t| t.contains(&exe()));
     if have.is_some() && !ours {
-        return Err(format!("Claude Code has an MCP server named {SERVER} that Pensieve did not add; remove it with `claude mcp remove --scope user {SERVER}` and run install again"));
+        return Err(format!("Claude Code has an MCP server named {SERVER} that memowees did not add; remove it with `claude mcp remove --scope user {SERVER}` and run install again"));
     }
     if on && !ours {
         run(&claude, &["mcp", "add", "--scope", "user", SERVER, "--", &exe(), "mcp"])?;
@@ -161,7 +161,7 @@ fn claude_mcp(on: bool) -> Result<&'static str, String> {
     Ok(if on { "added to Claude Code" } else { "removed from Claude Code" })
 }
 
-/// Codex reads ~/.codex/config.toml. Pensieve's block sits between two marker lines.
+/// Codex reads ~/.codex/config.toml. memowees's block sits between two marker lines.
 fn codex_mcp(on: bool) -> Result<&'static str, String> {
     let dir = home().join(".codex");
     if !dir.is_dir() {
@@ -173,7 +173,7 @@ fn codex_mcp(on: bool) -> Result<&'static str, String> {
     let rest = block_re.replace_all(&text, "\n").trim_matches('\n').to_string();
     let theirs = Regex::new(&format!(r"(?m)^\s*\[mcp_servers\.{SERVER}\]")).map_err(|e| e.to_string())?.is_match(&rest);
     if theirs {
-        return Err(format!("{} has an MCP server named {SERVER} that Pensieve did not add", f.display()));
+        return Err(format!("{} has an MCP server named {SERVER} that memowees did not add", f.display()));
     }
     let block = format!("{TOML_START}\n[mcp_servers.{SERVER}]\ncommand = {}\nargs = [\"mcp\"]\n{TOML_END}\n", json!(exe()));
     let out = if on { format!("{}{block}", if rest.is_empty() { String::new() } else { format!("{rest}\n\n") }) }
@@ -204,7 +204,7 @@ fn skills(on: bool) -> Result<String, String> {
 fn skill(name: &str, text: &str, on: bool) -> Result<(), String> {
     let d = skills_dir().join(name);
     if d.exists() && !d.join(MARK).exists() {
-        return Err(format!("{} exists and Pensieve did not make it; leaving it alone", d.display()));
+        return Err(format!("{} exists and memowees did not make it; leaving it alone", d.display()));
     }
     for link in skill_links(name) {
         if link.is_symlink() {
@@ -221,7 +221,7 @@ fn skill(name: &str, text: &str, on: bool) -> Result<(), String> {
     }
     std::fs::create_dir_all(&d).map_err(|e| e.to_string())?;
     std::fs::write(d.join("SKILL.md"), text).map_err(|e| e.to_string())?;
-    std::fs::write(d.join(MARK), "Pensieve made this folder. `pensieve uninstall` removes it.\n").map_err(|e| e.to_string())?;
+    std::fs::write(d.join(MARK), "memowees made this folder. `memowees uninstall` removes it.\n").map_err(|e| e.to_string())?;
     for link in skill_links(name) {
         if link.exists() {
             continue; // someone else's skill of the same name
@@ -285,7 +285,7 @@ fn write_checked(f: &Path, text: &str, before: Option<std::time::SystemTime>) ->
     if let Some(d) = f.parent() {
         std::fs::create_dir_all(d).map_err(|e| e.to_string())?;
     }
-    let tmp = f.with_extension("pensieve-tmp");
+    let tmp = f.with_extension("memowees-tmp");
     let mut file = std::fs::File::create(&tmp).map_err(|e| e.to_string())?;
     file.write_all(text.as_bytes()).and_then(|_| file.sync_all()).map_err(|e| e.to_string())?;
     if let Ok(m) = std::fs::metadata(f) {
@@ -299,8 +299,8 @@ fn hook_handler(exe: &str, port: u16) -> Value {
     json!({"type": "command", "command": exe, "args": ["hook", "prompt", "--port", port.to_string()], "timeout": HOOK_TIMEOUT_S})
 }
 
-/// A handler that Pensieve added: it runs this exact program with `hook prompt`, in exec form or as the fallback
-/// shell string that starts with the quoted program. A handler of another program named pensieve is not ours.
+/// A handler that memowees added: it runs this exact program with `hook prompt`, in exec form or as the fallback
+/// shell string that starts with the quoted program. A handler of another program named memowees is not ours.
 fn is_ours(h: &Value, exe: &str) -> bool {
     let Some(cmd) = h["command"].as_str() else { return false };
     let args: Vec<&str> = h["args"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
@@ -343,13 +343,13 @@ fn parse_settings(text: &str) -> Result<Value, String> {
     if text.trim().is_empty() {
         return Ok(json!({}));
     }
-    let v: Value = serde_json::from_str(text).map_err(|e| format!("settings.json is not valid JSON ({e}); Pensieve does not change it"))?;
+    let v: Value = serde_json::from_str(text).map_err(|e| format!("settings.json is not valid JSON ({e}); memowees does not change it"))?;
     if !v.is_object() {
-        return Err("settings.json is not a JSON object; Pensieve does not change it".into());
+        return Err("settings.json is not a JSON object; memowees does not change it".into());
     }
     if json_text(&v, text.ends_with('\n'))? != text {
         return Err("settings.json is not in the layout that Claude Code writes (2-space JSON), so a change would rewrite \
-                    lines that are not Pensieve's; Pensieve does not change it".into());
+                    lines that are not memowees's; memowees does not change it".into());
     }
     Ok(v)
 }
@@ -359,7 +359,7 @@ fn parse_settings(text: &str) -> Result<Value, String> {
 fn hook_edit(text: &str, exe: &str, port: u16, on: bool) -> Result<Option<String>, String> {
     let mut v = parse_settings(text)?;
     if v.get("hooks").is_some_and(|h| !h.is_object()) {
-        return Err("settings.json has a `hooks` value that is not an object; Pensieve does not change it".into());
+        return Err("settings.json has a `hooks` value that is not an object; memowees does not change it".into());
     }
     let mut removed_any = false;
     if let Some(events) = v.get_mut("hooks").and_then(Value::as_object_mut) {
@@ -395,7 +395,7 @@ fn hook_edit(text: &str, exe: &str, port: u16, on: bool) -> Result<Option<String
 }
 
 /// The hook entry's state in the settings text: on (ours, this port), stale (ours with another port, or a
-/// `pensieve hook prompt` handler of another program), off.
+/// `memowees hook prompt` handler of another program), off.
 fn hook_state(text: &str, exe: &str, port: u16) -> &'static str {
     let Ok(v) = serde_json::from_str::<Value>(if text.trim().is_empty() { "{}" } else { text }) else { return "unreadable" };
     let hs = handlers(&v);
@@ -404,7 +404,7 @@ fn hook_state(text: &str, exe: &str, port: u16) -> &'static str {
     }
     let other = |h: &Value| {
         let args: Vec<&str> = h["args"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
-        h["command"].as_str().is_some_and(|c| c.ends_with("/pensieve") || c.contains("/pensieve' hook prompt"))
+        h["command"].as_str().is_some_and(|c| c.ends_with("/memowees") || c.contains("/memowees' hook prompt"))
             && (args.starts_with(&["hook", "prompt"]) || h["command"].as_str().is_some_and(|c| c.contains(" hook prompt ")))
     };
     if hs.iter().any(|(_, h)| is_ours(h, exe) || other(h)) { "stale" } else { "off" }
@@ -416,7 +416,7 @@ fn claude_hook_at(settings: &Path, backups: &Path, exe: &str, port: u16, on: boo
     }
     let before = mtime(settings);
     let text = match std::fs::read(settings) {
-        Ok(b) => String::from_utf8(b).map_err(|_| "settings.json is not UTF-8; Pensieve does not change it".to_string())?,
+        Ok(b) => String::from_utf8(b).map_err(|_| "settings.json is not UTF-8; memowees does not change it".to_string())?,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
         Err(e) => return Err(e.to_string()),
     };
@@ -455,20 +455,20 @@ fn claude_hook(on: bool, port: u16) -> Result<String, String> {
 /// The CLAUDE.md block (spec 12.1). Its first line says what is true now: auto memory on or off.
 fn md_block(auto_memory_off: bool) -> String {
     let first = if auto_memory_off {
-        "Claude auto memory is off. Pensieve keeps memories in ~/.claude/projects/*/memory."
+        "Claude auto memory is off. memowees keeps memories in ~/.claude/projects/*/memory."
     } else {
-        "Pensieve keeps memories in ~/.claude/projects/*/memory, the folders of Claude auto memory."
+        "memowees keeps memories in ~/.claude/projects/*/memory, the folders of Claude auto memory."
     };
     format!("{MD_START}
-## Memory (Pensieve)
+## Memory (memowees)
 {first}
-- At the start of a task in a repo, call the Pensieve `memory` tool with the topic (or with no arguments for this repo's list).
-- Cards titled \"Pensieve memories that may apply\" can come with a prompt. They are saved notes and can be stale. Read the file before you rely on details. Check PR and ticket state with gh.
+- At the start of a task in a repo, call the memowees `memory` tool with the topic (or with no arguments for this repo's list).
+- Cards titled \"memowees memories that may apply\" can come with a prompt. They are saved notes and can be stale. Read the file before you rely on details. Check PR and ticket state with gh.
 - Save with `remember`, not with Write, Edit or Bash. Save when the user corrects you or states a preference, confirms an approach, makes a decision, or gives a project fact or reference you will need again. Use absolute dates.
 - Do not save what the code or git history shows, details of only this conversation, or secrets.
 - If `remember` says a similar memory exists, update that one (pass its id). Use `forget` with a reason for a wrong memory.
 - When you stop or hand off work, call `record_state` with status, next step and blocker.
-- Details: skill pensieve-memory.
+- Details: skill memowees-memory.
 {MD_END}")
 }
 
@@ -477,13 +477,13 @@ fn md_block(auto_memory_off: bool) -> String {
 fn md_edit(text: &str, block: Option<&str>) -> Result<String, String> {
     let (starts, ends) = (text.matches(MD_START).count(), text.matches(MD_END).count());
     if starts > 1 || ends > 1 || starts != ends {
-        return Err(format!("CLAUDE.md has {starts} `{MD_START}` and {ends} `{MD_END}` lines; fix them by hand, Pensieve does not change it"));
+        return Err(format!("CLAUDE.md has {starts} `{MD_START}` and {ends} `{MD_END}` lines; fix them by hand, memowees does not change it"));
     }
     if starts == 1 {
         let s = text.find(MD_START).expect("found");
         let e = text.find(MD_END).expect("found") + MD_END.len();
         if e < s + MD_START.len() {
-            return Err("CLAUDE.md has Pensieve's end marker before its start marker; Pensieve does not change it".into());
+            return Err("CLAUDE.md has memowees's end marker before its start marker; memowees does not change it".into());
         }
         return Ok(match block {
             Some(b) => format!("{}{b}{}", &text[..s], &text[e..]),
@@ -556,7 +556,7 @@ fn auto_memory_edit(text: &str, to: Option<bool>) -> Result<String, String> {
 }
 
 /// `install --memory` turns Claude auto memory off and records the value it had; uninstall puts that value back,
-/// only when Pensieve set it and it is still off.
+/// only when memowees set it and it is still off.
 fn auto_memory_at(settings: &Path, record: &Path, backups: &Path, on: bool) -> Result<String, String> {
     let rec: Value = std::fs::read_to_string(record).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_else(|| json!({}));
     let before = mtime(settings);
@@ -636,10 +636,10 @@ fn report(step: &str, r: Result<impl std::fmt::Display, String>) -> bool {
     }
 }
 
-/// `memory` (`install --memory`): Pensieve takes over memory, so `autoMemoryEnabled` is set false; refused unless
+/// `memory` (`install --memory`): memowees takes over memory, so `autoMemoryEnabled` is set false; refused unless
 /// the hook is calibrated and on (spec 11).
 pub fn install(port: u16, memory: bool) -> bool {
-    println!("Installing Pensieve");
+    println!("Installing memowees");
     if !report("program", copy_exe()) {
         return false;
     }
@@ -654,12 +654,12 @@ pub fn install(port: u16, memory: bool) -> bool {
     }
     ok &= report("CLAUDE.md", claude_md(true));
     ok &= report("prompt hook", claude_hook(true, port));
-    println!("Indexing starts now in the background. `pensieve status` shows the progress.");
+    println!("Indexing starts now in the background. `memowees status` shows the progress.");
     ok
 }
 
 pub fn uninstall(purge: bool) -> bool {
-    println!("Removing Pensieve");
+    println!("Removing memowees");
     // the hook entry goes before the program that it runs
     let mut ok = report("auto memory", auto_memory(false));
     ok &= report("prompt hook", claude_hook(false, 0));
@@ -672,7 +672,7 @@ pub fn uninstall(purge: bool) -> bool {
         let d = store::data_dir();
         ok &= report("index", std::fs::remove_dir_all(&d).map(|_| format!("removed {}", d.display())).map_err(|e| e.to_string()));
     } else {
-        println!("  The index stays in {}. `pensieve uninstall --purge` removes it.", store::data_dir().display());
+        println!("  The index stays in {}. `memowees uninstall --purge` removes it.", store::data_dir().display());
     }
     ok
 }
@@ -707,7 +707,7 @@ pub fn status(port: u16) -> bool {
     println!("CLAUDE.md memory block: {}", if md.contains(MD_START) { "present" } else { "absent" });
     println!("backups: {}", backup_dir().display());
     if home().join(".claude/hooks/pensieve-gate.sh").exists() {
-        println!("0.21 leftover ~/.claude/hooks/pensieve-gate.sh exists, unused; Pensieve does not remove it");
+        println!("0.21 leftover ~/.claude/hooks/pensieve-gate.sh exists, unused; memowees does not remove it");
     }
     true
 }
@@ -724,10 +724,10 @@ mod tests {
         assert!(!p.contains("LowPriorityIO"));
     }
 
-    const EXE: &str = "/Users/u/.pensieve/bin/pensieve";
+    const EXE: &str = "/Users/u/.memowees/bin/memowees";
 
     /// A settings.json as Claude Code writes it: three foreign UserPromptSubmit groups, plugin entries, a
-    /// foreign `pensieve hook prompt` of another program, and non-ASCII text.
+    /// foreign `memowees hook prompt` of another program, and non-ASCII text.
     fn fixture() -> String {
         let v = json!({
             "env": {"NOTE": "café ✓ — naïve"},
@@ -737,7 +737,7 @@ mod tests {
                 "UserPromptSubmit": [
                     {"hooks": [{"type": "command", "command": "[ -n \"$X\" ] && notify.sh || true"}]},
                     {"hooks": [{"type": "command", "command": "/Users/u/.config/iterm2/cc-status"}]},
-                    {"matcher": "*", "hooks": [{"type": "command", "command": "/opt/other/pensieve", "args": ["hook", "prompt", "--port", "8790"]}]}
+                    {"matcher": "*", "hooks": [{"type": "command", "command": "/opt/other/memowees", "args": ["hook", "prompt", "--port", "8790"]}]}
                 ],
                 "Stop": [{"hooks": [{"type": "command", "command": "echo stop", "timeout": 10}]}]
             },
@@ -770,14 +770,14 @@ mod tests {
     }
 
     #[test]
-    fn hook_other_port_is_replaced_and_foreign_pensieve_is_kept() {
+    fn hook_other_port_is_replaced_and_foreign_memowees_is_kept() {
         let on = hook_edit(&fixture(), EXE, 8790, true).unwrap().unwrap();
         assert_eq!(hook_state(&on, EXE, 9000), "stale");
         let moved = hook_edit(&on, EXE, 9000, true).unwrap().unwrap();
         let groups = ups(&moved);
         assert_eq!(groups.len(), 4);
         assert_eq!(groups[3]["hooks"][0]["args"][3], "9000");
-        assert_eq!(groups[2]["hooks"][0]["command"], "/opt/other/pensieve");
+        assert_eq!(groups[2]["hooks"][0]["command"], "/opt/other/memowees");
         assert_eq!(hook_state(&moved, EXE, 9000), "on");
         let shell = json!({"hooks": {"UserPromptSubmit": [{"hooks": [{"type": "command", "command": format!("'{EXE}' hook prompt --port 8790 2>/dev/null || true")}]}]}});
         let text = format!("{}\n", serde_json::to_string_pretty(&shell).unwrap());
@@ -797,7 +797,7 @@ mod tests {
     }
 
     fn temp(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("pensieve-install-{name}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("memowees-install-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         d
@@ -815,7 +815,7 @@ mod tests {
         assert_eq!(std::fs::read_dir(&backups).unwrap().count(), BACKUPS_KEPT);
         claude_hook_at(&f, &backups, EXE, 8790, false).unwrap();
         assert_eq!(std::fs::read_to_string(&f).unwrap(), fixture());
-        assert!(!d.join("settings.pensieve-tmp").exists());
+        assert!(!d.join("settings.memowees-tmp").exists());
         let text = std::fs::read_to_string(&f).unwrap();
         let old = mtime(&f);
         std::thread::sleep(std::time::Duration::from_millis(20));

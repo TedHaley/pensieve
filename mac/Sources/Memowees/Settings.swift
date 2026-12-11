@@ -13,7 +13,7 @@ final class SettingsModel: ObservableObject {
 
     func load() {
         values = Daemon.call("settings") ?? [:]
-        error = values.isEmpty ? "Pensieve is not running, so the settings cannot load. Start it with `pensieve install`." : nil
+        error = values.isEmpty ? "memowees is not running, so the settings cannot load. Start it with `memowees install`." : nil
     }
 
     func refreshStatus() async {
@@ -23,7 +23,7 @@ final class SettingsModel: ObservableObject {
 
     func set(_ key: String, _ value: Any) {
         guard let out = Daemon.call("settings", post: [key: value]) else {
-            error = "Pensieve is not running, so the change was not saved."
+            error = "memowees is not running, so the change was not saved."
             return
         }
         if let detail = out["detail"] as? String {
@@ -148,7 +148,7 @@ struct GeneralTab: View {
             Section("Menu bar") {
                 Toggle("Open the menu bar item at login", isOn: Binding(get: { m.openAtLogin }, set: { m.setOpenAtLogin($0) }))
                 if SMAppService.mainApp.status == .requiresApproval {
-                    Text("Allow Pensieve in System Settings › General › Login Items.").foregroundStyle(.secondary)
+                    Text("Allow memowees in System Settings › General › Login Items.").foregroundStyle(.secondary)
                 }
             }
         }
@@ -173,7 +173,7 @@ struct SourcesTab: View {
             } header: {
                 Text("Document folders")
             } footer: {
-                Text("Pensieve indexes the documents in these folders. File Types says which ones.")
+                Text("memowees indexes the documents in these folders. File Types says which ones.")
             }
             Section {
                 ListEditor(items: m.strings("repos"), save: { m.set("repos", $0) }, add: pickFolders)
@@ -207,7 +207,7 @@ struct SourcesTab: View {
             } header: {
                 Text("Agent sessions")
             } footer: {
-                Text("Pensieve reads ~/.claude and ~/.codex. Add other folders of agent sessions here.")
+                Text("memowees reads ~/.claude and ~/.codex. Add other folders of agent sessions here.")
             }
         }
         .formStyle(.grouped)
@@ -246,7 +246,7 @@ struct FileTypesTab: View {
             } header: {
                 Text("Read each type by")
             } footer: {
-                Text("Content: search finds what the file says. Name: only its name. Images, video and audio by content need a model part, which Pensieve downloads when such a file is in use.")
+                Text("Content: search finds what the file says. Name: only its name. Images, video and audio by content need a model part, which memowees downloads when such a file is in use.")
             }
             Section("Limits") {
                 Stepper("Skip files larger than \(m.int("max_file_mb")) MB", value: m.intBinding("max_file_mb"), in: 1...1000)
@@ -308,7 +308,7 @@ enum SettingsWindow {
         model.load()
         if window == nil {
             let w = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(m: model)))
-            w.title = "Pensieve Settings"
+            w.title = "memowees Settings"
             w.styleMask = [.titled, .closable, .miniaturizable]
             w.isReleasedWhenClosed = false
             w.center()

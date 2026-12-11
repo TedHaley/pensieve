@@ -1,11 +1,11 @@
 ---
-name: pensieve-search
-description: Find code, docs or past agent sessions fast with Pensieve's MCP search instead of chains of grep. Use whenever you need to locate where something is implemented, find code similar to what you're about to write, look up an error message or identifier, or recall what an earlier session decided.
+name: memowees-search
+description: Find code, docs or past agent sessions fast with memowees's MCP search instead of chains of grep. Use whenever you need to locate where something is implemented, find code similar to what you're about to write, look up an error message or identifier, or recall what an earlier session decided.
 ---
 
-# Finding things with Pensieve
+# Finding things with memowees
 
-Pensieve's `search` ranks a whole repo by meaning, keywords and exact names in one call. On its benchmark the
+memowees's `search` ranks a whole repo by meaning, keywords and exact names in one call. On its benchmark the
 right file is the first result for ~96% of error strings, ~92% of identifiers and ~67% of plain-English
 descriptions, and agents using it solve more lookups with ~40% fewer tool calls than grep-first searching.
 
@@ -66,4 +66,4 @@ Use it when the user says "like we did before".
 
 ## Memories
 
-For saved memories, call `memory` (skill pensieve-memory). Do not search for them with `search`.
+For saved memories, call `memory` (skill memowees-memory). Do not search for them with `search`.

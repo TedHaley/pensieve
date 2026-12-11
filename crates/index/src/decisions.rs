@@ -105,7 +105,7 @@ pub struct Ask {
     pub sessions: Option<HashSet<String>>,
 }
 
-/// The session id in a session id, a search hit id (`session:<id>`) or a pensieve://session/ link.
+/// The session id in a session id, a search hit id (`session:<id>`) or a memowees://session/ link.
 pub fn session_id(text: &str) -> String {
     let t = text.trim();
     match link(t) {
@@ -208,7 +208,7 @@ fn tail(path: &str) -> String {
 }
 
 impl Index {
-    /// The session that calls the tool, as far as the connection shows it: MCP gives Pensieve the folder of the
+    /// The session that calls the tool, as far as the connection shows it: MCP gives memowees the folder of the
     /// agent, not its session. It is a session in `cwd` (or a folder inside it) whose transcript changed in the last
     /// LIVE_SECONDS and ends with the topic: Claude Code writes the tool call to the transcript before it runs the
     /// tool. A session in `cwd` itself comes before one in a folder inside it, the newer before the older. A session
@@ -572,7 +572,7 @@ mod tests {
         ix.thoughts_rebuild(60.0, &|_| {});
         let out = ix.decisions(&ask("kubernetes helm ingress")).unwrap();
         assert!(out.starts_with("Earlier decisions about \"kubernetes helm ingress\""), "{out}");
-        assert!(out.contains("- 2026-01-05 pensieve://session/claude:deploy01"), "{out}");
+        assert!(out.contains("- 2026-01-05 memowees://session/claude:deploy01"), "{out}");
         assert!(out.contains("asked: deploy the kubernetes cluster with the helm chart and set the ingress replicas\n"), "{out}");
         assert!(out.contains("reply: The helm chart now deploys the kubernetes cluster with three ingress replicas.\n"), "{out}");
         // the date is on the row, not on the heading
@@ -596,10 +596,10 @@ mod tests {
     fn memory_files_come_under_memory() {
         let ix = testing::index();
         add(&ix, "claude:parser01", "Parser", 6, &PARSER);
-        memory(&ix, "feedback_no_llm", "no_llm: never load a text model\n\nThe embedding model is the only model that Pensieve loads.");
+        memory(&ix, "feedback_no_llm", "no_llm: never load a text model\n\nThe embedding model is the only model that memowees loads.");
         ix.thoughts_rebuild(60.0, &|_| {});
         let out = ix.decisions(&ask("load a text model")).unwrap();
-        assert!(out.contains("\n## Memory files\n- 2026-01-20 pensieve://session/claude:memory/-work-app/feedback_no_llm\n  no_llm: never load a text model The embedding"), "{out}");
+        assert!(out.contains("\n## Memory files\n- 2026-01-20 memowees://session/claude:memory/-work-app/feedback_no_llm\n  no_llm: never load a text model The embedding"), "{out}");
     }
 
     #[test]
@@ -620,7 +620,7 @@ mod tests {
         add(&ix, "claude:deploy01", "Deploy", 5, &DEPLOY);
         add(&ix, "claude:deploy02", "Deploy again", 7, &DEPLOY);
         ix.thoughts_rebuild(60.0, &|_| {});
-        let out = ix.decisions(&Ask { exclude: vec!["pensieve://session/claude:deploy02".into()], ..ask("kubernetes helm ingress") }).unwrap();
+        let out = ix.decisions(&Ask { exclude: vec!["memowees://session/claude:deploy02".into()], ..ask("kubernetes helm ingress") }).unwrap();
         assert!(out.contains("claude:deploy01"), "{out}");
         assert_eq!(rows_of(&out, "claude:deploy02"), 0, "{out}");
         assert!(out.ends_with("Left out: claude:deploy02."), "{out}");
@@ -768,7 +768,7 @@ mod tests {
         let ix = Index::memory(Arc::new(Floored(testing::Words(256), 0.3)), Config::new(json!({}), PathBuf::from("/home/test"))).unwrap();
         add(&ix, "claude:deploy01", "Deploy", 5, &DEPLOY);
         add(&ix, "claude:parser01", "Parser", 6, &PARSER);
-        memory(&ix, "feedback_no_llm", "no_llm: never load a text model\n\nThe embedding model is the only model that Pensieve loads.");
+        memory(&ix, "feedback_no_llm", "no_llm: never load a text model\n\nThe embedding model is the only model that memowees loads.");
         ix.thoughts_rebuild(60.0, &|_| {});
         assert!(ix.decisions(&ask("kubernetes helm ingress")).unwrap().contains("claude:deploy01"));
         let out = ix.decisions(&ask("sourdough starter hydration ratio")).unwrap();
@@ -794,7 +794,7 @@ mod tests {
 
     #[test]
     fn session_ids_come_from_links_and_hit_ids() {
-        assert_eq!(session_id("pensieve://session/claude:ab-12"), "claude:ab-12");
+        assert_eq!(session_id("memowees://session/claude:ab-12"), "claude:ab-12");
         assert_eq!(session_id(" session:claude:memory/-w/x "), "claude:memory/-w/x");
         assert_eq!(session_id("claude:ab"), "claude:ab");
     }

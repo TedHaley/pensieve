@@ -105,7 +105,7 @@ impl Index {
             }
             "file" => {
                 if rf.contains("/connections/") {
-                    let data = self.config().home.join(".pensieve");
+                    let data = self.config().home.join(".memowees");
                     if let Some(doc) = self.docs_resolve_path(rf, &data) {
                         return self.doc_item(doc, id);
                     }
@@ -314,7 +314,7 @@ impl Index {
     /// Show the visualizer: in the Mac app when it is installed, else in the browser at `port`.
     pub fn visualize(&self, id: Option<&str>, view: Option<&str>, port: u16) -> Value {
         let q: Vec<String> = [("id", id), ("view", view)].iter().filter_map(|(k, v)| v.map(|v| format!("{k}={}", quote_plus(v)))).collect();
-        let app = format!("pensieve://visualize{}", if q.is_empty() { String::new() } else { format!("?{}", q.join("&")) });
+        let app = format!("memowees://visualize{}", if q.is_empty() { String::new() } else { format!("?{}", q.join("&")) });
         if open_url(&app) {
             return json!({"ok": true, "where": "app"});
         }
@@ -500,7 +500,7 @@ impl Index {
             v.into_iter().filter(|x| self.scope_contains(scope, x["id"].as_str().unwrap_or(""))).take(limit).collect()
         };
         if kind == "doc" || (kind == "file" && rf.contains("/connections/")) {
-            let doc = if kind == "doc" { rf.parse().ok() } else { self.docs_resolve_path(rf, &self.config().home.join(".pensieve")) };
+            let doc = if kind == "doc" { rf.parse().ok() } else { self.docs_resolve_path(rf, &self.config().home.join(".memowees")) };
             let doc = doc.ok_or_else(|| not_found(id))?;
             return Ok(keep(self.docs_similar(doc, limit * 3)));
         }
@@ -564,7 +564,7 @@ mod tests {
 
     #[test]
     fn a_chunk_is_read_at_a_git_ref_in_its_own_class() {
-        let dir = std::env::temp_dir().join(format!("pensieve-ref-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("memowees-ref-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("dir");
         let git = |args: &[&str]| assert!(Command::new("git").arg("-C").arg(&dir).args(args).output().expect("git").status.success());

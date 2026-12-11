@@ -1381,6 +1381,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "memowees"
+version = "0.22.0"
+dependencies = [
+ "chrono",
+ "embed",
+ "index",
+ "libc",
+ "regex",
+ "serde",
+ "serde_json",
+ "store",
+]
+
+[[package]]
 name = "minimal-lexical"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1733,20 +1747,6 @@ dependencies = [
  "postscript",
  "type1-encoding-parser",
  "unicode-normalization",
-]
-
-[[package]]
-name = "pensieve"
-version = "0.22.0"
-dependencies = [
- "chrono",
- "embed",
- "index",
- "libc",
- "regex",
- "serde",
- "serde_json",
- "store",
 ]
 
 [[package]]

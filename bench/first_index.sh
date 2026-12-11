@@ -4,7 +4,7 @@
 #   bench/first_index.sh 022|021 REPO WORK
 #
 # REPO: the repo to index (copied into WORK/home/code). WORK: a scratch folder for the home, the data and the samples.
-# 021 needs PENSIEVE_021, the folder of a Pensieve 0.21 checkout with its .venv.
+# 021 needs MEMOWEES_021, the folder of a checkout of the 0.21 Python app (then named pensieve) with its .venv.
 # The run stops when the daemon has been idle for 120 s after its first code chunks, or after 60 minutes.
 # Then: python3 -I bench/energy_summary.py WORK/WHICH.jsonl
 set -e
@@ -20,10 +20,10 @@ if [[ $WHICH == 021 ]]; then
   PORT=8799 URL=http://127.0.0.1:8799/api/status
   # The text engine points at a closed port, so that only indexing runs.
   print -r -- '{"setup_done": true, "mode": "developer", "text_engine": "server", "llm_url": "http://127.0.0.1:9/v1", "insights_auto": false, "auto_update_check": false}' > $DATA/settings.json
-  (cd $PENSIEVE_021 && PENSIEVE_DATA=$DATA PENSIEVE_PORT=$PORT .venv/bin/python -m pensieve.cli serve --no-open --port $PORT) > $WORK/$WHICH.log 2>&1 &
+  (cd $MEMOWEES_021 && PENSIEVE_DATA=$DATA PENSIEVE_PORT=$PORT .venv/bin/python -m pensieve.cli serve --no-open --port $PORT) > $WORK/$WHICH.log 2>&1 &
 else
   PORT=8797 URL=http://127.0.0.1:8797/status
-  PENSIEVE_DATA=$DATA $HERE/../target/release/pensieve serve --port $PORT > $WORK/$WHICH.log 2>&1 &
+  MEMOWEES_DATA=$DATA $HERE/../target/release/memowees serve --port $PORT > $WORK/$WHICH.log 2>&1 &
 fi
 P=$!
 rm -f $WORK/$WHICH.jsonl

@@ -1,5 +1,5 @@
-//! The MCP server, at /mcp on the daemon (streamable HTTP, JSON answers) and through `pensieve mcp` (stdio,
-//! bridged to the daemon). It serves the five search tools of Pensieve 0.21, with 0.21's descriptions and schemas.
+//! The MCP server, at /mcp on the daemon (streamable HTTP, JSON answers) and through `memowees mcp` (stdio,
+//! bridged to the daemon). It serves the five search tools of memowees 0.21, with 0.21's descriptions and schemas.
 
 use std::sync::{Arc, LazyLock};
 
@@ -13,10 +13,10 @@ use crate::usage;
 
 const PROTOCOL: &str = "2025-06-18";
 
-pub const INSTRUCTIONS: &str = "Pensieve indexes the user's repos, documents and past agent sessions on this Mac. To find \
+pub const INSTRUCTIONS: &str = "memowees indexes the user's repos, documents and past agent sessions on this Mac. To find \
 code, call search with what the code does plus the names you would guess it uses, before Grep or find. The first hit is \
 usually right; open it at its line. Use grep to list every use of a name you already know. When the user pastes a \
-pensieve://thought/ or pensieve://session/ link, call recall with the link, then continue that work. Give the id in \
+memowees://thought/ or memowees://session/ link, call recall with the link, then continue that work. Give the id in \
 brackets at the end of a search hit as is to read, similar or recall. Before you recommend a design, a threshold, a \
 table, a rule or an approach, and before you decide again something that the user may have decided, call decisions \
 with the topic. If an earlier decision conflicts with your plan, name it with its date and link and ask the user.";
@@ -39,7 +39,7 @@ pub fn handle(msg: &Value, conn: &Conn, engine: Option<&Arc<Engine>>) -> Option<
     let result = match msg["method"].as_str().unwrap_or("") {
         "initialize" => Ok(json!({"protocolVersion": p["protocolVersion"].as_str().unwrap_or(PROTOCOL),
             "capabilities": {"tools": {"listChanged": false}},
-            "serverInfo": {"name": "pensieve", "version": env!("CARGO_PKG_VERSION")}, "instructions": INSTRUCTIONS})),
+            "serverInfo": {"name": "memowees", "version": env!("CARGO_PKG_VERSION")}, "instructions": INSTRUCTIONS})),
         "ping" => Ok(json!({})),
         "tools/list" => Ok(json!({"tools": *TOOLS})),
         "tools/call" => {
@@ -50,7 +50,7 @@ pub fn handle(msg: &Value, conn: &Conn, engine: Option<&Arc<Engine>>) -> Option<
             usage::take_session();
             let out = match engine {
                 Some(e) => call(name, &args, conn, e),
-                None => Err("Pensieve is opening its index; try again in a few seconds".into()),
+                None => Err("memowees is opening its index; try again in a few seconds".into()),
             };
             let (n_results, results) = usage::take_note().unzip();
             usage::record(usage::Call {
@@ -115,7 +115,7 @@ fn recall_arg(a: &Map<String, Value>) -> String {
 fn call(name: &str, a: &Map<String, Value>, conn: &Conn, e: &Arc<Engine>) -> Result<Value, String> {
     let ix = &e.ix;
     let cwd = if conn.cwd.is_empty() { None } else { Some(conn.cwd.as_str()) };
-    let sc = e.scope(&conn.scope, &conn.cwd).map_err(|err| format!("unknown Pensieve scope: {err}"))?;
+    let sc = e.scope(&conn.scope, &conn.cwd).map_err(|err| format!("unknown memowees scope: {err}"))?;
     let sc = sc.as_ref();
     match name {
         "search" => {
@@ -219,7 +219,7 @@ fn call(name: &str, a: &Map<String, Value>, conn: &Conn, e: &Arc<Engine>) -> Res
     }
 }
 
-/// `pensieve mcp`: read JSON-RPC lines on stdin, send each to the daemon's /mcp, and write its answers.
+/// `memowees mcp`: read JSON-RPC lines on stdin, send each to the daemon's /mcp, and write its answers.
 pub fn stdio(port: u16, scope: &str) {
     use std::io::{BufRead, Write};
     let cwd = std::env::current_dir().map(|p| p.to_string_lossy().to_string()).unwrap_or_default();
@@ -243,7 +243,7 @@ pub fn stdio(port: u16, scope: &str) {
             Ok(r) => r.body,
             Err(e) => match id {
                 Some(id) => json!({"jsonrpc": "2.0", "id": id, "error": {"code": -32000,
-                    "message": format!("Pensieve is not running on port {port}: {e}")}}).to_string(),
+                    "message": format!("memowees is not running on port {port}: {e}")}}).to_string(),
                 None => continue,
             },
         };
@@ -282,8 +282,8 @@ mod tests {
     #[test]
     fn decision_rows_are_logged_as_session_ids() {
         let text = "Earlier decisions about \"x\" (2 rows in 2 groups, newest first):\n\n## A · th_1 · 2026-01-05\n\
-                    - 2026-01-05 pensieve://session/claude:ab-1\n  asked: use tabs\n## Memory · style · 2026-01-02\n\
-                    - 2026-01-02 pensieve://session/claude:memory/-w/style\n  style: tabs\n\nrecall <link> gives the full context.";
+                    - 2026-01-05 memowees://session/claude:ab-1\n  asked: use tabs\n## Memory · style · 2026-01-02\n\
+                    - 2026-01-02 memowees://session/claude:memory/-w/style\n  style: tabs\n\nrecall <link> gives the full context.";
         assert_eq!(decision_hits(text), vec![json!(["session:claude:ab-1", null]), json!(["session:claude:memory/-w/style", null])]);
     }
 
@@ -292,8 +292,8 @@ mod tests {
         let names: Vec<&str> = TOOLS.iter().filter_map(|t| t["name"].as_str()).collect();
         let texts = [
             ("INSTRUCTIONS", INSTRUCTIONS),
-            ("pensieve-search", include_str!("../static/integrations/skills/pensieve-search/SKILL.md")),
-            ("pensieve-thoughts", include_str!("../static/integrations/skills/pensieve-thoughts/SKILL.md")),
+            ("memowees-search", include_str!("../static/integrations/skills/memowees-search/SKILL.md")),
+            ("memowees-thoughts", include_str!("../static/integrations/skills/memowees-thoughts/SKILL.md")),
         ];
         for (what, text) in texts {
             for tool in ["decisions", "recall"] {

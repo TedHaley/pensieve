@@ -1,13 +1,13 @@
 #!/bin/sh
-# Publishes the version that main has: builds Pensieve.dmg, tags main and creates the GitHub release. It makes no
+# Publishes the version that main has: builds Memowees.dmg, tags main and creates the GitHub release. It makes no
 # commit. Set the version in Cargo.toml and mac/Resources/Info.plist in the release PR, before the merge.
 #   mac/release.sh "What changed, in a sentence or two"
 # Needs: main, clean and the same as origin/main; gh logged in to an account that can publish releases here.
 set -eu
 cd "$(dirname "$0")/.."
-REPO=TedHaley/pensieve
+REPO=TedHaley/memowees
 VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-NOTES="${1:-Pensieve $VERSION}"
+NOTES="${1:-memowees $VERSION}"
 [ "$(git branch --show-current)" = main ] || { echo "release from main: git checkout main && git pull"; exit 1; }
 [ -z "$(git status --porcelain)" ] || { echo "commit your changes first"; exit 1; }
 git fetch -q origin main
@@ -19,16 +19,16 @@ APP=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" mac/Resourc
 cargo build --release
 sh mac/build.sh
 STAGE=mac/build/dmg
-rm -rf "$STAGE" mac/build/Pensieve.dmg && mkdir -p "$STAGE"
-cp -R mac/build/Pensieve.app "$STAGE/"
+rm -rf "$STAGE" mac/build/Memowees.dmg && mkdir -p "$STAGE"
+cp -R mac/build/Memowees.app "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
-hdiutil create -quiet -volname Pensieve -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov mac/build/Pensieve.dmg
+hdiutil create -quiet -volname Memowees -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov mac/build/Memowees.dmg
 rm -rf "$STAGE"
 
 git tag "v$VERSION"
 git push -q origin "v$VERSION"
-gh release create "v$VERSION" mac/build/Pensieve.dmg --repo "$REPO" --title "Pensieve $VERSION for Mac" \
+gh release create "v$VERSION" mac/build/Memowees.dmg --repo "$REPO" --title "memowees $VERSION for Mac" \
   --notes "$NOTES
 
-**Install:** \`curl -fsSL https://pensieve.tools/install.sh | sh\`, or open Pensieve.dmg, drag Pensieve to Applications, and click Install in Settings → General (Apple silicon, macOS 26)."
+**Install:** \`curl -fsSL https://pensieve.tools/install.sh | sh\`, or open Memowees.dmg, drag Memowees to Applications, and click Install in Settings → General (Apple silicon, macOS 26)."
 echo "Released v$VERSION."

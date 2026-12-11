@@ -1,4 +1,4 @@
-//! The parts that every crate of Pensieve shares: the data folder, the time, and SQLite files in WAL mode. Each crate
+//! The parts that every crate of memowees shares: the data folder, the time, and SQLite files in WAL mode. Each crate
 //! owns its own tables: it passes its schema to `Db::open` with a version, and the schema runs again when the version
 //! goes up. A schema must be idempotent (`CREATE TABLE IF NOT EXISTS`).
 
@@ -11,10 +11,10 @@ use rusqlite::{Connection, OpenFlags};
 
 const BUSY: Duration = Duration::from_secs(10);
 
-/// `~/.pensieve`, or `$PENSIEVE_DATA` when it is set (tests and benchmarks use a copy).
+/// `~/.memowees`, or `$MEMOWEES_DATA` when it is set (tests and benchmarks use a copy).
 pub fn data_dir() -> PathBuf {
-    let d = std::env::var_os("PENSIEVE_DATA").map(PathBuf::from)
-        .unwrap_or_else(|| home().join(".pensieve"));
+    let d = std::env::var_os("MEMOWEES_DATA").map(PathBuf::from)
+        .unwrap_or_else(|| home().join(".memowees"));
     let _ = std::fs::create_dir_all(&d);
     d
 }
