@@ -211,8 +211,8 @@ impl View {
             *row += 1;
             *row - 1
         }
-        let title = if self.query.is_empty() { "pond · your newest thoughts".to_string() }
-                    else { format!("pond · thoughts about \"{}\"", self.query) };
+        let title = if self.query.is_empty() { "pond.wiki · your newest thoughts".to_string() }
+                    else { format!("pond.wiki · thoughts about \"{}\"", self.query) };
         let age = match self.fetched {
             Some(t) => format!("refreshed {}s ago", t.elapsed().as_secs()),
             None => "loading…".into(),

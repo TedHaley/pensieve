@@ -29,7 +29,7 @@ pub const MEMORY_GLOB: &str = "*/memory/*.md";
 /// The folder a text-engine command runs in, and the first line of each of its prompts: never the user's sessions.
 pub const ENGINE_TEMP_PREFIX: &str = "pondwiki-ai-";
 pub const ENGINE_MARK: &str = "[pondwiki text job]";
-/// The folder prefix and the mark of pensieve, the old name of pond. Its text-engine sessions still carry them.
+/// The folder prefix and the mark of pensieve, the old name of pond.wiki. Its text-engine sessions still carry them.
 const LEGACY_ENGINE_TEMP_PREFIX: &str = "pensieve-ai-";
 const LEGACY_ENGINE_MARK: &str = "[pensieve text job]";
 /// The connection that MCP results found in transcripts belong to.
@@ -139,7 +139,7 @@ pub fn in_temp(path: &str, cfg: &Config) -> bool {
         || (TEMP.is_match(path) && cfg.flag("skip_temp_sessions")))
 }
 
-/// A session that the text engine ran: pond's own notes must never come back as the user's sessions.
+/// A session that the text engine ran: pond.wiki's own notes must never come back as the user's sessions.
 pub fn engine_session(s: &Session, cfg: &Config) -> bool {
     in_temp(&s.project, cfg)
         || s.turns.iter().take(2).any(|(r, t)| r == "user" && {
@@ -335,7 +335,7 @@ fn file_stat(p: &Path) -> Option<(f64, i64)> {
     Some((t.as_secs() as f64 + t.subsec_nanos() as f64 * 1e-9, m.len() as i64))
 }
 
-/// The top 5 TF-IDF terms of each document (sklearn's TfidfVectorizer: English stop words and pond's own,
+/// The top 5 TF-IDF terms of each document (sklearn's TfidfVectorizer: English stop words and pond.wiki's own,
 /// at most 4000 terms, words of 3+ letters), joined with ", ".
 pub fn keywords(docs: &[String]) -> Vec<String> {
     static WORD: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[A-Za-z][A-Za-z_\-]{2,}").expect("regex"));
@@ -722,7 +722,7 @@ impl Index {
         n
     }
 
-    /// Drop sessions that ran in temp folders (such as pond's own AI calls through an agent's command line).
+    /// Drop sessions that ran in temp folders (such as pond.wiki's own AI calls through an agent's command line).
     fn purge_own(&self, cfg: &Config, log: &dyn Fn(&str)) -> usize {
         let own: Vec<String> = self.db.read(|c| {
             let mut st = c.prepare("SELECT id, project FROM sessions WHERE project LIKE '/tmp/%' OR project LIKE '/private/%' \

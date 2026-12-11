@@ -72,7 +72,7 @@ fn read_request(stream: &TcpStream) -> Option<Result<Request, (u16, String)>> {
     }
     let origin_ok = origin.as_deref().is_none_or(|o| o.split_once("://").is_some_and(|(_, h)| local_host(h.split('/').next().unwrap_or(""))));
     if !local_host(&host) || !origin_ok {
-        return Some(Err((403, "pond only answers requests from this Mac".into())));
+        return Some(Err((403, "pond.wiki only answers requests from this Mac".into())));
     }
     let mut body = vec![0; len.min(8 << 20)];
     r.read_exact(&mut body).ok()?;
@@ -119,11 +119,11 @@ fn route(req: &Request, engine: Option<&Arc<Engine>>) -> (u16, Option<Value>) {
                 Ok(v) => (200, Some(v)),
                 Err(m) => (400, Some(json!({"detail": m}))),
             },
-            (None, _) => (400, Some(json!({"detail": "pond opens its index. Try again in a moment."}))),
+            (None, _) => (400, Some(json!({"detail": "pond.wiki opens its index. Try again in a moment."}))),
             (_, None) => (400, Some(json!({"detail": "the body must be a JSON object of settings"}))),
         },
         ("POST", "/memory/restore") => {
-            let Some(e) = engine else { return (400, Some(json!({"detail": "pond opens its index. Try again in a moment."}))) };
+            let Some(e) = engine else { return (400, Some(json!({"detail": "pond.wiki opens its index. Try again in a moment."}))) };
             let body: Value = serde_json::from_slice(&req.body).unwrap_or(Value::Null);
             match crate::remember::http_restore(e, &body) {
                 Ok(v) => (200, Some(v)),

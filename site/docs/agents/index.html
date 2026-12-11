@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>pond for Claude Code, Codex and other MCP clients</title>
+<title>pond.wiki for Claude Code, Codex and other MCP clients</title>
 <meta name="description" content="What pondwiki install adds to Claude Code and Codex: the MCP server, the skills, the memory block and the prompt hook. How to connect other MCP clients over stdio or HTTP, and how scopes work.">
 <link rel="canonical" href="https://pensieve.tools/docs/agents/">
 <meta name="robots" content="index,follow">
@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="pond.wiki">
-<meta property="og:title" content="pond for Claude Code, Codex and other MCP clients">
+<meta property="og:title" content="pond.wiki for Claude Code, Codex and other MCP clients">
 <meta property="og:description" content="What pondwiki install adds to Claude Code and Codex: the MCP server, the skills, the memory block and the prompt hook. How to connect other MCP clients over stdio or HTTP, and how scopes work.">
 <meta property="og:url" content="https://pensieve.tools/docs/agents/">
 <meta property="og:image" content="https://pensieve.tools/og.png?v=2">
@@ -59,10 +59,10 @@ the same.</p>
 command = &quot;/Users/you/.pondwiki/bin/pondwiki&quot;
 args = [&quot;mcp&quot;]
 <span class="c"># pondwiki:end</span></code></pre>
-<p>Codex has no memory block and no prompt hook. pond indexes your Codex sessions from <code>~/.codex</code>,
+<p>Codex has no memory block and no prompt hook. pond.wiki indexes your Codex sessions from <code>~/.codex</code>,
 so <code>search</code>, <code>thoughts</code> and <code>decisions</code> also find earlier Codex work.</p>
 
-<h2 id="instructions">How agents know when to use pond</h2>
+<h2 id="instructions">How agents know when to use pond.wiki</h2>
 <ul>
   <li>The MCP server sends short instructions when an agent connects. They tell the agent to search before grep, to call <code>recall</code> for a <code>pondwiki://</code> link, and to call <code>decisions</code> before it recommends a design.</li>
   <li>The description of each tool says when to call it.</li>
@@ -92,7 +92,7 @@ so <code>search</code>, <code>thoughts</code> and <code>decisions</code> also fi
 <p>Each MCP connection works in a scope: a part of the index. The tools return only items in the scope.</p>
 <ul>
   <li><strong>auto</strong> is the default for <code>pondwiki mcp</code>. It uses the folder that the agent started in. In an indexed repo, the scope is that repo. Outside a repo, the scope is everything.</li>
-  <li>In a repo that pond does not index, <code>search</code> tells the agent to use grep for code. Agent sessions and memory files are still in the scope.</li>
+  <li>In a repo that pond.wiki does not index, <code>search</code> tells the agent to use grep for code. Agent sessions and memory files are still in the scope.</li>
   <li>An HTTP connection has no folder. With no <code>?scope=</code> in the URL, it gets everything.</li>
 </ul>
 <pre><code>pondwiki mcp --scope all                  <span class="c"># everything</span>

@@ -30,8 +30,8 @@ enum Daemon {
 
     /// The answer of /status in one line. Before the daemon's first count, the counts are absent.
     static func statusLine(_ s: [String: Any]?) -> String {
-        guard let s else { return "pond is not running" }
-        if s["opening"] as? Bool == true { return "pond opens its index…" }
+        guard let s else { return "pond.wiki is not running" }
+        if s["opening"] as? Bool == true { return "pond.wiki opens its index…" }
         if s["sessions"] == nil { return "Running · counting the index…" }
         let n = { (k: String) in (s[k] as? Int) ?? 0 }
         return "Running · \(n("sessions")) sessions · \(n("thoughts")) thoughts · \(n("repos")) repos"
@@ -78,14 +78,14 @@ enum Program {
     }
 
     static func install() {
-        confirmAndRun(["install"], "Install pond?",
-                      "This starts the daemon at login, adds the MCP server to Claude Code and Codex, and adds the pond skills. "
+        confirmAndRun(["install"], "Install pond.wiki?",
+                      "This starts the daemon at login, adds the MCP server to Claude Code and Codex, and adds the pond.wiki skills. "
                       + "It also adds a memory block to ~/.claude/CLAUDE.md and a prompt hook to ~/.claude/settings.json. "
                       + "The hook starts in shadow mode: it logs what it would show and shows nothing.")
     }
 
     static func uninstall() {
-        confirmAndRun(["uninstall"], "Uninstall pond?",
+        confirmAndRun(["uninstall"], "Uninstall pond.wiki?",
                       "This stops the daemon and removes the MCP server, the skills, the memory block in CLAUDE.md and the "
                       + "prompt hook. The index stays in ~/.pondwiki.")
     }
@@ -128,7 +128,7 @@ enum Program {
     }
 }
 
-/// pond has no Dock icon. The menu bar item shows what the daemon does and opens the settings window. All other
+/// pond.wiki has no Dock icon. The menu bar item shows what the daemon does and opens the settings window. All other
 /// use is through the `pondwiki` command and the agents' MCP tools.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
@@ -160,7 +160,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         menu.addItem(action("Settings…", #selector(openSettings), key: ","))
         menu.addItem(.separator())
-        menu.addItem(action("Quit pond Menu", #selector(quit), key: "q"))
+        menu.addItem(action("Quit pond.wiki Menu", #selector(quit), key: "q"))
     }
 
     @objc private func openSettings() {

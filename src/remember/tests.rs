@@ -592,7 +592,7 @@ fn an_outside_write_between_read_and_rename_is_not_lost() {
     let r = remember(&w, &f.ask("tabs rule", "Use tabs", "Tabs.\n\n**Why:** gofmt.")).unwrap();
     let id = r["id"].as_str().unwrap().to_string();
     let p = f.mem_dir().join("tabs-rule.md");
-    // a topic file written by auto memory between pond's read and its rename: a conflict, nothing written
+    // a topic file written by auto memory between pond.wiki's read and its rename: a conflict, nothing written
     let theirs = read(&p).replace("Tabs.", "Tabs, said auto memory.");
     let t2 = theirs.clone();
     BEFORE_CHECK.with(|b| *b.borrow_mut() = Some(Box::new(move |at: &Path| {
@@ -604,7 +604,7 @@ fn an_outside_write_between_read_and_rename_is_not_lost() {
     u.id = Some(id.clone());
     let err = remember(&w, &u).unwrap_err();
     BEFORE_CHECK.with(|b| *b.borrow_mut() = None);
-    assert!(err.starts_with("conflict") && err.contains("outside pond"), "{err}");
+    assert!(err.starts_with("conflict") && err.contains("outside pond.wiki"), "{err}");
     assert_eq!(read(&p), theirs);
     // a MEMORY.md line appended by auto memory in that window: the edit starts over and keeps it
     let once = Arc::new(std::sync::atomic::AtomicBool::new(false));
@@ -664,7 +664,7 @@ fn restore_refuses_an_id_renamed_to_a_live_file() {
     let w = f.w();
     let r = remember(&w, &f.ask("tabs rule", "Use tabs", "Tabs.\n\n**Why:** gofmt.")).unwrap();
     let old = r["id"].as_str().unwrap().to_string();
-    // a rename outside pond, seen by the watch
+    // a rename outside pond.wiki, seen by the watch
     let (a, b) = (f.mem_dir().join("tabs-rule.md"), f.mem_dir().join("tabs.md"));
     std::fs::rename(&a, &b).unwrap();
     let opts = memstore::Opts::default();

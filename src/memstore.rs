@@ -71,7 +71,7 @@ CREATE INDEX IF NOT EXISTS work_state_thought ON work_state(thought_id, at);";
 /// A file that is gone, and a new file with the same bytes in the same folder, within this many seconds of each
 /// other are one rename.
 const RENAME_SECONDS: i64 = 10;
-/// A write of pond's own is not stored again when the watch sees it this soon after.
+/// A write of pond.wiki's own is not stored again when the watch sees it this soon after.
 const RECENT: Duration = Duration::from_secs(10);
 
 /// True while the first import runs: the versions it stores are `import`, not `outside_create`.
@@ -129,7 +129,7 @@ fn just_written(path: &Path, sha: &str) -> bool {
 /// What `observe` found.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Seen {
-    /// The store already holds these bytes (or pond just wrote them).
+    /// The store already holds these bytes (or pond.wiki just wrote them).
     Same,
     /// A file the store did not know (or knew as gone); `alias_of`: the id it was renamed from.
     Created { alias_of: Option<String> },
@@ -756,7 +756,7 @@ mod tests {
         assert_eq!(observe_in(&f.db, &f.ix, &p, opts), Ok(Seen::Edited));
         assert_eq!(observe_in(&f.db, &f.ix, &p, opts), Ok(Seen::Same));
 
-        // a write of pond's own that it noted is not stored again
+        // a write of pond.wiki's own that it noted is not stored again
         let mine = file("the shortest answers", Some("s-origin"));
         std::fs::write(&p, &mine).unwrap();
         note_write(&p, &memory::sha256_hex(mine.as_bytes()));

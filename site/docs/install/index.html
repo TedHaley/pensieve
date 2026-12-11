@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Install pond on a Mac: the MCP server for Claude Code and Codex</title>
-<meta name="description" content="Install pond with one command on a Mac with Apple silicon and macOS 26. What pondwiki install changes, how to update, and how to uninstall.">
+<title>Install pond.wiki on a Mac: the MCP server for Claude Code and Codex</title>
+<meta name="description" content="Install pond.wiki with one command on a Mac with Apple silicon and macOS 26. What pondwiki install changes, how to update, and how to uninstall.">
 <link rel="canonical" href="https://pensieve.tools/docs/install/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="pond.wiki">
-<meta property="og:title" content="Install pond on a Mac: the MCP server for Claude Code and Codex">
-<meta property="og:description" content="Install pond with one command on a Mac with Apple silicon and macOS 26. What pondwiki install changes, how to update, and how to uninstall.">
+<meta property="og:title" content="Install pond.wiki on a Mac: the MCP server for Claude Code and Codex">
+<meta property="og:description" content="Install pond.wiki with one command on a Mac with Apple silicon and macOS 26. What pondwiki install changes, how to update, and how to uninstall.">
 <meta property="og:url" content="https://pensieve.tools/docs/install/">
 <meta property="og:image" content="https://pensieve.tools/og.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/docs/docs.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Install pond","description":"Install pond with one command on a Mac with Apple silicon and macOS 26. What pondwiki install changes, how to update, and how to uninstall.","url":"https://pensieve.tools/docs/install/","isPartOf":{"@type":"WebSite","name":"pond.wiki","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"pond.wiki","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Install pond.wiki","description":"Install pond.wiki with one command on a Mac with Apple silicon and macOS 26. What pondwiki install changes, how to update, and how to uninstall.","url":"https://pensieve.tools/docs/install/","isPartOf":{"@type":"WebSite","name":"pond.wiki","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"pond.wiki","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -39,8 +39,8 @@
 <details class="side" open id="docnav"><summary>Docs menu</summary><nav aria-label="Docs"><h2>Start</h2><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/install/" aria-current="page">Install</a></li><li><a href="/docs/faq/">FAQ</a></li></ul><h2>Agents</h2><ul><li><a href="/docs/agents/">Agents</a></li></ul><h2>Reference</h2><ul><li><a href="/docs/mcp-tools/">MCP tools</a></li><li><a href="/docs/thoughts/">Thoughts</a></li><li><a href="/docs/memory/">Memory</a></li></ul><h2>Evidence</h2><ul><li><a href="/docs/benchmark/">Benchmark</a></li><li><a href="/docs/privacy/">Privacy and data</a></li></ul></nav></details>
 <main>
 <p class="crumb">Docs</p>
-<h1>Install pond</h1>
-<p class="lede">This page tells you how to install, update and uninstall pond, and what install changes on your Mac.</p>
+<h1>Install pond.wiki</h1>
+<p class="lede">This page tells you how to install, update and uninstall pond.wiki, and what install changes on your Mac.</p>
 <h2 id="requirements">Requirements</h2>
 <ul>
   <li>A Mac with Apple silicon.</li>
@@ -97,14 +97,14 @@ target/release/pondwiki install</code></pre>
 (or <code>PONDWIKI_DATA</code>, default <code>~/.pondwiki</code>).</p>
 
 <h2 id="update">Update</h2>
-<p>pond does not look for updates. To update, run the install script again:</p>
+<p>pond.wiki does not look for updates. To update, run the install script again:</p>
 <pre><code>curl -fsSL https://pensieve.tools/install.sh | sh</code></pre>
 <p>The script quits the app, replaces it, and runs <code>pondwiki install</code> again. Install copies the new
 program and starts the daemon again. If you use the disk image, drag the new app to Applications. Then click
 <strong>Install for Claude Code and Codex…</strong> again.</p>
 
 <h3 id="from-pensieve">Update from pensieve</h3>
-<p>pond was named pensieve before. When <code>pondwiki install</code> finds the old install, it:</p>
+<p>pond.wiki was named pensieve before. When <code>pondwiki install</code> finds the old install, it:</p>
 <ul>
   <li>Stops the old daemon and removes its LaunchAgent (<code>tools.pensieve</code>).</li>
   <li>Moves <code>~/.pensieve</code> to <code>~/.pondwiki</code>. It does not copy or delete data. A link

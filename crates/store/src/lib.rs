@@ -1,4 +1,4 @@
-//! The parts that every crate of pond shares: the data folder, the time, and SQLite files in WAL mode. Each crate
+//! The parts that every crate of pond.wiki shares: the data folder, the time, and SQLite files in WAL mode. Each crate
 //! owns its own tables: it passes its schema to `Db::open` with a version, and the schema runs again when the version
 //! goes up. A schema must be idempotent (`CREATE TABLE IF NOT EXISTS`).
 
@@ -13,7 +13,7 @@ const BUSY: Duration = Duration::from_secs(10);
 
 /// The data folder in the home folder.
 pub const DATA_DIR: &str = ".pondwiki";
-/// The data folder before the rename to pond. Install and the daemon move it to DATA_DIR and leave a link here
+/// The data folder before the rename to pond.wiki. Install and the daemon move it to DATA_DIR and leave a link here
 /// for one release.
 pub const LEGACY_DATA_DIR: &str = ".pensieve";
 

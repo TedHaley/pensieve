@@ -28,7 +28,7 @@ pub struct Scope {
     pub folders: Option<Vec<String>>,
     pub agents: Option<BTreeSet<String>>,
     pub docs: Option<BTreeSet<String>>,
-    /// 'auto' in a git repo that pond does not index.
+    /// 'auto' in a git repo that pond.wiki does not index.
     pub unindexed: bool,
     /// The linked worktree the caller works in: its copy of a file comes before the main checkout's.
     pub worktree: Option<String>,
@@ -265,7 +265,7 @@ pub fn repo_allowed(scope: Option<&Scope>, root: &str) -> bool {
 
 pub fn describe(scope: Option<&Scope>) -> Value {
     match scope {
-        None => json!({"name": "all", "description": "Everything pond indexes", "sources": []}),
+        None => json!({"name": "all", "description": "Everything pond.wiki indexes", "sources": []}),
         Some(s) => json!({"name": s.name, "description": s.description, "sources": s.sources}),
     }
 }
@@ -351,7 +351,7 @@ impl Index {
                     // No code, but all sessions and docs: earlier work in other repos and Claude memory files
                     // are still worth finding from here.
                     let mut s = build(&format!("{n} (not indexed)"), &[format!("repos/{r}"), "agents".into(), "connections".into()],
-                                      &format!("pond doesn't index {n}; use grep for its code"), &home)?;
+                                      &format!("pond.wiki doesn't index {n}; use grep for its code"), &home)?;
                     s.unindexed = true;
                     return Ok(Some(s));
                 }

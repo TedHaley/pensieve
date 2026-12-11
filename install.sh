@@ -1,5 +1,5 @@
 #!/bin/sh
-# pond installer — https://pensieve.tools
+# Installs pond.wiki on a Mac:
 #   curl -fsSL https://pensieve.tools/install.sh | sh
 # Downloads the latest Pond.dmg, copies the app to ~/Applications, and runs `pondwiki install` from the app.
 # Install adds the background daemon, the MCP server for the agents on this Mac and the skills.
@@ -12,13 +12,13 @@ REF="${PONDWIKI_REF:-${PENSIEVE_REF:-}}"
 bold() { printf '\033[1m%s\033[0m\n' "$*"; }
 
 if [ "$(uname)" != Darwin ] || [ "$(uname -m)" != arm64 ]; then
-  echo "pond runs on Macs with Apple silicon only."
+  echo "pond.wiki runs on Macs with Apple silicon only."
   exit 1
 fi
 
 tmp="$(mktemp -d)"
 trap 'hdiutil detach -quiet "$tmp/mnt" 2>/dev/null || true; rm -rf "$tmp"' EXIT
-bold "Downloading pond…"
+bold "Downloading pond.wiki…"
 # Releases made before the rename have Pensieve.dmg only.
 NAME=""
 for name in Pond Pensieve; do
@@ -53,12 +53,12 @@ if pkill -f "[.]local/bin/pensieve serve" 2>/dev/null; then
   echo "Stopped the 0.21 backend."
 fi
 
-bold "Installing pond…"
+bold "Installing pond.wiki…"
 "$APP/Contents/Helpers/$HELPER" install
 
 if [ "$HELPER" = pondwiki ]; then DATA="~/.pondwiki"; else DATA="~/.pensieve"; fi
 echo
-bold "pond is installed."
+bold "pond.wiki is installed."
 echo "  App:        $APP  (menu bar: status, query stats and settings)"
 echo "  Program:    $DATA/bin/$HELPER  ($HELPER status shows the progress of the first index)"
 echo "  Uninstall:  $DATA/bin/$HELPER uninstall"

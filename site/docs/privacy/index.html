@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>pond privacy: a local index, and what goes over the network</title>
-<meta name="description" content="pond indexes and searches on your Mac. This page lists where pond keeps data, what it changes, and each time it uses the network: the app download and the model download.">
+<title>pond.wiki privacy: a local index, and what goes over the network</title>
+<meta name="description" content="pond.wiki indexes and searches on your Mac. This page lists where pond.wiki keeps data, what it changes, and each time it uses the network: the app download and the model download.">
 <link rel="canonical" href="https://pensieve.tools/docs/privacy/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="pond.wiki">
-<meta property="og:title" content="pond privacy: a local index, and what goes over the network">
-<meta property="og:description" content="pond indexes and searches on your Mac. This page lists where pond keeps data, what it changes, and each time it uses the network: the app download and the model download.">
+<meta property="og:title" content="pond.wiki privacy: a local index, and what goes over the network">
+<meta property="og:description" content="pond.wiki indexes and searches on your Mac. This page lists where pond.wiki keeps data, what it changes, and each time it uses the network: the app download and the model download.">
 <meta property="og:url" content="https://pensieve.tools/docs/privacy/">
 <meta property="og:image" content="https://pensieve.tools/og.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/docs/docs.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Privacy and data","description":"pond indexes and searches on your Mac. This page lists where pond keeps data, what it changes, and each time it uses the network: the app download and the model download.","url":"https://pensieve.tools/docs/privacy/","isPartOf":{"@type":"WebSite","name":"pond.wiki","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"pond.wiki","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Privacy and data","description":"pond.wiki indexes and searches on your Mac. This page lists where pond.wiki keeps data, what it changes, and each time it uses the network: the app download and the model download.","url":"https://pensieve.tools/docs/privacy/","isPartOf":{"@type":"WebSite","name":"pond.wiki","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"pond.wiki","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -40,32 +40,32 @@
 <main>
 <p class="crumb">Docs</p>
 <h1>Privacy and data</h1>
-<p class="lede">This page tells you where pond keeps your data, and each time that pond or your agent uses the network.</p>
+<p class="lede">This page tells you where pond.wiki keeps your data, and each time that pond.wiki or your agent uses the network.</p>
 <h2 id="local">What stays on your Mac</h2>
 <ul>
   <li>Indexing and search run on your Mac. The model runs on the GPU of your Mac.</li>
   <li>The daemon listens on <code>127.0.0.1</code> only, port 8790 by default. Other computers cannot connect to it.</li>
-  <li>pond has no analytics and no account.</li>
-  <li>pond never indexes files that look like secrets: keys, <code>.env</code> files, password exports and recovery codes. The Privacy tab of the settings window lists the patterns.</li>
-  <li>pond does not write to your repos.</li>
+  <li>pond.wiki has no analytics and no account.</li>
+  <li>pond.wiki never indexes files that look like secrets: keys, <code>.env</code> files, password exports and recovery codes. The Privacy tab of the settings window lists the patterns.</li>
+  <li>pond.wiki does not write to your repos.</li>
 </ul>
 
-<h2 id="where">Where pond keeps data</h2>
+<h2 id="where">Where pond.wiki keeps data</h2>
 <div class="tbl"><table><thead><tr><th>Path</th><th>What it holds</th></tr></thead><tbody><tr><td><code>~/.pondwiki</code></td><td>The index, the settings (<code>settings.json</code>), the program, the log of MCP calls, the versions of your memory files, the memory trash, and the backups of the files that install changed. <code>pondwiki uninstall --purge</code> removes it.</td></tr><tr><td><code>~/.cache/huggingface/hub</code></td><td>The model files.</td></tr><tr><td><code>~/.claude/projects/*/memory</code></td><td>The memory files that <code>remember</code> writes (see <a href="/docs/memory/">Memory</a>).</td></tr></tbody></table></div>
-<p>pond logs each MCP call: the tool, its arguments, the time and the size of the answer. The query stats come
+<p>pond.wiki logs each MCP call: the tool, its arguments, the time and the size of the answer. The query stats come
 from this log. For the prompt hook, the log keeps the length of the prompt, not its text.</p>
 <p>Install also changes the files of Claude Code and Codex. See
 <a href="/docs/install/#what-install-does">What install changes</a>.</p>
 
-<h2 id="network">When pond uses the network</h2>
+<h2 id="network">When pond.wiki uses the network</h2>
 <div class="tbl"><table><thead><tr><th>When</th><th>What goes over the network</th><th>To</th></tr></thead><tbody><tr><td>You run the install script</td><td>The download of <code>Pond.dmg</code></td><td>GitHub Releases</td></tr><tr><td>The first start of the daemon</td><td>The download of the config, the tokenizer and the text part of EmbeddingGemma 2</td><td>Hugging Face (<code>huggingface.co</code>)</td></tr><tr><td>The first image, video or audio file in use</td><td>The download of the image part (about 340 MB) or the sound part (about 610 MB) of the model</td><td>Hugging Face</td></tr></tbody></table></div>
 <p>If <code>HF_TOKEN</code> is set, or a Hugging Face token file exists, the model download sends that token.
-pond makes no other network calls. It does not look for updates, and it does not call GitHub or your git
+pond.wiki makes no other network calls. It does not look for updates, and it does not call GitHub or your git
 remotes.</p>
 
 <h2 id="agents">Your agent</h2>
-<p>pond is a tool that your agent calls. If you use a cloud agent, such as Claude Code or Codex, what the agent
-reads from pond goes to its provider. This is the same as a file that the agent reads with grep. pond sends
+<p>pond.wiki is a tool that your agent calls. If you use a cloud agent, such as Claude Code or Codex, what the agent
+reads from pond.wiki goes to its provider. This is the same as a file that the agent reads with grep. pond.wiki sends
 nothing to the agent until the agent calls a tool.</p>
 <p>The prompt hook is the exception. When it is on and a floor is measured, it adds memory cards to a prompt. In
 shadow mode, which install sets, it adds nothing.</p>

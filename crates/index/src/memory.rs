@@ -182,7 +182,7 @@ pub fn id_of(path: &Path) -> Option<String> {
     Some(format!("{ID_PREFIX}{folder}/{stem}"))
 }
 
-/// Whether `path` is a memory topic file that pond indexes: `<folder>/memory/<name>.md`, not MEMORY.md (the
+/// Whether `path` is a memory topic file that pond.wiki indexes: `<folder>/memory/<name>.md`, not MEMORY.md (the
 /// index Claude Code loads) and not a dot file (a temp file of a writer).
 pub fn is_topic_file(path: &Path) -> bool {
     let Some(name) = path.file_name().map(|n| n.to_string_lossy()) else { return false };

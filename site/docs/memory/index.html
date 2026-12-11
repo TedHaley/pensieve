@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>pond memory: Claude Code memory files, saved and found over MCP</title>
-<meta name="description" content="pond indexes the Claude Code memory files, writes them with remember, finds them with memory, and keeps every version. The prompt hook, auto memory and record_state.">
+<title>pond.wiki memory: Claude Code memory files, saved and found over MCP</title>
+<meta name="description" content="pond.wiki indexes the Claude Code memory files, writes them with remember, finds them with memory, and keeps every version. The prompt hook, auto memory and record_state.">
 <link rel="canonical" href="https://pensieve.tools/docs/memory/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="pond.wiki">
-<meta property="og:title" content="pond memory: Claude Code memory files, saved and found over MCP">
-<meta property="og:description" content="pond indexes the Claude Code memory files, writes them with remember, finds them with memory, and keeps every version. The prompt hook, auto memory and record_state.">
+<meta property="og:title" content="pond.wiki memory: Claude Code memory files, saved and found over MCP">
+<meta property="og:description" content="pond.wiki indexes the Claude Code memory files, writes them with remember, finds them with memory, and keeps every version. The prompt hook, auto memory and record_state.">
 <meta property="og:url" content="https://pensieve.tools/docs/memory/">
 <meta property="og:image" content="https://pensieve.tools/og.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/docs/docs.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Memory","description":"pond indexes the Claude Code memory files, writes them with remember, finds them with memory, and keeps every version. The prompt hook, auto memory and record_state.","url":"https://pensieve.tools/docs/memory/","isPartOf":{"@type":"WebSite","name":"pond.wiki","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"pond.wiki","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Memory","description":"pond.wiki indexes the Claude Code memory files, writes them with remember, finds them with memory, and keeps every version. The prompt hook, auto memory and record_state.","url":"https://pensieve.tools/docs/memory/","isPartOf":{"@type":"WebSite","name":"pond.wiki","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"pond.wiki","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -40,11 +40,11 @@
 <main>
 <p class="crumb">Docs</p>
 <h1>Memory</h1>
-<p class="lede">This page tells you how pond saves, finds and forgets the memories of your agents.</p>
+<p class="lede">This page tells you how pond.wiki saves, finds and forgets the memories of your agents.</p>
 <h2 id="files">Where memories are</h2>
-<p>pond keeps memories as Claude Code memory files, in <code>~/.claude/projects/*/memory</code>. These are the
+<p>pond.wiki keeps memories as Claude Code memory files, in <code>~/.claude/projects/*/memory</code>. These are the
 folders of Claude Code auto memory. Each folder has a <code>MEMORY.md</code> file with one line for each memory.</p>
-<p>pond indexes these files. It keeps each version of each file. Each memory links to the sessions that read or
+<p>pond.wiki indexes these files. It keeps each version of each file. Each memory links to the sessions that read or
 changed it, and to its pull requests, tickets and files.</p>
 <p>Agents find memories when a memory applies, not at the start of each session.</p>
 
@@ -59,10 +59,10 @@ changed it, and to its pull requests, tickets and files.</p>
 <p>Agents do not save what the code or the git history shows, details of only one conversation, or secrets.</p>
 <div class="tbl"><table><thead><tr><th>Type</th><th>What it holds</th></tr></thead><tbody><tr><td><code>user</code></td><td>A fact about the user. It goes in the memory folder of your home folder.</td></tr><tr><td><code>feedback</code></td><td>A rule from a correction, with <strong>Why:</strong> and <strong>How to apply:</strong>.</td></tr><tr><td><code>project</code></td><td>A fact about a repo.</td></tr><tr><td><code>reference</code></td><td>A pointer to a document, a ticket or another source.</td></tr></tbody></table></div>
 <ul>
-  <li>pond writes the file and its line in <code>MEMORY.md</code>. Two writes to one folder never mix.</li>
+  <li>pond.wiki writes the file and its line in <code>MEMORY.md</code>. Two writes to one folder never mix.</li>
   <li>If a similar memory exists, <code>remember</code> tells the agent to update that memory.</li>
-  <li>To update a memory, the agent gives its id and the sha of the text that it read. If the file changed after the agent read it, pond refuses the write.</li>
-  <li>Before its first write, pond copies every memory folder into one archive in <code>~/.pondwiki</code>.</li>
+  <li>To update a memory, the agent gives its id and the sha of the text that it read. If the file changed after the agent read it, pond.wiki refuses the write.</li>
+  <li>Before its first write, pond.wiki copies every memory folder into one archive in <code>~/.pondwiki</code>.</li>
 </ul>
 
 <h2 id="find">Find a memory</h2>
@@ -77,14 +77,14 @@ check the state of a pull request or a ticket with <code>gh</code>.</p>
 
 <h2 id="forget">Forget and restore</h2>
 <p><code>forget</code> moves a memory file to <code>~/.pondwiki/memory/trash</code>, and removes its line from
-<code>MEMORY.md</code>. The agent must give a reason. pond keeps the text. To write the file back, run:</p>
+<code>MEMORY.md</code>. The agent must give a reason. pond.wiki keeps the text. To write the file back, run:</p>
 <pre><code>pondwiki memory restore claude:memory/&lt;folder&gt;/&lt;stem&gt;
 pondwiki memory restore claude:memory/&lt;folder&gt;/&lt;stem&gt; --version 2   <span class="c"># an earlier version</span></code></pre>
 
 <h2 id="record-state">Record state</h2>
 <p>When an agent stops or hands off work, it calls <code>record_state</code>. The state holds what the evidence
 cannot show: the next step, a blocker, or who or what the work waits on. The status is <code>active</code>,
-<code>waiting</code>, <code>blocked</code>, <code>done</code> or <code>dropped</code>. pond shows the state on
+<code>waiting</code>, <code>blocked</code>, <code>done</code> or <code>dropped</code>. pond.wiki shows the state on
 the <a href="/docs/thoughts/">thought</a>, with its date. It marks the state when newer work exists.</p>
 
 <h2 id="decisions">Earlier decisions</h2>

@@ -273,7 +273,7 @@ impl Index {
         Ok(json!({"ok": ok, "message": message, "behind": behind}))
     }
 
-    /// GET /api/repo-check?cwd=: what pond knows of the repo at a folder: state none | indexed | pending |
+    /// GET /api/repo-check?cwd=: what pond.wiki knows of the repo at a folder: state none | indexed | pending |
     /// declined | unknown. A clone of an indexed repo (same remote) counts as that repo.
     pub fn api_repo_check(&self, cwd: &str) -> Value {
         let indexed: Vec<(String, String)> = self.db.read(|c| {

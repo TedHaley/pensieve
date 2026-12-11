@@ -1,7 +1,7 @@
 {
   "name": "pondwiki",
   "version": "0.22.0",
-  "description": "pond for Claude Code: search across your repos, documents and agent sessions, and your work across sessions as thoughts (MCP server), with the skills for search and thoughts. Needs the `pondwiki` command on this Mac.",
+  "description": "pond.wiki for Claude Code: search across your repos, documents and agent sessions, and your work across sessions as thoughts (MCP server), with the skills for search and thoughts. Needs the `pondwiki` command on this Mac.",
   "author": {
     "name": "Ted Haley"
   },

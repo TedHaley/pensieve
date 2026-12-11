@@ -38,7 +38,7 @@ pub const SHOWN_EXCERPTS: usize = 3;
 const FETCH_MORE: usize = 6;
 /// Follows the description of an unindexed repo's scope. Sources in the settings is the only way to add a repo:
 /// the CLI has no command for it.
-pub const UNINDEXED_HINT: &str = "Adding it in pond's Sources indexes it. Sessions and docs are still searched \
+pub const UNINDEXED_HINT: &str = "Adding it in pond.wiki's Sources indexes it. Sessions and docs are still searched \
                                   (kind:session, kind:doc).";
 
 /// A session that an agent is writing now.
@@ -1174,7 +1174,7 @@ impl Index {
             if !shown && !self.has_extension(roots, exts) {
                 let names: Vec<String> = roots.iter().map(|r| r.rsplit('/').next().unwrap_or(r).to_string()).collect();
                 found = format!("No {lang} files (.{}) in {}: these hits are in other languages, and the {lang} code may be \
-                                 in a repo that pond does not index.\n{found}", exts.join(", ."), names.join(", "));
+                                 in a repo that pond.wiki does not index.\n{found}", exts.join(", ."), names.join(", "));
             }
         }
         if in_repo && matches!(kind.as_deref(), None | Some("code")) {

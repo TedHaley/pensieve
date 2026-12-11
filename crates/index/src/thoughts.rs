@@ -454,7 +454,7 @@ pub enum Link {
     Session(String),
 }
 
-/// The link scheme of pensieve, the old name of pond. Links of that scheme are still read.
+/// The link scheme of pensieve, the old name of pond.wiki. Links of that scheme are still read.
 pub const LEGACY_SCHEME: &str = "pensieve://";
 
 /// The thought or session that the first pondwiki link (or pensieve link) in `text` names. The text can hold other
@@ -1109,7 +1109,7 @@ impl Index {
                         describe the work".into());
         }
         let id = match link(what) {
-            Some(Link::Session(sid)) => return self.session_brief(&sid).ok_or_else(|| format!("pond has no session {sid}")),
+            Some(Link::Session(sid)) => return self.session_brief(&sid).ok_or_else(|| format!("pond.wiki has no session {sid}")),
             Some(Link::Thought(id)) => id,
             None => what.to_string(),
         };
@@ -1119,7 +1119,7 @@ impl Index {
                 return Ok(b);
             }
             if id.starts_with("session:") {
-                return Err(format!("pond has no session {sid}"));
+                return Err(format!("pond.wiki has no session {sid}"));
             }
             if id.starts_with("th_") {
                 return self.thought_brief(&id).ok_or_else(|| format!("no thought {id}"));

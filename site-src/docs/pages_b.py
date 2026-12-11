@@ -10,7 +10,7 @@ STDIO_JSON = '''{
 }'''
 
 page("agents", "Agents",
-     "pond for Claude Code, Codex and other MCP clients",
+     "pond.wiki for Claude Code, Codex and other MCP clients",
      "What pondwiki install adds to Claude Code and Codex: the MCP server, the skills, the memory block and the "
      "prompt hook. How to connect other MCP clients over stdio or HTTP, and how scopes work.",
      "Agents",
@@ -42,10 +42,10 @@ the same.</p>
 command = "/Users/you/.pondwiki/bin/pondwiki"
 args = ["mcp"]
 # pondwiki:end''')}
-<p>Codex has no memory block and no prompt hook. pond indexes your Codex sessions from <code>~/.codex</code>,
+<p>Codex has no memory block and no prompt hook. pond.wiki indexes your Codex sessions from <code>~/.codex</code>,
 so <code>search</code>, <code>thoughts</code> and <code>decisions</code> also find earlier Codex work.</p>
 
-<h2 id="instructions">How agents know when to use pond</h2>
+<h2 id="instructions">How agents know when to use pond.wiki</h2>
 <ul>
   <li>The MCP server sends short instructions when an agent connects. They tell the agent to search before grep, to call <code>recall</code> for a <code>pondwiki://</code> link, and to call <code>decisions</code> before it recommends a design.</li>
   <li>The description of each tool says when to call it.</li>
@@ -68,7 +68,7 @@ so <code>search</code>, <code>thoughts</code> and <code>decisions</code> also fi
 <p>Each MCP connection works in a scope: a part of the index. The tools return only items in the scope.</p>
 <ul>
   <li><strong>auto</strong> is the default for <code>pondwiki mcp</code>. It uses the folder that the agent started in. In an indexed repo, the scope is that repo. Outside a repo, the scope is everything.</li>
-  <li>In a repo that pond does not index, <code>search</code> tells the agent to use grep for code. Agent sessions and memory files are still in the scope.</li>
+  <li>In a repo that pond.wiki does not index, <code>search</code> tells the agent to use grep for code. Agent sessions and memory files are still in the scope.</li>
   <li>An HTTP connection has no folder. With no <code>?scope=</code> in the URL, it gets everything.</li>
 </ul>
 {pre('''pondwiki mcp --scope all                  # everything

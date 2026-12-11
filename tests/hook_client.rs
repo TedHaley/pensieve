@@ -8,7 +8,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
-const VALID: &str = r#"{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"pond memories that may apply:\n- x (feedback, 2026-12-01): rule ~/.claude/projects/-a/memory/x.md"}}"#;
+const VALID: &str = r#"{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"pond.wiki memories that may apply:\n- x (feedback, 2026-12-01): rule ~/.claude/projects/-a/memory/x.md"}}"#;
 
 #[derive(Clone, Copy)]
 enum Answer {

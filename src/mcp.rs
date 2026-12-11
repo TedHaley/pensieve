@@ -13,7 +13,7 @@ use crate::usage;
 
 const PROTOCOL: &str = "2025-06-18";
 
-pub const INSTRUCTIONS: &str = "pond indexes the user's repos, documents and past agent sessions on this Mac. To find \
+pub const INSTRUCTIONS: &str = "pond.wiki indexes the user's repos, documents and past agent sessions on this Mac. To find \
 code, call search with what the code does plus the names you would guess it uses, before Grep or find. The first hit is \
 usually right; open it at its line. Use grep to list every use of a name you already know. When the user pastes a \
 pondwiki://thought/ or pondwiki://session/ link, call recall with the link, then continue that work. Give the id in \
@@ -50,7 +50,7 @@ pub fn handle(msg: &Value, conn: &Conn, engine: Option<&Arc<Engine>>) -> Option<
             usage::take_session();
             let out = match engine {
                 Some(e) => call(name, &args, conn, e),
-                None => Err("pond isopening its index; try again in a few seconds".into()),
+                None => Err("pond.wiki is opening its index; try again in a few seconds".into()),
             };
             let (n_results, results) = usage::take_note().unzip();
             usage::record(usage::Call {
@@ -115,7 +115,7 @@ fn recall_arg(a: &Map<String, Value>) -> String {
 fn call(name: &str, a: &Map<String, Value>, conn: &Conn, e: &Arc<Engine>) -> Result<Value, String> {
     let ix = &e.ix;
     let cwd = if conn.cwd.is_empty() { None } else { Some(conn.cwd.as_str()) };
-    let sc = e.scope(&conn.scope, &conn.cwd).map_err(|err| format!("unknown pond scope: {err}"))?;
+    let sc = e.scope(&conn.scope, &conn.cwd).map_err(|err| format!("unknown pond.wiki scope: {err}"))?;
     let sc = sc.as_ref();
     match name {
         "search" => {
@@ -243,7 +243,7 @@ pub fn stdio(port: u16, scope: &str) {
             Ok(r) => r.body,
             Err(e) => match id {
                 Some(id) => json!({"jsonrpc": "2.0", "id": id, "error": {"code": -32000,
-                    "message": format!("pond isnot running on port {port}: {e}")}}).to_string(),
+                    "message": format!("pond.wiki is not running on port {port}: {e}")}}).to_string(),
                 None => continue,
             },
         };

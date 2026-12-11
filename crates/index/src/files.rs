@@ -1066,7 +1066,7 @@ impl Index {
         let note = if cfg.flag("setup_done") {
             "Indexing starts within seconds; search covers it as it goes."
         } else {
-            "pond isn't set up yet, so nothing is indexed until setup is done (setup_guide)."
+            "pond.wiki isn't set up yet, so nothing is indexed until setup is done (setup_guide)."
         };
         Ok((json!({"id": sid, "path": sq(&p), "indexed_as": what, "note": note}), Value::Object(changes)))
     }

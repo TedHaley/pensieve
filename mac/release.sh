@@ -7,7 +7,7 @@ set -eu
 cd "$(dirname "$0")/.."
 REPO=TedHaley/pondwiki
 VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-NOTES="${1:-pond $VERSION}"
+NOTES="${1:-pond.wiki $VERSION}"
 [ "$(git branch --show-current)" = main ] || { echo "release from main: git checkout main && git pull"; exit 1; }
 [ -z "$(git status --porcelain)" ] || { echo "commit your changes first"; exit 1; }
 git fetch -q origin main
@@ -27,7 +27,7 @@ rm -rf "$STAGE"
 
 git tag "v$VERSION"
 git push -q origin "v$VERSION"
-gh release create "v$VERSION" mac/build/Pond.dmg --repo "$REPO" --title "pond $VERSION for Mac" \
+gh release create "v$VERSION" mac/build/Pond.dmg --repo "$REPO" --title "pond.wiki $VERSION for Mac" \
   --notes "$NOTES
 
 **Install:** \`curl -fsSL https://pensieve.tools/install.sh | sh\`, or open Pond.dmg, drag Pond to Applications, and click Install in Settings → General (Apple silicon, macOS 26)."

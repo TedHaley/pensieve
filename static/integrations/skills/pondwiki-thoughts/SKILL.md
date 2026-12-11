@@ -3,9 +3,9 @@ name: pondwiki-thoughts
 description: Show the user their earlier work across agent sessions, with the pull requests, tickets and files of each piece of work. Use when the user asks what they worked on, where they left off, what is still open, which work a PR, ticket or file belongs to, or wants to continue or open earlier work. Also use when the user pastes a pondwiki://thought/ or pondwiki://session/ link.
 ---
 
-# Showing thoughts with pond
+# Showing thoughts with pond.wiki
 
-A thought is one piece of work that pond joined across the user's agent sessions. The `thoughts` tool of the
+A thought is one piece of work that pond.wiki joined across the user's agent sessions. The `thoughts` tool of the
 pondwiki MCP server returns thoughts as JSON cards. Do not show the JSON. Write each card again so that the user knows
 the work at one look.
 
@@ -14,7 +14,7 @@ the work at one look.
 1. Call `thoughts`. Give `query` when the user names the work ("the retry logic for webhooks"). Give no `query` for
    "what did I work on" or "where did I leave off".
 2. If the first card does not fit the question, call `thoughts` one more time with words from the cards.
-3. If no card fits, tell the user that pond has no thought for it. Do not make one up.
+3. If no card fits, tell the user that pond.wiki has no thought for it. Do not make one up.
 
 ## Show a list of thoughts
 
@@ -100,8 +100,8 @@ Tell the user in one line that the tab is open. Do not call `recall` for a thoug
 
 ## Name a thought
 
-pond has no language model, so its names are session titles or the user's first words. You can give a better
-name, and pond keeps it.
+pond.wiki has no language model, so its names are session titles or the user's first words. You can give a better
+name, and pond.wiki keeps it.
 
 - If the user gives a thought a name, call `name_thought` with the card's `id` and that name.
 - After `recall`, if the card's `named` is false and its `name` does not tell what the work is, call `name_thought`

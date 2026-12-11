@@ -208,7 +208,7 @@ fn tail(path: &str) -> String {
 }
 
 impl Index {
-    /// The session that calls the tool, as far as the connection shows it: MCP gives pond the folder of the
+    /// The session that calls the tool, as far as the connection shows it: MCP gives pond.wiki the folder of the
     /// agent, not its session. It is a session in `cwd` (or a folder inside it) whose transcript changed in the last
     /// LIVE_SECONDS and ends with the topic: Claude Code writes the tool call to the transcript before it runs the
     /// tool. A session in `cwd` itself comes before one in a folder inside it, the newer before the older. A session
@@ -596,7 +596,7 @@ mod tests {
     fn memory_files_come_under_memory() {
         let ix = testing::index();
         add(&ix, "claude:parser01", "Parser", 6, &PARSER);
-        memory(&ix, "feedback_no_llm", "no_llm: never load a text model\n\nThe embedding model is the only model that pond loads.");
+        memory(&ix, "feedback_no_llm", "no_llm: never load a text model\n\nThe embedding model is the only model that pond.wiki loads.");
         ix.thoughts_rebuild(60.0, &|_| {});
         let out = ix.decisions(&ask("load a text model")).unwrap();
         assert!(out.contains("\n## Memory files\n- 2026-01-20 pondwiki://session/claude:memory/-work-app/feedback_no_llm\n  no_llm: never load a text model The embedding"), "{out}");
@@ -768,7 +768,7 @@ mod tests {
         let ix = Index::memory(Arc::new(Floored(testing::Words(256), 0.3)), Config::new(json!({}), PathBuf::from("/home/test"))).unwrap();
         add(&ix, "claude:deploy01", "Deploy", 5, &DEPLOY);
         add(&ix, "claude:parser01", "Parser", 6, &PARSER);
-        memory(&ix, "feedback_no_llm", "no_llm: never load a text model\n\nThe embedding model is the only model that pond loads.");
+        memory(&ix, "feedback_no_llm", "no_llm: never load a text model\n\nThe embedding model is the only model that pond.wiki loads.");
         ix.thoughts_rebuild(60.0, &|_| {});
         assert!(ix.decisions(&ask("kubernetes helm ingress")).unwrap().contains("claude:deploy01"));
         let out = ix.decisions(&ask("sourdough starter hydration ratio")).unwrap();

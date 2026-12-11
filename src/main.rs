@@ -42,7 +42,7 @@ const USAGE: &str = "usage: pondwiki <command> [options]
                          <thought> is a number of the last list, an id (th_...), a pondwiki:// link, or words
                          that describe the work
                          (`name` takes a number or an id)
-    memory restore <id>  write a forgotten memory file back from pond's store [--version N: that version]
+    memory restore <id>  write a forgotten memory file back from pond.wiki's store [--version N: that version]
     serve               run the daemon in this terminal (launchd runs it after install)
     mcp                  MCP over stdio, bridged to the daemon (agents run this)
 
@@ -57,7 +57,7 @@ fn tool(port: u16, name: &str, args: Value) -> Result<String, String> {
     let url = format!("/mcp?scope=auto&cwd={}&client=cli", http::encode(&cwd));
     let body = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": args}}).to_string();
     let r = http::local(port, "POST", &url, Some(&body), std::time::Duration::from_secs(120))
-        .map_err(|e| format!("pond is not running on port {port}: {e}"))?;
+        .map_err(|e| format!("pond.wiki is not running on port {port}: {e}"))?;
     let v: Value = serde_json::from_str(&r.body).unwrap_or(Value::Null);
     let res = &v["result"];
     let text = res["content"].as_array().into_iter().flatten().filter_map(|c| c["text"].as_str()).collect::<Vec<_>>().join("\n");
@@ -181,7 +181,7 @@ fn open_thought(port: u16, what: &str, new: bool, print: bool) -> bool {
     let name = card["name"].as_str().unwrap_or("");
     let command = if new { card["start"].as_str() } else { card["resume"].as_str().or(card["start"].as_str()) };
     let Some(command) = command else {
-        eprintln!("pond has no agent command for \"{name}\": its sessions are not from Claude Code or Codex.");
+        eprintln!("pond.wiki has no agent command for \"{name}\": its sessions are not from Claude Code or Codex.");
         return false;
     };
     if print {
@@ -228,7 +228,7 @@ fn memory_restore(port: u16, id: &str, version: Option<&str>) -> bool {
             false
         }
         Err(e) => {
-            eprintln!("pond is not running on port {port}: {e}");
+            eprintln!("pond.wiki is not running on port {port}: {e}");
             false
         }
     }
@@ -236,7 +236,7 @@ fn memory_restore(port: u16, id: &str, version: Option<&str>) -> bool {
 
 /// The program's name before the rename. Install puts a link of this name next to the program for one release.
 const OLD_NAME: &str = "pensieve";
-const OLD_NAME_NOTE: &str = "pensieve is now pond. Use the pondwiki command; the pensieve name goes away in the next release.";
+const OLD_NAME_NOTE: &str = "pensieve is now pond.wiki. Use the pondwiki command; the pensieve name goes away in the next release.";
 
 /// The program runs through the `pensieve` link.
 fn invoked_as_old_name() -> bool {
@@ -250,7 +250,7 @@ fn migrate_on_start() {
         Err(e) => eprintln!("the data folder was not moved: {e}"),
         Ok(store::Migration::Moved) => eprintln!("moved ~/{} to ~/{}; ~/{} is a link to it for one release",
                                              store::LEGACY_DATA_DIR, store::DATA_DIR, store::LEGACY_DATA_DIR),
-        Ok(store::Migration::BothExist) => eprintln!("~/{} and ~/{} both exist; pond uses ~/{} and leaves ~/{} as it is",
+        Ok(store::Migration::BothExist) => eprintln!("~/{} and ~/{} both exist; pond.wiki uses ~/{} and leaves ~/{} as it is",
                                                  store::LEGACY_DATA_DIR, store::DATA_DIR, store::DATA_DIR, store::LEGACY_DATA_DIR),
         Ok(store::Migration::NotNeeded) => {}
     }

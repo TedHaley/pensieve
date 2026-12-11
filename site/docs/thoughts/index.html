@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Thoughts: your work joined across agent sessions | pond.wiki</title>
-<meta name="description" content="A pond thought joins one piece of work across your Claude Code and Codex sessions, with its pull requests, tickets and files. Continue it with a pondwiki://thought link or the pondwiki command.">
+<meta name="description" content="A pond.wiki thought joins one piece of work across your Claude Code and Codex sessions, with its pull requests, tickets and files. Continue it with a pondwiki://thought link or the pondwiki command.">
 <link rel="canonical" href="https://pensieve.tools/docs/thoughts/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="pond.wiki">
 <meta property="og:title" content="Thoughts: your work joined across agent sessions | pond.wiki">
-<meta property="og:description" content="A pond thought joins one piece of work across your Claude Code and Codex sessions, with its pull requests, tickets and files. Continue it with a pondwiki://thought link or the pondwiki command.">
+<meta property="og:description" content="A pond.wiki thought joins one piece of work across your Claude Code and Codex sessions, with its pull requests, tickets and files. Continue it with a pondwiki://thought link or the pondwiki command.">
 <meta property="og:url" content="https://pensieve.tools/docs/thoughts/">
 <meta property="og:image" content="https://pensieve.tools/og.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/docs/docs.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Thoughts","description":"A pond thought joins one piece of work across your Claude Code and Codex sessions, with its pull requests, tickets and files. Continue it with a pondwiki://thought link or the pondwiki command.","url":"https://pensieve.tools/docs/thoughts/","isPartOf":{"@type":"WebSite","name":"pond.wiki","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"pond.wiki","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Thoughts","description":"A pond.wiki thought joins one piece of work across your Claude Code and Codex sessions, with its pull requests, tickets and files. Continue it with a pondwiki://thought link or the pondwiki command.","url":"https://pensieve.tools/docs/thoughts/","isPartOf":{"@type":"WebSite","name":"pond.wiki","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"pond.wiki","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -40,19 +40,19 @@
 <main>
 <p class="crumb">Docs</p>
 <h1>Thoughts</h1>
-<p class="lede">This page tells you what a thought is, how pond builds it, and how you and your agents use it.</p>
+<p class="lede">This page tells you what a thought is, how pond.wiki builds it, and how you and your agents use it.</p>
 <h2 id="what-a-thought-is">What a thought is</h2>
-<p>A thought is one piece of work that pond joins across your agent sessions. It holds the pull requests,
+<p>A thought is one piece of work that pond.wiki joins across your agent sessions. It holds the pull requests,
 tickets and files that the sessions name. One session can hold parts of several thoughts. One thought can hold
 parts of many sessions.</p>
-<p>pond builds thoughts from your Claude Code and Codex sessions. After it indexes new session text, it builds
+<p>pond.wiki builds thoughts from your Claude Code and Codex sessions. After it indexes new session text, it builds
 the thoughts again.</p>
 
-<h2 id="how">How pond builds thoughts</h2>
+<h2 id="how">How pond.wiki builds thoughts</h2>
 <ol>
   <li>Each exchange gets one vector. An exchange is one prompt, the reply of the agent and the files that it touched.</li>
-  <li>pond cuts each session into parts. Each part is a run of exchanges about one topic.</li>
-  <li>pond joins the parts that are about the same work. Meaning, shared files, and a pull request or ticket that both parts name make a join more likely. Another project, another branch and a long time between them make it less likely.</li>
+  <li>pond.wiki cuts each session into parts. Each part is a run of exchanges about one topic.</li>
+  <li>pond.wiki joins the parts that are about the same work. Meaning, shared files, and a pull request or ticket that both parts name make a join more likely. Another project, another branch and a long time between them make it less likely.</li>
 </ol>
 <p>Meaning alone thus joins only work that is near in time. Shared evidence joins work at any distance in time.</p>
 <p>A thought takes the title of its main session, when the thought is the main work of that session. If not, it

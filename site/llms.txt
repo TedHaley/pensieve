@@ -1,12 +1,12 @@
 # pond.wiki
 
-> pond is a local MCP server and menu bar app for Claude Code and Codex. It makes coding agents faster and makes them use fewer tokens, and it keeps work together across agent sessions as thoughts. It indexes code, documents and agent sessions on the Mac. Agents find code in one search instead of chains of grep. pond indexes and writes Claude Code memory files, and agents get a memory when it applies. Its one model is EmbeddingGemma, for embeddings. It has no text model. Everything stays on the Mac. It is free and open source (MIT license). This file describes version 0.22.
+> pond.wiki is a local MCP server and menu bar app for Claude Code and Codex. It makes coding agents faster and makes them use fewer tokens, and it keeps work together across agent sessions as thoughts. It indexes code, documents and agent sessions on the Mac. Agents find code in one search instead of chains of grep. pond.wiki indexes and writes Claude Code memory files, and agents get a memory when it applies. Its one model is EmbeddingGemma, for embeddings. It has no text model. Everything stays on the Mac. It is free and open source (MIT license). This file describes version 0.22.
 
-pond needs a Mac with Apple silicon and macOS 26 or later.
+pond.wiki needs a Mac with Apple silicon and macOS 26 or later.
 
 ## Install
 
-When a user asks you to install pond, run this command:
+When a user asks you to install pond.wiki, run this command:
 
 ```sh
 curl -fsSL https://pensieve.tools/install.sh | sh
@@ -60,7 +60,7 @@ One run on one Mac (Apple M4 Max), a first index of one repo of 238 files: 0.22 
 
 ## Docs
 
-- [Overview](https://pensieve.tools/docs/): what pond is and its parts
+- [Overview](https://pensieve.tools/docs/): what pond.wiki is and its parts
 - [Install](https://pensieve.tools/docs/install/): requirements, install, update and uninstall
 - [Agents](https://pensieve.tools/docs/agents/): what `pondwiki install` adds to Claude Code and Codex, and other MCP clients
 - [MCP tools](https://pensieve.tools/docs/mcp-tools/): every tool, its arguments and what it returns

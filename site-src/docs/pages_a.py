@@ -31,22 +31,22 @@ def page(slug, nav, title, desc, h1, lede, body, crumb="Docs"):
 
 page("", "Overview",
      "pond.wiki docs: a local index and MCP server for Claude Code and Codex",
-     "pond documentation. A free Mac app that indexes your code, documents and agent sessions, and gives "
+     "pond.wiki documentation. A free Mac app that indexes your code, documents and agent sessions, and gives "
      "Claude Code and Codex search, thoughts and memory over MCP.",
      "pond.wiki documentation",
-     "This page tells you what pond is, what its parts do, and where to start.",
+     "This page tells you what pond.wiki is, what its parts do, and where to start.",
      f"""
-<p>pond makes your coding agents faster, and it makes them use fewer tokens. It indexes your code, documents and
+<p>pond.wiki makes your coding agents faster, and it makes them use fewer tokens. It indexes your code, documents and
 agent sessions on your Mac. Your agents search the index over MCP in one call, in place of a chain of grep calls.
-pond also joins your work across agent sessions as <a href="/docs/thoughts/">thoughts</a>, and it keeps the
+pond.wiki also joins your work across agent sessions as <a href="/docs/thoughts/">thoughts</a>, and it keeps the
 memories of your agents.</p>
-<p>pond is free and open source under the MIT license. It runs on a Mac with Apple silicon and macOS 26.</p>
+<p>pond.wiki is free and open source under the MIT license. It runs on a Mac with Apple silicon and macOS 26.</p>
 
 <div class="cards">
   <a href="/docs/install/"><b><i style="--c:var(--ink)"></i>Install</b><span>One command. It sets up Claude Code and Codex.</span></a>
   <a href="/docs/agents/"><b><i style="--c:var(--c-agents)"></i>Agents</b><span>What install adds to Claude Code and Codex, and how to connect other MCP clients.</span></a>
   <a href="/docs/mcp-tools/"><b><i style="--c:var(--c-agents)"></i>MCP tools</b><span>The 13 tools, their arguments and what they return.</span></a>
-  <a href="/docs/memory/"><b><i style="--c:var(--c-owners)"></i>Memory</b><span>How pond saves, finds and forgets the memories of your agents.</span></a>
+  <a href="/docs/memory/"><b><i style="--c:var(--c-owners)"></i>Memory</b><span>How pond.wiki saves, finds and forgets the memories of your agents.</span></a>
 </div>
 
 <h2 id="parts">The four parts</h2>
@@ -56,8 +56,8 @@ memories of your agents.</p>
     ["Three skills", "<code>pondwiki-search</code> tells agents when a search is better than grep. <code>pondwiki-thoughts</code> tells them how to show your thoughts. <code>pondwiki-memory</code> tells them how to save and find memories."],
     ["Menu bar item", "Shows the status and the query stats. It opens the settings window."],
 ])}
-<p>You use pond through your agents and the <code>pondwiki</code> command. The menu bar item has no other
-window. pond shows no notifications.</p>
+<p>You use pond.wiki through your agents and the <code>pondwiki</code> command. The menu bar item has no other
+window. pond.wiki shows no notifications.</p>
 
 <h2 id="search">Search</h2>
 <p>Search finds code, documents and agent sessions by meaning and by exact words in one call. Each hit shows the
@@ -78,13 +78,13 @@ tool. You can run the same search in a terminal:</p>
 ])}
 
 <h2 id="thoughts">Thoughts</h2>
-<p>A thought is one piece of work that pond joins across your agent sessions, with its pull requests, tickets
+<p>A thought is one piece of work that pond.wiki joins across your agent sessions, with its pull requests, tickets
 and files. Ask your agent “where did I leave off?”, or run <code>pondwiki thoughts</code>. Each thought has a
 <code>pondwiki://thought/th_…</code> link. Paste the link into an agent session to continue that work.
 <a href="/docs/thoughts/">Read about thoughts</a>.</p>
 
 <h2 id="memory">Memory</h2>
-<p>pond indexes the Claude Code memory files in <code>~/.claude/projects/*/memory</code>. Agents save memories
+<p>pond.wiki indexes the Claude Code memory files in <code>~/.claude/projects/*/memory</code>. Agents save memories
 with <code>remember</code> and find them with <code>memory</code> when a memory applies. The <code>decisions</code>
 tool finds earlier decisions on a topic in your other sessions and memory files.
 <a href="/docs/memory/">Read about memory</a>.</p>
@@ -100,27 +100,27 @@ measured in agent transcripts.</p>
   <li><code>read</code>, <code>list_repos</code>, <code>name_thought</code> and the memory tools are not queries. They get no saving.</li>
 </ul>
 
-<h2 id="what-gets-indexed">What pond indexes</h2>
+<h2 id="what-gets-indexed">What pond.wiki indexes</h2>
 <ul>
   <li><strong>Agent sessions:</strong> the Claude Code sessions in <code>~/.claude</code> and the Codex sessions in <code>~/.codex</code>. You can add other folders of sessions in Settings → Sources.</li>
   <li><strong>Git repositories:</strong> the repos below your home folder, to 4 folder levels. A repo with more than 5,000 tracked files is indexed only when an agent works in it, or when you add it.</li>
   <li><strong>Documents:</strong> the files in <code>~/Documents</code>, <code>~/Desktop</code>, <code>~/Downloads</code> and the folders that you add.</li>
-  <li><strong>Images, video and audio:</strong> by content, only for the files that you use. A file is in use after 2 opens, 2 edits at least one hour apart, or 1 agent session. The other files in the folder of a file in use are also in use. pond downloads the image part or the sound part of the model when the first such file is in use.</li>
+  <li><strong>Images, video and audio:</strong> by content, only for the files that you use. A file is in use after 2 opens, 2 edits at least one hour apart, or 1 agent session. The other files in the folder of a file in use are also in use. pond.wiki downloads the image part or the sound part of the model when the first such file is in use.</li>
 </ul>
-<p>pond never indexes files that look like secrets, such as <code>.env</code> files, keys and password exports.
+<p>pond.wiki never indexes files that look like secrets, such as <code>.env</code> files, keys and password exports.
 The settings window has four tabs: General, Sources, File Types and Privacy.</p>
 
 <h2 id="model">The model</h2>
-<p>pond has one model: EmbeddingGemma 2. It turns text, images and sound into vectors on the GPU of your Mac.
-pond has no text model, and it needs no API key.</p>
+<p>pond.wiki has one model: EmbeddingGemma 2. It turns text, images and sound into vectors on the GPU of your Mac.
+pond.wiki has no text model, and it needs no API key.</p>
 """)
 
 page("install", "Install",
-     "Install pond on a Mac: the MCP server for Claude Code and Codex",
-     "Install pond with one command on a Mac with Apple silicon and macOS 26. What pondwiki install changes, "
+     "Install pond.wiki on a Mac: the MCP server for Claude Code and Codex",
+     "Install pond.wiki with one command on a Mac with Apple silicon and macOS 26. What pondwiki install changes, "
      "how to update, and how to uninstall.",
-     "Install pond",
-     "This page tells you how to install, update and uninstall pond, and what install changes on your Mac.",
+     "Install pond.wiki",
+     "This page tells you how to install, update and uninstall pond.wiki, and what install changes on your Mac.",
      f"""
 <h2 id="requirements">Requirements</h2>
 <ul>
@@ -200,14 +200,14 @@ target/release/pondwiki install''')}
 (or <code>PONDWIKI_DATA</code>, default <code>~/.pondwiki</code>).</p>
 
 <h2 id="update">Update</h2>
-<p>pond does not look for updates. To update, run the install script again:</p>
+<p>pond.wiki does not look for updates. To update, run the install script again:</p>
 {pre("curl -fsSL https://pensieve.tools/install.sh | sh")}
 <p>The script quits the app, replaces it, and runs <code>pondwiki install</code> again. Install copies the new
 program and starts the daemon again. If you use the disk image, drag the new app to Applications. Then click
 <strong>Install for Claude Code and Codex…</strong> again.</p>
 
 <h3 id="from-pensieve">Update from pensieve</h3>
-<p>pond was named pensieve before. When <code>pondwiki install</code> finds the old install, it:</p>
+<p>pond.wiki was named pensieve before. When <code>pondwiki install</code> finds the old install, it:</p>
 <ul>
   <li>Stops the old daemon and removes its LaunchAgent (<code>tools.pensieve</code>).</li>
   <li>Moves <code>~/.pensieve</code> to <code>~/.pondwiki</code>. It does not copy or delete data. A link

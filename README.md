@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Platform: macOS](https://img.shields.io/badge/platform-macOS%20%28Apple%20Silicon%29-lightgrey.svg)](https://pensieve.tools)
 
-pond makes your coding agents faster and makes them use fewer tokens, and it keeps your work together across
+pond.wiki makes your coding agents faster and makes them use fewer tokens, and it keeps your work together across
 agent sessions as thoughts.
 
 It has four parts:
@@ -19,13 +19,13 @@ It has four parts:
   how to show your thoughts. `pondwiki-memory` tells them how to save and find memories.
 - **A menu bar item** that shows the status, the query stats and the settings.
 
-Everything stays on your Mac. pond has one model, EmbeddingGemma, for the embeddings. It has no text model.
+Everything stays on your Mac. pond.wiki has one model, EmbeddingGemma, for the embeddings. It has no text model.
 
 The command and the MCP server have the name `pondwiki`.
 
 ## Install
 
-pond needs a Mac with Apple silicon and macOS 26.
+pond.wiki needs a Mac with Apple silicon and macOS 26.
 
 ```bash
 curl -fsSL https://pensieve.tools/install.sh | sh
@@ -35,7 +35,7 @@ curl -fsSL https://pensieve.tools/install.sh | sh
 `~/.claude/CLAUDE.md` and the prompt hook in shadow mode. `pondwiki uninstall --purge` removes all of them and the
 index.
 
-pond was named pensieve before. If the old install is on your Mac, `pondwiki install` stops the old daemon and
+pond.wiki was named pensieve before. If the old install is on your Mac, `pondwiki install` stops the old daemon and
 moves `~/.pensieve` to `~/.pondwiki`. It does not copy or delete data. It replaces the old MCP server, skills, memory
 block and prompt hook. A `~/.pensieve` link and a `pensieve` command link stay until the next release.
 `pensieve://` links and `PENSIEVE_*` variables still work.
@@ -50,7 +50,7 @@ target/release/pondwiki install
 
 ## Memory
 
-pond indexes the Claude Code memory files in `~/.claude/projects/*/memory` and writes them through `remember`.
+pond.wiki indexes the Claude Code memory files in `~/.claude/projects/*/memory` and writes them through `remember`.
 Agents find memories with the `memory` tool when a memory applies, not at the start of each session. Each memory
 links to the sessions that read or changed it. `record_state` keeps the next step and the blocker of each piece of
 work.
@@ -65,7 +65,7 @@ saving is an estimate from a model of grep hunts in agent transcripts.
 
 ## Thoughts
 
-A thought is one piece of work that pond joins across your agent sessions, with its pull requests, tickets and
+A thought is one piece of work that pond.wiki joins across your agent sessions, with its pull requests, tickets and
 files. Ask your agent "where did I leave off?", or use the terminal:
 
 ```bash
@@ -88,7 +88,7 @@ Agents use the same search through MCP.
 
 ## Settings
 
-The menu bar item opens the settings window: General, Sources, File Types and Privacy. pond reads images, video
+The menu bar item opens the settings window: General, Sources, File Types and Privacy. pond.wiki reads images, video
 and audio by content only for the files that you use.
 
 ## Design

@@ -20,12 +20,12 @@ const MD_END: &str = "<!-- pondwiki:memory:end -->";
 const BACKUPS_KEPT: usize = 5;
 /// The hook's timeout in Claude Code's settings, in seconds: a backstop only, the client's own deadline is 120 ms.
 const HOOK_TIMEOUT_S: u64 = 1;
-/// A file in each folder that pond made, so that uninstall removes only its own folders.
+/// A file in each folder that pond.wiki made, so that uninstall removes only its own folders.
 const MARK: &str = ".pondwiki";
 const TOML_START: &str = "# pondwiki:start";
 const TOML_END: &str = "# pondwiki:end";
 
-// The names before the rename to pond. Install and uninstall find and replace what install made under them.
+// The names before the rename to pond.wiki. Install and uninstall find and replace what install made under them.
 const LEGACY_LABEL: &str = "tools.pensieve";
 const LEGACY_SERVER: &str = "pensieve";
 const LEGACY_SKILLS: [&str; 3] = ["pensieve-search", "pensieve-thoughts", "pensieve-memory"];
@@ -226,7 +226,7 @@ fn launch_agent(port: u16, on: bool) -> Result<(), String> {
 }
 
 /// Claude Code, through its CLI, which owns ~/.claude.json. A server named pondwiki that runs another program
-/// stays: pond does not change what it did not add.
+/// stays: pond.wiki does not change what it did not add.
 fn claude_mcp(on: bool) -> Result<String, String> {
     let Some(claude) = which("claude") else { return Ok("Claude Code is not installed".into()) };
     let old = claude_mcp_legacy(&claude);
@@ -251,7 +251,7 @@ fn claude_mcp_server(claude: &str, on: bool) -> Result<&'static str, String> {
     let have = run(&claude, &["mcp", "get", SERVER]).ok();
     let ours = have.as_deref().is_some_and(|t| t.contains(&exe()));
     if have.is_some() && !ours {
-        return Err(format!("Claude Code has an MCP server named {SERVER} that pond did not add; remove it with `claude mcp remove --scope user {SERVER}` and run install again"));
+        return Err(format!("Claude Code has an MCP server named {SERVER} that pond.wiki did not add; remove it with `claude mcp remove --scope user {SERVER}` and run install again"));
     }
     if on && !ours {
         run(&claude, &["mcp", "add", "--scope", "user", SERVER, "--", &exe(), "mcp"])?;
@@ -261,7 +261,7 @@ fn claude_mcp_server(claude: &str, on: bool) -> Result<&'static str, String> {
     Ok(if on { "added to Claude Code" } else { "removed from Claude Code" })
 }
 
-/// Codex reads ~/.codex/config.toml. pond's block sits between two marker lines.
+/// Codex reads ~/.codex/config.toml. pond.wiki's block sits between two marker lines.
 fn codex_mcp(on: bool) -> Result<&'static str, String> {
     let dir = home().join(".codex");
     if !dir.is_dir() {
@@ -287,7 +287,7 @@ fn codex_edit(text: &str, exe: &str, on: bool) -> Result<String, String> {
     let rest = rest.trim_matches('\n').to_string();
     let theirs = Regex::new(&format!(r"(?m)^\s*\[mcp_servers\.{SERVER}\]")).map_err(|e| e.to_string())?.is_match(&rest);
     if theirs {
-        return Err(format!("it has an MCP server named {SERVER} that pond did not add"));
+        return Err(format!("it has an MCP server named {SERVER} that pond.wiki did not add"));
     }
     let block = format!("{TOML_START}\n[mcp_servers.{SERVER}]\ncommand = {}\nargs = [\"mcp\"]\n{TOML_END}\n", json!(exe));
     Ok(if on { format!("{}{block}", if rest.is_empty() { String::new() } else { format!("{rest}\n\n") }) }
@@ -343,7 +343,7 @@ fn remove_legacy_skills(skills: &Path, link_dirs: &[PathBuf]) -> Vec<String> {
 fn skill(name: &str, text: &str, on: bool) -> Result<(), String> {
     let d = skills_dir().join(name);
     if d.exists() && !d.join(MARK).exists() {
-        return Err(format!("{} exists and pond did not make it; leaving it alone", d.display()));
+        return Err(format!("{} exists and pond.wiki did not make it; leaving it alone", d.display()));
     }
     for link in skill_links(name) {
         if link.is_symlink() {
@@ -360,7 +360,7 @@ fn skill(name: &str, text: &str, on: bool) -> Result<(), String> {
     }
     std::fs::create_dir_all(&d).map_err(|e| e.to_string())?;
     std::fs::write(d.join("SKILL.md"), text).map_err(|e| e.to_string())?;
-    std::fs::write(d.join(MARK), "pond made this folder. `pondwiki uninstall` removes it.\n").map_err(|e| e.to_string())?;
+    std::fs::write(d.join(MARK), "pond.wiki made this folder. `pondwiki uninstall` removes it.\n").map_err(|e| e.to_string())?;
     for link in skill_links(name) {
         if link.exists() {
             continue; // someone else's skill of the same name
@@ -438,7 +438,7 @@ fn hook_handler(exe: &str, port: u16) -> Value {
     json!({"type": "command", "command": exe, "args": ["hook", "prompt", "--port", port.to_string()], "timeout": HOOK_TIMEOUT_S})
 }
 
-/// A handler that pond added: it runs this exact program with `hook prompt`, in exec form or as the fallback
+/// A handler that pond.wiki added: it runs this exact program with `hook prompt`, in exec form or as the fallback
 /// shell string that starts with the quoted program, or the same program at its path before the rename
 /// (~/.pensieve/bin/pensieve). A handler of another program named pondwiki is not ours.
 fn is_ours(h: &Value, exe: &str) -> bool {
@@ -488,13 +488,13 @@ fn parse_settings(text: &str) -> Result<Value, String> {
     if text.trim().is_empty() {
         return Ok(json!({}));
     }
-    let v: Value = serde_json::from_str(text).map_err(|e| format!("settings.json is not valid JSON ({e}); pond does not change it"))?;
+    let v: Value = serde_json::from_str(text).map_err(|e| format!("settings.json is not valid JSON ({e}); pond.wiki does not change it"))?;
     if !v.is_object() {
-        return Err("settings.json is not a JSON object; pond does not change it".into());
+        return Err("settings.json is not a JSON object; pond.wiki does not change it".into());
     }
     if json_text(&v, text.ends_with('\n'))? != text {
         return Err("settings.json is not in the layout that Claude Code writes (2-space JSON), so a change would rewrite \
-                    lines that are not pond's; pond does not change it".into());
+                    lines that are not pond.wiki's; pond.wiki does not change it".into());
     }
     Ok(v)
 }
@@ -504,7 +504,7 @@ fn parse_settings(text: &str) -> Result<Value, String> {
 fn hook_edit(text: &str, exe: &str, port: u16, on: bool) -> Result<Option<String>, String> {
     let mut v = parse_settings(text)?;
     if v.get("hooks").is_some_and(|h| !h.is_object()) {
-        return Err("settings.json has a `hooks` value that is not an object; pond does not change it".into());
+        return Err("settings.json has a `hooks` value that is not an object; pond.wiki does not change it".into());
     }
     let mut removed_any = false;
     if let Some(events) = v.get_mut("hooks").and_then(Value::as_object_mut) {
@@ -562,7 +562,7 @@ fn claude_hook_at(settings: &Path, backups: &Path, exe: &str, port: u16, on: boo
     }
     let before = mtime(settings);
     let text = match std::fs::read(settings) {
-        Ok(b) => String::from_utf8(b).map_err(|_| "settings.json is not UTF-8; pond does not change it".to_string())?,
+        Ok(b) => String::from_utf8(b).map_err(|_| "settings.json is not UTF-8; pond.wiki does not change it".to_string())?,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
         Err(e) => return Err(e.to_string()),
     };
@@ -601,15 +601,15 @@ fn claude_hook(on: bool, port: u16) -> Result<String, String> {
 /// The CLAUDE.md block (spec 12.1). Its first line says what is true now: auto memory on or off.
 fn md_block(auto_memory_off: bool) -> String {
     let first = if auto_memory_off {
-        "Claude auto memory is off. pond keeps memories in ~/.claude/projects/*/memory."
+        "Claude auto memory is off. pond.wiki keeps memories in ~/.claude/projects/*/memory."
     } else {
-        "pond keeps memories in ~/.claude/projects/*/memory, the folders of Claude auto memory."
+        "pond.wiki keeps memories in ~/.claude/projects/*/memory, the folders of Claude auto memory."
     };
     format!("{MD_START}
-## Memory (pond)
+## Memory (pond.wiki)
 {first}
 - At the start of a task in a repo, call the pondwiki `memory` tool with the topic (or with no arguments for this repo's list).
-- Cards titled \"pond memories that may apply\" can come with a prompt. They are saved notes and can be stale. Read the file before you rely on details. Check PR and ticket state with gh.
+- Cards titled \"pond.wiki memories that may apply\" can come with a prompt. They are saved notes and can be stale. Read the file before you rely on details. Check PR and ticket state with gh.
 - Save with `remember`, not with Write, Edit or Bash. Save when the user corrects you or states a preference, confirms an approach, makes a decision, or gives a project fact or reference you will need again. Use absolute dates.
 - Do not save what the code or git history shows, details of only this conversation, or secrets.
 - If `remember` says a similar memory exists, update that one (pass its id). Use `forget` with a reason for a wrong memory.
@@ -621,18 +621,18 @@ fn md_block(auto_memory_off: bool) -> String {
 /// The CLAUDE.md text with our block put in or replaced (Some) or taken out (None). Only the text between the
 /// markers changes; unbalanced or repeated markers are an error.
 fn md_edit(text: &str, block: Option<&str>) -> Result<String, String> {
-    // A block that install wrote before the rename to pond has pensieve markers.
+    // A block that install wrote before the rename to pond.wiki has pensieve markers.
     let renamed = text.replace(LEGACY_MD_START, MD_START).replace(LEGACY_MD_END, MD_END);
     let text = renamed.as_str();
     let (starts, ends) = (text.matches(MD_START).count(), text.matches(MD_END).count());
     if starts > 1 || ends > 1 || starts != ends {
-        return Err(format!("CLAUDE.md has {starts} `{MD_START}` and {ends} `{MD_END}` lines; fix them by hand, pond does not change it"));
+        return Err(format!("CLAUDE.md has {starts} `{MD_START}` and {ends} `{MD_END}` lines; fix them by hand, pond.wiki does not change it"));
     }
     if starts == 1 {
         let s = text.find(MD_START).expect("found");
         let e = text.find(MD_END).expect("found") + MD_END.len();
         if e < s + MD_START.len() {
-            return Err("CLAUDE.md has pond's end marker before its start marker; pond does not change it".into());
+            return Err("CLAUDE.md has pond.wiki's end marker before its start marker; pond.wiki does not change it".into());
         }
         return Ok(match block {
             Some(b) => format!("{}{b}{}", &text[..s], &text[e..]),
@@ -705,7 +705,7 @@ fn auto_memory_edit(text: &str, to: Option<bool>) -> Result<String, String> {
 }
 
 /// `install --memory` turns Claude auto memory off and records the value it had; uninstall puts that value back,
-/// only when pond set it and it is still off.
+/// only when pond.wiki set it and it is still off.
 fn auto_memory_at(settings: &Path, record: &Path, backups: &Path, on: bool) -> Result<String, String> {
     let rec: Value = std::fs::read_to_string(record).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_else(|| json!({}));
     let before = mtime(settings);
@@ -785,10 +785,10 @@ fn report(step: &str, r: Result<impl std::fmt::Display, String>) -> bool {
     }
 }
 
-/// `memory` (`install --memory`): pond takes over memory, so `autoMemoryEnabled` is set false; refused unless
+/// `memory` (`install --memory`): pond.wiki takes over memory, so `autoMemoryEnabled` is set false; refused unless
 /// the hook is calibrated and on (spec 11).
 pub fn install(port: u16, memory: bool) -> bool {
-    println!("Installing pond");
+    println!("Installing pond.wiki");
     if !report("data folder", migrate()) {
         return false;
     }
@@ -811,7 +811,7 @@ pub fn install(port: u16, memory: bool) -> bool {
 }
 
 pub fn uninstall(purge: bool) -> bool {
-    println!("Removing pond");
+    println!("Removing pond.wiki");
     // the hook entry goes before the program that it runs
     let mut ok = report("auto memory", auto_memory(false));
     ok &= report("prompt hook", claude_hook(false, 0));
@@ -863,7 +863,7 @@ pub fn status(port: u16) -> bool {
     }
     println!("backups: {}", backup_dir().display());
     if home().join(".claude/hooks/pensieve-gate.sh").exists() {
-        println!("0.21 leftover ~/.claude/hooks/pensieve-gate.sh exists, unused; pond does not remove it");
+        println!("0.21 leftover ~/.claude/hooks/pensieve-gate.sh exists, unused; pond.wiki does not remove it");
     }
     true
 }

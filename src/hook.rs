@@ -48,7 +48,7 @@ const SHADOW_TOP: usize = 3;
 const OUT_MAX: usize = 10_000;
 /// Tags that open the text of prompts Claude Code writes itself (notifications, reminders, slash command output).
 const OWN_TAGS: [&str; 3] = ["task-notification", "system-reminder", "command-"];
-const HEADER: &str = "pond memories that may apply (saved notes, may be stale; Read the file before relying on details):";
+const HEADER: &str = "pond.wiki memories that may apply (saved notes, may be stale; Read the file before relying on details):";
 
 /// Why the hook's query vector is missing.
 #[derive(Debug, Clone, PartialEq)]

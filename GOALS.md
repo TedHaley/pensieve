@@ -1,11 +1,11 @@
 # Goals
 
-pond makes your coding agents faster and makes them use fewer tokens. It also keeps your work together across
+pond.wiki makes your coding agents faster and makes them use fewer tokens. It also keeps your work together across
 agent sessions, as thoughts.
 
 It has four parts: a background indexer, a service for agents (MCP), three skills, and a menu bar item for the settings.
 One skill tells agents when to use the search. One tells agents how to show your thoughts. One tells agents how to
-save and find memories. The menu bar item opens a settings window. Apart from it, you use pond through your agents and the `pondwiki` command.
+save and find memories. The menu bar item opens a settings window. Apart from it, you use pond.wiki through your agents and the `pondwiki` command.
 
 ## Scope
 
@@ -15,7 +15,7 @@ save and find memories. The menu bar item opens a settings window. Apart from it
 | Indexing of code, documents and agent sessions | Threads, to-dos, and calls to GitHub and Jira |
 | Thoughts: work joined across sessions, with the pull requests, tickets and files that the sessions name | The page (`static/`), the REST API for the page |
 | MCP tools: `search`, `read`, `thoughts`, `recall`, `name_thought`, `decisions` (earlier decisions about a topic, read from the index) | The app window of 0.21 |
-| Memory: `remember`, `forget`, `memory`, `record_state`. pond indexes and writes the Claude Code memory files | Hooks: search gate, session start lines |
+| Memory: `remember`, `forget`, `memory`, `record_state`. pond.wiki indexes and writes the Claude Code memory files | Hooks: search gate, session start lines |
 | The prompt hook: it adds memories to a prompt only above a measured floor. It starts in shadow mode, which only logs | |
 | The CLI: `install`, `status`, `uninstall`, `search`, `thoughts`, `watch`, `open`, `recall`, `name`, `decisions`, `memory` | |
 | Three skills for agents: `pondwiki-search`, `pondwiki-thoughts`, `pondwiki-memory` | |
@@ -28,8 +28,8 @@ save and find memories. The menu bar item opens a settings window. Apart from it
 ## Principles
 
 1. **Quiet.** The only interface is the menu bar item. It shows the status and opens the settings window.
-   `pondwiki install` adds a LaunchAgent, the MCP server and the skills. pond never shows a notification.
-2. **Pull, not push.** Agents call pond when the skill tells them that it is better than grep. The one exception is
+   `pondwiki install` adds a LaunchAgent, the MCP server and the skills. pond.wiki never shows a notification.
+2. **Pull, not push.** Agents call pond.wiki when the skill tells them that it is better than grep. The one exception is
    the prompt hook for memories, which adds a memory only when its score is above the measured floor.
 3. **Events, not polls.** File system events and transcript appends start the work. One safety sweep runs every 6
    hours. No loop wakes more often than once a minute when the Mac is idle.
@@ -40,8 +40,8 @@ save and find memories. The menu bar item opens a settings window. Apart from it
    a source that the user added.
 6. **One model, on MLX.** The embedding model is the only model. It runs on MLX, which uses about 1 GB where the f32
    candle path uses about 3.1 GB.
-7. **Measured.** Each change gets a measurement against the baseline. Two numbers decide: the energy that pond uses,
-   and the tokens and time that agents use for the same tasks with and without pond.
+7. **Measured.** Each change gets a measurement against the baseline. Two numbers decide: the energy that pond.wiki uses,
+   and the tokens and time that agents use for the same tasks with and without pond.wiki.
 
 ## Measures
 
@@ -51,7 +51,7 @@ save and find memories. The menu bar item opens a settings window. Apart from it
 | Energy Impact | The `POWER` column of `top`, per process, mean over the hour |
 | Memory | The `MEM` column of `top`, which includes GPU memory |
 | Energy per indexed chunk | CPU seconds and Energy Impact of a first index of a fixed repo, divided by its chunks |
-| Agent tokens and time per task | The same tasks with and without pond, in a scratch agent setup |
+| Agent tokens and time per task | The same tasks with and without pond.wiki, in a scratch agent setup |
 
 `powermetrics` gives energy in mWh, but it needs root. Use it when root is available, and record which tool gave each
 number.

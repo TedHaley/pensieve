@@ -447,7 +447,7 @@ pub fn record_state_in(db: &Db, ix: &Index, a: &Map<String, Value>, c: &Caller) 
         Some(t)
     };
     if session.is_none() && thought.is_none() {
-        return Err("pond cannot tell which session or thought this state is for: pass thought (th_... from the thoughts tool) \
+        return Err("pond.wiki cannot tell which session or thought this state is for: pass thought (th_... from the thoughts tool) \
                     or session (your Claude session id)".into());
     }
     let cwd = (!c.cwd.is_empty()).then(|| c.cwd.to_string());

@@ -132,7 +132,7 @@ impl Gemma {
         if self.model().is_err() {
             return;
         }
-        let words = "pond memory hook warm up query about code reviews and repos ";
+        let words = "pond.wiki memory hook warm up query about code reviews and repos ";
         for (text, cap) in [(words.repeat(2), 64), (words.repeat(12), crate::hook::HOOK_QUERY_TOKENS)] {
             let _ = self.embed_query_capped(&text, cap, Duration::from_secs(30));
         }

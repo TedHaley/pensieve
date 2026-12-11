@@ -310,7 +310,7 @@ impl Index {
         })
     }
 
-    /// The document of a connection file path in the data folder. Ids made before the rename to pond name the
+    /// The document of a connection file path in the data folder. Ids made before the rename to pond.wiki name the
     /// path under ~/.pensieve.
     fn connection_doc(&self, path: &str) -> Option<i64> {
         [store::DATA_DIR, store::LEGACY_DATA_DIR].iter().find_map(|d| self.docs_resolve_path(path, &self.config().home.join(d)))
