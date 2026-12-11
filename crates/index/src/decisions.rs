@@ -442,7 +442,9 @@ impl Index {
         };
         let line = |i: usize| {
             let r = &rows[i];
-            let mut line = format!("- {} {SESSION_LINK}{}\n", cut(&r.ts, 10), r.session);
+            // an exchange row links to its exchange (`#k`), so that recall gives the text that matched
+            let anchor = r.k.map(|k| format!("#{k}")).unwrap_or_default();
+            let mut line = format!("- {} {SESSION_LINK}{}{anchor}\n", cut(&r.ts, 10), r.session);
             if r.k.is_none() {
                 line.push_str(&format!("  {}\n", flat(&r.text, TAIL_CHARS)));
             } else {
@@ -561,7 +563,8 @@ mod tests {
     }
 
     fn rows_of(out: &str, sid: &str) -> usize {
-        out.lines().filter(|l| l.starts_with("- ") && l.ends_with(&format!("{SESSION_LINK}{sid}"))).count()
+        let at = format!("{SESSION_LINK}{sid}");
+        out.lines().filter(|l| l.starts_with("- ") && (l.ends_with(&at) || l.contains(&format!("{at}#")))).count()
     }
 
     #[test]

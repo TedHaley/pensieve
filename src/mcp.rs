@@ -96,7 +96,7 @@ fn hits(text: &str) -> Vec<Value> {
 /// [id, null] of each row of the decisions tool's answer, for the usage log.
 fn decision_hits(text: &str) -> Vec<Value> {
     text.lines().filter(|l| l.starts_with("- ")).filter_map(|l| l.split_once(index::thoughts::SESSION_LINK))
-        .map(|(_, sid)| json!([format!("session:{sid}"), null])).collect()
+        .map(|(_, sid)| json!([format!("session:{}", sid.split('#').next().unwrap_or(sid)), null])).collect()
 }
 
 fn s(a: &Map<String, Value>, k: &str) -> String {
@@ -282,7 +282,7 @@ mod tests {
     #[test]
     fn decision_rows_are_logged_as_session_ids() {
         let text = "Earlier decisions about \"x\" (2 rows in 2 groups, newest first):\n\n## A · th_1 · 2026-01-05\n\
-                    - 2026-01-05 pondwiki://session/claude:ab-1\n  asked: use tabs\n## Memory · style · 2026-01-02\n\
+                    - 2026-01-05 pondwiki://session/claude:ab-1#3\n  asked: use tabs\n## Memory · style · 2026-01-02\n\
                     - 2026-01-02 pondwiki://session/claude:memory/-w/style\n  style: tabs\n\nrecall <link> gives the full context.";
         assert_eq!(decision_hits(text), vec![json!(["session:claude:ab-1", null]), json!(["session:claude:memory/-w/style", null])]);
     }
