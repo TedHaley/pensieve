@@ -1,5 +1,5 @@
 name: Bug
-description: Something in Pensieve does not work, or gives a wrong result.
+description: Something in memowees does not work, or gives a wrong result.
 labels: [bug]
 body:
   - type: textarea
@@ -12,10 +12,10 @@ body:
   - type: input
     id: version
     attributes:
-      label: Pensieve version
+      label: memowees version
       description: In the menu bar icon, or Settings → General.
   - type: textarea
     id: more
     attributes:
       label: Anything else
-      description: Your Mac (chip, macOS version), the agent, and lines from ~/.pensieve/server.log if there was an error. Leave out private code.
+      description: Your Mac (chip, macOS version), the agent, and lines from ~/.memowees/serve.log if there was an error. Leave out private code.

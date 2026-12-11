@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pensieve benchmark: MCP code search against grep for Claude Code agents</title>
-<meta name="description" content="How the Python app of Pensieve (0.21 and earlier) was measured against grep with Claude Sonnet in Claude Code, and the first-index energy of 0.22 against 0.21. The method, the results and the limits.">
+<title>memowees benchmark: MCP code search against grep for Claude Code agents</title>
+<meta name="description" content="How the Python app of memowees (0.21 and earlier) was measured against grep with Claude Sonnet in Claude Code, and the first-index energy of 0.22 against 0.21. The method, the results and the limits.">
 <link rel="canonical" href="https://pensieve.tools/docs/benchmark/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="Pensieve">
-<meta property="og:title" content="Pensieve benchmark: MCP code search against grep for Claude Code agents">
-<meta property="og:description" content="How the Python app of Pensieve (0.21 and earlier) was measured against grep with Claude Sonnet in Claude Code, and the first-index energy of 0.22 against 0.21. The method, the results and the limits.">
+<meta property="og:site_name" content="memowees">
+<meta property="og:title" content="memowees benchmark: MCP code search against grep for Claude Code agents">
+<meta property="og:description" content="How the Python app of memowees (0.21 and earlier) was measured against grep with Claude Sonnet in Claude Code, and the first-index energy of 0.22 against 0.21. The method, the results and the limits.">
 <meta property="og:url" content="https://pensieve.tools/docs/benchmark/">
 <meta property="og:image" content="https://pensieve.tools/og.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/docs/docs.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Benchmark","description":"How the Python app of Pensieve (0.21 and earlier) was measured against grep with Claude Sonnet in Claude Code, and the first-index energy of 0.22 against 0.21. The method, the results and the limits.","url":"https://pensieve.tools/docs/benchmark/","isPartOf":{"@type":"WebSite","name":"Pensieve","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"Pensieve","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Benchmark","description":"How the Python app of memowees (0.21 and earlier) was measured against grep with Claude Sonnet in Claude Code, and the first-index energy of 0.22 against 0.21. The method, the results and the limits.","url":"https://pensieve.tools/docs/benchmark/","isPartOf":{"@type":"WebSite","name":"memowees","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"memowees","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -29,9 +29,9 @@
   <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
 </svg>
 <header class="top">
-  <a class="brand" href="/" aria-label="Pensieve home"><svg aria-hidden="true"><use href="#mark"/></svg>Pensieve <span>Docs</span></a>
+  <a class="brand" href="/" aria-label="memowees home"><svg aria-hidden="true"><use href="#mark"/></svg>memowees <span>Docs</span></a>
   <nav aria-label="Site">
-    <a class="chip gh" href="https://github.com/TedHaley/pensieve"><svg aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a>
+    <a class="chip gh" href="https://github.com/TedHaley/memowees"><svg aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a>
     <a class="chip solid" href="/docs/install/">Install</a>
   </nav>
 </header>
@@ -40,9 +40,9 @@
 <main>
 <p class="crumb">Docs</p>
 <h1>Benchmark</h1>
-<p class="lede">This page tells you how we measured Pensieve against grep, what the results are, and what we did not measure.</p>
-<div class="note warn"><p>The agent and search results on this page measured the Python app of Pensieve (0.21
-and earlier). Pensieve 0.22 is a new app in Rust. The agent benchmark has not been run on 0.22 yet. Only the
+<p class="lede">This page tells you how we measured memowees against grep, what the results are, and what we did not measure.</p>
+<div class="note warn"><p>The agent and search results on this page measured the Python app of memowees (0.21
+and earlier). memowees 0.22 is a new app in Rust. The agent benchmark has not been run on 0.22 yet. Only the
 <a href="#first-index">first-index numbers</a> measured 0.22.</p></div>
 
 <div class="stats">
@@ -51,25 +51,25 @@ and earlier). Pensieve 0.22 is a new app in Rust. The agent benchmark has not be
   <div><b>−29%</b><span>time per lookup: 6.8 s against 9.5 s</span></div>
   <div><b>90%</b><span>tasks solved, the same as with grep (129 / 144)</span></div>
 </div>
-<p>These four numbers are from the last batch (2026-10-13), with clean Claude Code settings. Pensieve solved as many
-tasks as grep, with about half the tool calls. An earlier batch, with Pensieve 0.5.6, solved 91% against 85% with
+<p>These four numbers are from the last batch (2026-10-13), with clean Claude Code settings. memowees solved as many
+tasks as grep, with about half the tool calls. An earlier batch, with memowees 0.5.6, solved 91% against 85% with
 grep. The later clean batches did not repeat this gain.</p>
 
 <h2 id="method">Method</h2>
 <ol>
   <li>A script made tasks from indexed code. Each task described one piece of code. The answer was the file that held it.</li>
   <li>It wrote each task in one of these styles: a plain description, a name that the code defines, an error string from the code, or a mix of a name and words.</li>
-  <li>It split the tasks into a dev set, which we used to tune Pensieve, and a test set, which we did not use to tune.</li>
+  <li>It split the tasks into a dev set, which we used to tune memowees, and a test set, which we did not use to tune.</li>
   <li>It ran Claude Sonnet headless through Claude Code (<code>claude -p</code>) on each test task, once in each setup.</li>
   <li>It recorded whether the answer named the right file, the tool calls, the tokens, the time, and the cost that Claude Code reported.</li>
 </ol>
-<div class="tbl"><table><thead><tr><th>Setup</th><th>Tools that the agent had</th></tr></thead><tbody><tr><td>grep</td><td>Read, Grep and Glob</td></tr><tr><td>guided</td><td>Read, Grep and Glob, plus Pensieve's <code>search</code>, <code>read</code> and <code>similar</code>, plus a “search before you grep” instructions block</td></tr><tr><td>only</td><td>Pensieve's tools and Read, with no Grep or Glob. Only in the later batches.</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th>Setup</th><th>Tools that the agent had</th></tr></thead><tbody><tr><td>grep</td><td>Read, Grep and Glob</td></tr><tr><td>guided</td><td>Read, Grep and Glob, plus memowees's <code>search</code>, <code>read</code> and <code>similar</code>, plus a “search before you grep” instructions block</td></tr><tr><td>only</td><td>memowees's tools and Read, with no Grep or Glob. Only in the later batches.</td></tr></tbody></table></div>
 <div class="tbl"><table><thead><tr><th>Item</th><th>Value</th></tr></thead><tbody><tr><td>Model</td><td>Claude Sonnet, in Claude Code</td></tr><tr><td>Tasks</td><td>72 held-out (test) tasks</td></tr><tr><td>Repos</td><td>4 repos, from 504 to 34,847 files</td></tr><tr><td>Runs</td><td>Each task twice in each setup: 144 runs per setup</td></tr><tr><td>Order</td><td>All setups of a batch ran interleaved, in one batch</td></tr></tbody></table></div>
 <p>Cost depends on the state of the prompt cache of Claude. The same tokens can cost 4 times more with a cold cache.
 Thus we compare cost only between setups in one batch.</p>
 
-<h2 id="results">Results: first batch (Pensieve 0.5.6)</h2>
-<div class="tbl"><table><thead><tr><th></th><th class=n>grep</th><th class=n>guided (Pensieve)</th><th class=n>Change</th></tr></thead><tbody><tr><td>Tasks solved</td><td class=n>123 / 144 (85%)</td><td class=n><strong>131 / 144 (91%)</strong></td><td class=n>+6 points</td></tr><tr><td>Tool calls per lookup</td><td class=n>3.44</td><td class=n><strong>1.97</strong></td><td class=n>−43%</td></tr><tr><td>Cost per lookup</td><td class=n>$0.050</td><td class=n><strong>$0.041</strong></td><td class=n>−18%</td></tr><tr><td>Tokens per lookup</td><td class=n>67k</td><td class=n><strong>57k</strong></td><td class=n>−16%</td></tr><tr><td>Time per lookup (mean)</td><td class=n>10.9 s</td><td class=n><strong>8.6 s</strong></td><td class=n>−21%</td></tr></tbody></table></div>
+<h2 id="results">Results: first batch (memowees 0.5.6)</h2>
+<div class="tbl"><table><thead><tr><th></th><th class=n>grep</th><th class=n>guided (memowees)</th><th class=n>Change</th></tr></thead><tbody><tr><td>Tasks solved</td><td class=n>123 / 144 (85%)</td><td class=n><strong>131 / 144 (91%)</strong></td><td class=n>+6 points</td></tr><tr><td>Tool calls per lookup</td><td class=n>3.44</td><td class=n><strong>1.97</strong></td><td class=n>−43%</td></tr><tr><td>Cost per lookup</td><td class=n>$0.050</td><td class=n><strong>$0.041</strong></td><td class=n>−18%</td></tr><tr><td>Tokens per lookup</td><td class=n>67k</td><td class=n><strong>57k</strong></td><td class=n>−16%</td></tr><tr><td>Time per lookup (mean)</td><td class=n>10.9 s</td><td class=n><strong>8.6 s</strong></td><td class=n>−21%</td></tr></tbody></table></div>
 
 <h2 id="clean-runs">Results: later batches with clean settings</h2>
 <p>The first batch loaded the Claude Code settings of the computer that ran it. The later batches loaded only the
@@ -86,9 +86,9 @@ with the same 72 tasks:</p>
 <p>A second set measured one search, with no agent. It had 2,377 queries in the same four repos. Each query had one
 right file. “@1” is the share of queries where the right file was first. The grep row is one case-insensitive grep,
 with files ranked by the number of matches.</p>
-<div class="tbl"><table><thead><tr><th>Query kind</th><th class=n>Queries</th><th class=n>Pensieve 0.6.4 @1</th><th class=n>grep @1</th></tr></thead><tbody><tr><td>Question in plain words</td><td class=n>334</td><td class=n>47.9%</td><td class=n>0%</td></tr><tr><td>Name plus words</td><td class=n>333</td><td class=n>70.9%</td><td class=n>0%</td></tr><tr><td>Name</td><td class=n>219</td><td class=n>94.1%</td><td class=n>51.3%</td></tr><tr><td>Exact string</td><td class=n>714</td><td class=n>84.6%</td><td class=n>85.2%</td></tr><tr><td>String that 2 or more files contain</td><td class=n>404</td><td class=n>37.1%</td><td class=n>39.7%</td></tr><tr><td>Message as it shows in a log</td><td class=n>373</td><td class=n>56.3%</td><td class=n>0%</td></tr><tr><td><strong>All</strong></td><td class=n>2,377</td><td class=n><strong>65.9%</strong></td><td class=n>37.1%</td></tr></tbody></table></div>
-<p>In the top 8 results, Pensieve had the right file for 91.6% of queries. Grep had it for 53.1%. Grep was level
-with Pensieve on exact strings.</p>
+<div class="tbl"><table><thead><tr><th>Query kind</th><th class=n>Queries</th><th class=n>memowees 0.6.4 @1</th><th class=n>grep @1</th></tr></thead><tbody><tr><td>Question in plain words</td><td class=n>334</td><td class=n>47.9%</td><td class=n>0%</td></tr><tr><td>Name plus words</td><td class=n>333</td><td class=n>70.9%</td><td class=n>0%</td></tr><tr><td>Name</td><td class=n>219</td><td class=n>94.1%</td><td class=n>51.3%</td></tr><tr><td>Exact string</td><td class=n>714</td><td class=n>84.6%</td><td class=n>85.2%</td></tr><tr><td>String that 2 or more files contain</td><td class=n>404</td><td class=n>37.1%</td><td class=n>39.7%</td></tr><tr><td>Message as it shows in a log</td><td class=n>373</td><td class=n>56.3%</td><td class=n>0%</td></tr><tr><td><strong>All</strong></td><td class=n>2,377</td><td class=n><strong>65.9%</strong></td><td class=n>37.1%</td></tr></tbody></table></div>
+<p>In the top 8 results, memowees had the right file for 91.6% of queries. Grep had it for 53.1%. Grep was level
+with memowees on exact strings.</p>
 
 <h2 id="overview-tool">Repo overviews</h2>
 <p>We asked “Give me a high-level overview of this repository” in five repos, three times each. A second Claude run
@@ -106,21 +106,21 @@ embeds on the GPU, and CPU seconds do not include GPU time. These are thus not v
 
 <h2 id="limits">What we did not measure</h2>
 <ul>
-  <li><strong>Pensieve 0.22 with agents.</strong> The agent and search results above measured the Python app.</li>
+  <li><strong>memowees 0.22 with agents.</strong> The agent and search results above measured the Python app.</li>
   <li><strong>Other models and agents.</strong> Every agent run used Claude Sonnet in Claude Code. We did not measure Codex.</li>
   <li><strong>Other repos.</strong> The tasks came from four repos on one computer. We do not publish their names, and the run files are not public.</li>
-  <li><strong>Full coding tasks.</strong> Each task asked the agent to find one file. We did not measure whether Pensieve helps an agent fix a bug or ship a feature.</li>
+  <li><strong>Full coding tasks.</strong> Each task asked the agent to find one file. We did not measure whether memowees helps an agent fix a bug or ship a feature.</li>
   <li><strong>Generated tasks.</strong> A model wrote the tasks from the code. Real questions from real sessions are noisier.</li>
   <li><strong>Independent runs.</strong> Nobody outside the project has run the benchmark.</li>
 </ul>
 <nav class="pager" aria-label="Pages"><a class="prev" href="/docs/memory/"><small>Previous</small>Memory</a><a class="next" href="/docs/privacy/"><small>Next</small>Privacy and data</a></nav>
-<p class="edit">Something wrong or missing? <a href="https://github.com/TedHaley/pensieve/issues/new/choose">Tell us on GitHub</a>.</p>
+<p class="edit">Something wrong or missing? <a href="https://github.com/TedHaley/memowees/issues/new/choose">Tell us on GitHub</a>.</p>
 </main>
 </div>
 <footer>
   <div class="in">
-    <span>Pensieve · made by <a href="https://tedhaley.ca">Ted Haley</a> · MIT license</span>
-    <nav><a href="/">Home</a><a href="/docs/">Docs</a><a href="https://github.com/TedHaley/pensieve">GitHub</a><a href="https://github.com/TedHaley/pensieve/releases">Releases</a><a href="https://github.com/TedHaley/pensieve/issues/new/choose">Feedback</a></nav>
+    <span>memowees · made by <a href="https://tedhaley.ca">Ted Haley</a> · MIT license</span>
+    <nav><a href="/">Home</a><a href="/docs/">Docs</a><a href="https://github.com/TedHaley/memowees">GitHub</a><a href="https://github.com/TedHaley/memowees/releases">Releases</a><a href="https://github.com/TedHaley/memowees/issues/new/choose">Feedback</a></nav>
   </div>
 </footer>
 <script>

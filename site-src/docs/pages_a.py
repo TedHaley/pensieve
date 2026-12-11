@@ -30,40 +30,40 @@ def page(slug, nav, title, desc, h1, lede, body, crumb="Docs"):
 
 
 page("", "Overview",
-     "Pensieve docs: a local index and MCP server for Claude Code and Codex",
-     "Pensieve documentation. A free Mac app that indexes your code, documents and agent sessions, and gives "
+     "memowees docs: a local index and MCP server for Claude Code and Codex",
+     "memowees documentation. A free Mac app that indexes your code, documents and agent sessions, and gives "
      "Claude Code and Codex search, thoughts and memory over MCP.",
-     "Pensieve documentation",
-     "This page tells you what Pensieve is, what its parts do, and where to start.",
+     "memowees documentation",
+     "This page tells you what memowees is, what its parts do, and where to start.",
      f"""
-<p>Pensieve makes your coding agents faster, and it makes them use fewer tokens. It indexes your code, documents and
+<p>memowees makes your coding agents faster, and it makes them use fewer tokens. It indexes your code, documents and
 agent sessions on your Mac. Your agents search the index over MCP in one call, in place of a chain of grep calls.
-Pensieve also joins your work across agent sessions as <a href="/docs/thoughts/">thoughts</a>, and it keeps the
+memowees also joins your work across agent sessions as <a href="/docs/thoughts/">thoughts</a>, and it keeps the
 memories of your agents.</p>
-<p>Pensieve is free and open source under the MIT license. It runs on a Mac with Apple silicon and macOS 26.</p>
+<p>memowees is free and open source under the MIT license. It runs on a Mac with Apple silicon and macOS 26.</p>
 
 <div class="cards">
   <a href="/docs/install/"><b><i style="--c:var(--ink)"></i>Install</b><span>One command. It sets up Claude Code and Codex.</span></a>
   <a href="/docs/agents/"><b><i style="--c:var(--c-agents)"></i>Agents</b><span>What install adds to Claude Code and Codex, and how to connect other MCP clients.</span></a>
   <a href="/docs/mcp-tools/"><b><i style="--c:var(--c-agents)"></i>MCP tools</b><span>The 13 tools, their arguments and what they return.</span></a>
-  <a href="/docs/memory/"><b><i style="--c:var(--c-owners)"></i>Memory</b><span>How Pensieve saves, finds and forgets the memories of your agents.</span></a>
+  <a href="/docs/memory/"><b><i style="--c:var(--c-owners)"></i>Memory</b><span>How memowees saves, finds and forgets the memories of your agents.</span></a>
 </div>
 
 <h2 id="parts">The four parts</h2>
 {table(["Part", "What it does"], [
     ["Background indexer", "Indexes your code, documents and agent sessions. File events start the work. Indexing runs at background priority."],
     ["MCP server", "Gives your agents 13 tools: search, thoughts across sessions, earlier decisions and memory."],
-    ["Three skills", "<code>pensieve-search</code> tells agents when a search is better than grep. <code>pensieve-thoughts</code> tells them how to show your thoughts. <code>pensieve-memory</code> tells them how to save and find memories."],
+    ["Three skills", "<code>memowees-search</code> tells agents when a search is better than grep. <code>memowees-thoughts</code> tells them how to show your thoughts. <code>memowees-memory</code> tells them how to save and find memories."],
     ["Menu bar item", "Shows the status and the query stats. It opens the settings window."],
 ])}
-<p>You use Pensieve through your agents and the <code>pensieve</code> command. The menu bar item has no other
-window. Pensieve shows no notifications.</p>
+<p>You use memowees through your agents and the <code>memowees</code> command. The menu bar item has no other
+window. memowees shows no notifications.</p>
 
 <h2 id="search">Search</h2>
 <p>Search finds code, documents and agent sessions by meaning and by exact words in one call. Each hit shows the
 path, the line, the enclosing definition and the line that matched. Your agents search with the <code>search</code>
 tool. You can run the same search in a terminal:</p>
-{pre('pensieve search "retry logic for webhooks" --kind code')}
+{pre('memowees search "retry logic for webhooks" --kind code')}
 {table(["Query", "Finds"], [
     ["<code>retry failed webhook delivery</code>", "Items about that subject, by meaning and by words"],
     ["<code>\"rate limit\"</code>", "Items that contain those exact words"],
@@ -78,13 +78,13 @@ tool. You can run the same search in a terminal:</p>
 ])}
 
 <h2 id="thoughts">Thoughts</h2>
-<p>A thought is one piece of work that Pensieve joins across your agent sessions, with its pull requests, tickets
-and files. Ask your agent “where did I leave off?”, or run <code>pensieve thoughts</code>. Each thought has a
-<code>pensieve://thought/th_…</code> link. Paste the link into an agent session to continue that work.
+<p>A thought is one piece of work that memowees joins across your agent sessions, with its pull requests, tickets
+and files. Ask your agent “where did I leave off?”, or run <code>memowees thoughts</code>. Each thought has a
+<code>memowees://thought/th_…</code> link. Paste the link into an agent session to continue that work.
 <a href="/docs/thoughts/">Read about thoughts</a>.</p>
 
 <h2 id="memory">Memory</h2>
-<p>Pensieve indexes the Claude Code memory files in <code>~/.claude/projects/*/memory</code>. Agents save memories
+<p>memowees indexes the Claude Code memory files in <code>~/.claude/projects/*/memory</code>. Agents save memories
 with <code>remember</code> and find them with <code>memory</code> when a memory applies. The <code>decisions</code>
 tool finds earlier decisions on a topic in your other sessions and memory files.
 <a href="/docs/memory/">Read about memory</a>.</p>
@@ -100,27 +100,27 @@ measured in agent transcripts.</p>
   <li><code>read</code>, <code>list_repos</code>, <code>name_thought</code> and the memory tools are not queries. They get no saving.</li>
 </ul>
 
-<h2 id="what-gets-indexed">What Pensieve indexes</h2>
+<h2 id="what-gets-indexed">What memowees indexes</h2>
 <ul>
   <li><strong>Agent sessions:</strong> the Claude Code sessions in <code>~/.claude</code> and the Codex sessions in <code>~/.codex</code>. You can add other folders of sessions in Settings → Sources.</li>
   <li><strong>Git repositories:</strong> the repos below your home folder, to 4 folder levels. A repo with more than 5,000 tracked files is indexed only when an agent works in it, or when you add it.</li>
   <li><strong>Documents:</strong> the files in <code>~/Documents</code>, <code>~/Desktop</code>, <code>~/Downloads</code> and the folders that you add.</li>
-  <li><strong>Images, video and audio:</strong> by content, only for the files that you use. A file is in use after 2 opens, 2 edits at least one hour apart, or 1 agent session. The other files in the folder of a file in use are also in use. Pensieve downloads the image part or the sound part of the model when the first such file is in use.</li>
+  <li><strong>Images, video and audio:</strong> by content, only for the files that you use. A file is in use after 2 opens, 2 edits at least one hour apart, or 1 agent session. The other files in the folder of a file in use are also in use. memowees downloads the image part or the sound part of the model when the first such file is in use.</li>
 </ul>
-<p>Pensieve never indexes files that look like secrets, such as <code>.env</code> files, keys and password exports.
+<p>memowees never indexes files that look like secrets, such as <code>.env</code> files, keys and password exports.
 The settings window has four tabs: General, Sources, File Types and Privacy.</p>
 
 <h2 id="model">The model</h2>
-<p>Pensieve has one model: EmbeddingGemma 2. It turns text, images and sound into vectors on the GPU of your Mac.
-Pensieve has no text model, and it needs no API key.</p>
+<p>memowees has one model: EmbeddingGemma 2. It turns text, images and sound into vectors on the GPU of your Mac.
+memowees has no text model, and it needs no API key.</p>
 """)
 
 page("install", "Install",
-     "Install Pensieve on a Mac: the MCP server for Claude Code and Codex",
-     "Install Pensieve with one command on a Mac with Apple silicon and macOS 26. What pensieve install changes, "
+     "Install memowees on a Mac: the MCP server for Claude Code and Codex",
+     "Install memowees with one command on a Mac with Apple silicon and macOS 26. What memowees install changes, "
      "how to update, and how to uninstall.",
-     "Install Pensieve",
-     "This page tells you how to install, update and uninstall Pensieve, and what install changes on your Mac.",
+     "Install memowees",
+     "This page tells you how to install, update and uninstall memowees, and what install changes on your Mac.",
      f"""
 <h2 id="requirements">Requirements</h2>
 <ul>
@@ -137,19 +137,19 @@ page("install", "Install",
 {pre("curl -fsSL https://pensieve.tools/install.sh | sh")}</li>
   <li>Restart each Claude Code or Codex session that is open. An agent loads its MCP servers when it starts.</li>
 </ol>
-<p>The script downloads the latest <code>Pensieve.dmg</code> from GitHub Releases. It copies the app to
-<code>~/Applications</code>, then runs <code>pensieve install</code> from the app. At the end, it opens the app.</p>
+<p>The script downloads the latest <code>Memowees.dmg</code> from GitHub Releases. It copies the app to
+<code>~/Applications</code>, then runs <code>memowees install</code> from the app. At the end, it opens the app.</p>
 {table(["Variable", "What it does"], [
-    ["<code>PENSIEVE_REF=v0.22.0</code>", "Installs that release, not the latest."],
-    ["<code>PENSIEVE_APP=/path/Pensieve.app</code>", "Puts the app at that path."],
-    ["<code>PENSIEVE_NO_START=1</code>", "Does not open the app at the end."],
+    ["<code>MEMOWEES_REF=v0.22.0</code>", "Installs that release, not the latest."],
+    ["<code>MEMOWEES_APP=/path/Memowees.app</code>", "Puts the app at that path."],
+    ["<code>MEMOWEES_NO_START=1</code>", "Does not open the app at the end."],
 ])}
 
 <h3 id="dmg">With the disk image</h3>
 <ol>
-  <li>Download <code>Pensieve.dmg</code> from <a href="https://github.com/TedHaley/pensieve/releases/latest">GitHub Releases</a>.</li>
-  <li>Open it, and drag Pensieve to Applications.</li>
-  <li>Open Pensieve. Its item shows in the menu bar.</li>
+  <li>Download <code>Memowees.dmg</code> from <a href="https://github.com/TedHaley/memowees/releases/latest">GitHub Releases</a>.</li>
+  <li>Open it, and drag Memowees.app to Applications.</li>
+  <li>Open Memowees.app. Its item shows in the menu bar.</li>
   <li>Click the menu bar item, then click <strong>Settings…</strong>.</li>
   <li>On the General tab, click <strong>Install for Claude Code and Codex…</strong>, then click <strong>Continue</strong>.</li>
 </ol>
@@ -157,61 +157,75 @@ page("install", "Install",
 <h3 id="source">From source</h3>
 <p>You need Rust and the Swift command-line tools. Xcode is not necessary.</p>
 {pre('''cargo build --release
-sh mac/build.sh                    # builds mac/build/Pensieve.app
-target/release/pensieve install''')}
+sh mac/build.sh                    # builds mac/build/Memowees.app
+target/release/memowees install''')}
 
-<h2 id="what-install-does">What <code>pensieve install</code> changes</h2>
+<h2 id="what-install-does">What <code>memowees install</code> changes</h2>
 {table(["Change", "Where"], [
-    ["Copies the program", "<code>~/.pensieve/bin/pensieve</code>. The LaunchAgent and the agents run this copy."],
-    ["Adds a LaunchAgent that starts the daemon at login", "<code>~/Library/LaunchAgents/tools.pensieve.plist</code>"],
+    ["Copies the program", "<code>~/.memowees/bin/memowees</code>. The LaunchAgent and the agents run this copy."],
+    ["Adds a LaunchAgent that starts the daemon at login", "<code>~/Library/LaunchAgents/ai.memowees.plist</code>"],
     ["Adds the MCP server for Claude Code", "<code>~/.claude.json</code>, through <code>claude mcp add --scope user</code>"],
-    ["Adds the MCP server for Codex", "<code>~/.codex/config.toml</code>, between <code># pensieve:start</code> and <code># pensieve:end</code>"],
+    ["Adds the MCP server for Codex", "<code>~/.codex/config.toml</code>, between <code># memowees:start</code> and <code># memowees:end</code>"],
     ["Adds the three skills", "<code>~/.agents/skills</code>, with links in <code>~/.claude/skills</code> and <code>~/.codex/skills</code>"],
-    ["Adds a memory block", "<code>~/.claude/CLAUDE.md</code>, between <code>&lt;!-- pensieve:memory:start --&gt;</code> markers"],
+    ["Adds a memory block", "<code>~/.claude/CLAUDE.md</code>, between <code>&lt;!-- memowees:memory:start --&gt;</code> markers"],
     ["Adds the prompt hook in shadow mode", "<code>UserPromptSubmit</code> in <code>~/.claude/settings.json</code>"],
 ])}
 <ul>
   <li>Install skips an agent that is not installed.</li>
-  <li>Install does not change an MCP server or a skill named <code>pensieve</code> that it did not add. It stops with an error that tells you what to remove.</li>
-  <li>Before install changes a file in <code>~/.claude</code>, it keeps a copy in <code>~/.pensieve/backup</code>. It keeps the 5 newest copies of each file.</li>
+  <li>Install does not change an MCP server or a skill named <code>memowees</code> that it did not add. It stops with an error that tells you what to remove.</li>
+  <li>Before install changes a file in <code>~/.claude</code>, it keeps a copy in <code>~/.memowees/backup</code>. It keeps the 5 newest copies of each file.</li>
   <li>Install does not change <code>settings.json</code> if the file is not in the 2-space JSON layout that Claude Code writes.</li>
   <li>The prompt hook starts in shadow mode. It finds memories and logs them, but it shows nothing. See <a href="/docs/memory/#prompt-hook">The prompt hook</a>.</li>
-  <li>Install leaves Claude Code auto memory (<code>autoMemoryEnabled</code>) on. <code>pensieve install --memory</code> turns it off, but only after all its checks pass. See <a href="/docs/memory/#auto-memory">Auto memory</a>.</li>
+  <li>Install leaves Claude Code auto memory (<code>autoMemoryEnabled</code>) on. <code>memowees install --memory</code> turns it off, but only after all its checks pass. See <a href="/docs/memory/#auto-memory">Auto memory</a>.</li>
 </ul>
 <p>Indexing starts at once. The daemon first downloads the text part of the model. To see the progress, run:</p>
-{pre("pensieve status")}
-<div class="note"><p>Install does not add <code>~/.pensieve/bin</code> to your <code>PATH</code>. To type
-<code>pensieve</code> in a terminal, add the line <code>export PATH="$HOME/.pensieve/bin:$PATH"</code> to
-<code>~/.zshrc</code>. Otherwise, type the full path <code>~/.pensieve/bin/pensieve</code>.</p></div>
+{pre("memowees status")}
+<div class="note"><p>Install does not add <code>~/.memowees/bin</code> to your <code>PATH</code>. To type
+<code>memowees</code> in a terminal, add the line <code>export PATH="$HOME/.memowees/bin:$PATH"</code> to
+<code>~/.zshrc</code>. Otherwise, type the full path <code>~/.memowees/bin/memowees</code>.</p></div>
 
 <h2 id="commands">Commands</h2>
 {table(["Command", "What it does"], [
-    ["<code>pensieve install [--memory]</code>", "Adds the parts in the table above."],
-    ["<code>pensieve status</code>", "Shows the daemon, the index, the model download, the prompt hook and auto memory."],
-    ["<code>pensieve uninstall [--purge]</code>", "Removes what install added. <code>--purge</code> also removes the index."],
-    ["<code>pensieve search &lt;query&gt;</code>", "Searches the index, as an agent does. Options: <code>--kind code|doc|session</code>, <code>--limit 8</code>."],
-    ["<code>pensieve thoughts</code>, <code>open</code>, <code>recall</code>, <code>watch</code>, <code>name</code>", 'Your work across sessions (see <a href="/docs/thoughts/#cli">Thoughts</a>).'],
-    ["<code>pensieve decisions &lt;topic&gt;</code>", "Earlier decisions about a topic. Options: <code>--limit 8</code>, <code>--since 2w</code>, <code>--project name</code>."],
-    ["<code>pensieve memory restore &lt;id&gt;</code>", 'Writes a forgotten memory file back (see <a href="/docs/memory/#forget">Forget and restore</a>).'],
-    ["<code>pensieve serve</code>", "Runs the daemon in this terminal. After install, launchd runs it."],
-    ["<code>pensieve mcp</code>", "MCP over stdio, connected to the daemon. Agents run this command."],
+    ["<code>memowees install [--memory]</code>", "Adds the parts in the table above."],
+    ["<code>memowees status</code>", "Shows the daemon, the index, the model download, the prompt hook and auto memory."],
+    ["<code>memowees uninstall [--purge]</code>", "Removes what install added. <code>--purge</code> also removes the index."],
+    ["<code>memowees search &lt;query&gt;</code>", "Searches the index, as an agent does. Options: <code>--kind code|doc|session</code>, <code>--limit 8</code>."],
+    ["<code>memowees thoughts</code>, <code>open</code>, <code>recall</code>, <code>watch</code>, <code>name</code>", 'Your work across sessions (see <a href="/docs/thoughts/#cli">Thoughts</a>).'],
+    ["<code>memowees decisions &lt;topic&gt;</code>", "Earlier decisions about a topic. Options: <code>--limit 8</code>, <code>--since 2w</code>, <code>--project name</code>."],
+    ["<code>memowees memory restore &lt;id&gt;</code>", 'Writes a forgotten memory file back (see <a href="/docs/memory/#forget">Forget and restore</a>).'],
+    ["<code>memowees serve</code>", "Runs the daemon in this terminal. After install, launchd runs it."],
+    ["<code>memowees mcp</code>", "MCP over stdio, connected to the daemon. Agents run this command."],
 ])}
-<p>Each command takes <code>--port N</code> (or <code>PENSIEVE_PORT</code>, default 8790) and <code>--data DIR</code>
-(or <code>PENSIEVE_DATA</code>, default <code>~/.pensieve</code>).</p>
+<p>Each command takes <code>--port N</code> (or <code>MEMOWEES_PORT</code>, default 8790) and <code>--data DIR</code>
+(or <code>MEMOWEES_DATA</code>, default <code>~/.memowees</code>).</p>
 
 <h2 id="update">Update</h2>
-<p>Pensieve does not look for updates. To update, run the install script again:</p>
+<p>memowees does not look for updates. To update, run the install script again:</p>
 {pre("curl -fsSL https://pensieve.tools/install.sh | sh")}
-<p>The script quits the app, replaces it, and runs <code>pensieve install</code> again. Install copies the new
+<p>The script quits the app, replaces it, and runs <code>memowees install</code> again. Install copies the new
 program and starts the daemon again. If you use the disk image, drag the new app to Applications. Then click
 <strong>Install for Claude Code and Codex…</strong> again.</p>
+
+<h3 id="from-pensieve">Update from pensieve</h3>
+<p>memowees was named pensieve before. When <code>memowees install</code> finds the old install, it:</p>
+<ul>
+  <li>Stops the old daemon and removes its LaunchAgent (<code>tools.pensieve</code>).</li>
+  <li>Moves <code>~/.pensieve</code> to <code>~/.memowees</code>. It does not copy or delete data. A link
+  <code>~/.pensieve</code> → <code>~/.memowees</code> stays until the next release.</li>
+  <li>Replaces the <code>pensieve</code> MCP server, skills, memory block and prompt hook with the
+  <code>memowees</code> ones. It removes only what the old install added.</li>
+  <li>Puts a <code>pensieve</code> link to the new program in <code>~/.memowees/bin</code> until the next
+  release.</li>
+</ul>
+<p><code>pensieve://</code> links and the <code>PENSIEVE_*</code> variables still work. Restart each agent session
+that is open, so that it loads the <code>memowees</code> MCP server.</p>
 
 <h2 id="uninstall">Uninstall</h2>
 <ol>
   <li>Remove what install added:
-{pre('''pensieve uninstall           # the index stays in ~/.pensieve
-pensieve uninstall --purge   # also removes ~/.pensieve''')}</li>
-  <li>Remove <code>Pensieve.app</code> from <code>~/Applications</code> or <code>/Applications</code>.</li>
+{pre('''memowees uninstall           # the index stays in ~/.memowees
+memowees uninstall --purge   # also removes ~/.memowees''')}</li>
+  <li>Remove <code>Memowees.app</code> from <code>~/Applications</code> or <code>/Applications</code>.</li>
 </ol>
 <p>Uninstall removes the prompt hook, the memory block, the skills, the MCP servers and the LaunchAgent. If
 <code>install --memory</code> turned auto memory off, uninstall puts back the earlier value. Uninstall does not

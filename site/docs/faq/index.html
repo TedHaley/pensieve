@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pensieve FAQ: Macs, privacy, agents, memory and grep</title>
-<meta name="description" content="Answers about Pensieve: price, which Macs and agents it works with, privacy, the model, memory, the prompt hook, and how it compares with grep.">
+<title>memowees FAQ: Macs, privacy, agents, memory and grep</title>
+<meta name="description" content="Answers about memowees: price, which Macs and agents it works with, privacy, the model, memory, the prompt hook, and how it compares with grep.">
 <link rel="canonical" href="https://pensieve.tools/docs/faq/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="Pensieve">
-<meta property="og:title" content="Pensieve FAQ: Macs, privacy, agents, memory and grep">
-<meta property="og:description" content="Answers about Pensieve: price, which Macs and agents it works with, privacy, the model, memory, the prompt hook, and how it compares with grep.">
+<meta property="og:site_name" content="memowees">
+<meta property="og:title" content="memowees FAQ: Macs, privacy, agents, memory and grep">
+<meta property="og:description" content="Answers about memowees: price, which Macs and agents it works with, privacy, the model, memory, the prompt hook, and how it compares with grep.">
 <meta property="og:url" content="https://pensieve.tools/docs/faq/">
 <meta property="og:image" content="https://pensieve.tools/og.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/docs/docs.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Frequently asked questions","description":"Answers about Pensieve: price, which Macs and agents it works with, privacy, the model, memory, the prompt hook, and how it compares with grep.","url":"https://pensieve.tools/docs/faq/","isPartOf":{"@type":"WebSite","name":"Pensieve","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"Pensieve","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Frequently asked questions","description":"Answers about memowees: price, which Macs and agents it works with, privacy, the model, memory, the prompt hook, and how it compares with grep.","url":"https://pensieve.tools/docs/faq/","isPartOf":{"@type":"WebSite","name":"memowees","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"memowees","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -29,9 +29,9 @@
   <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
 </svg>
 <header class="top">
-  <a class="brand" href="/" aria-label="Pensieve home"><svg aria-hidden="true"><use href="#mark"/></svg>Pensieve <span>Docs</span></a>
+  <a class="brand" href="/" aria-label="memowees home"><svg aria-hidden="true"><use href="#mark"/></svg>memowees <span>Docs</span></a>
   <nav aria-label="Site">
-    <a class="chip gh" href="https://github.com/TedHaley/pensieve"><svg aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a>
+    <a class="chip gh" href="https://github.com/TedHaley/memowees"><svg aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a>
     <a class="chip solid" href="/docs/install/">Install</a>
   </nav>
 </header>
@@ -40,16 +40,16 @@
 <main>
 <p class="crumb">Docs</p>
 <h1>Frequently asked questions</h1>
-<p class="lede">This page answers the questions that people ask most about Pensieve.</p>
-<h2 id="q1">Is Pensieve free?</h2><p>Yes. Pensieve is free and open source under the MIT license. The code is on <a href="https://github.com/TedHaley/pensieve">GitHub</a>. There is no account and no paid plan.</p><h2 id="q2">Which Macs can run Pensieve?</h2><p>A Mac with Apple silicon and macOS 26 or later. See <a href="/docs/install/#requirements">Requirements</a>.</p><h2 id="q3">Which agents can use it?</h2><p><code>pensieve install</code> sets up Claude Code and Codex. Other MCP clients can connect manually over stdio or HTTP. See <a href="/docs/agents/">Agents</a>.</p><h2 id="q4">Does anything leave my Mac?</h2><p>Your files, code and sessions do not leave because of Pensieve. Pensieve downloads the app and the model, and makes no other network calls. If your agent is a cloud agent, what it reads goes to its provider. See <a href="/docs/privacy/">Privacy and data</a>.</p><h2 id="q5">Do I need an AI model or an API key?</h2><p>No. Pensieve has one local model, EmbeddingGemma 2, for the search. It downloads the model at the first start. It has no text model.</p><h2 id="q6">Why does my terminal not find the pensieve command?</h2><p>Install puts the program at <code>~/.pensieve/bin/pensieve</code>, and it does not change your <code>PATH</code>. Add <code>export PATH="$HOME/.pensieve/bin:$PATH"</code> to <code>~/.zshrc</code>, or type the full path.</p><h2 id="q7">How do I make my agent use Pensieve and not grep?</h2><p><code>pensieve install</code> adds the MCP server and the <code>pensieve-search</code> skill. The MCP server also tells the agent to search before grep. Agents still use grep to list every use of a name that they already know.</p><h2 id="q8">Is it better than grep?</h2><p>In our benchmark of the Python app, it found the right file with about half the tool calls, at 18 to 25% lower cost. Pensieve 0.22 is not measured yet. See the <a href="/docs/benchmark/">benchmark</a> for the method and the limits.</p><h2 id="q9">Does Pensieve replace Claude Code auto memory?</h2><p>Not yet. Pensieve reads and writes the same memory files, and auto memory stays on. <code>pensieve install --memory</code> turns auto memory off only after the prompt hook has a measured floor. See <a href="/docs/memory/#auto-memory">Auto memory</a>.</p><h2 id="q10">Why does the prompt hook show nothing?</h2><p>Install sets the hook to shadow mode. It finds memories and logs them, but it shows nothing. No floor is measured yet, so it shows no cards in <code>on</code> mode either. See <a href="/docs/memory/#prompt-hook">The prompt hook</a>.</p><h2 id="q11">How do I see what Pensieve indexes?</h2><p>Run <code>pensieve status</code>. It shows the number of repos, code chunks, files and sessions, and what Pensieve indexes now. The menu bar item shows a short status.</p><h2 id="q12">Can I limit an agent to one repo?</h2><p>By default, the scope of an agent is the repo that it started in. See <a href="/docs/agents/#scope">Scopes</a>.</p><h2 id="q13">How do I uninstall it?</h2><p>Run <code>pensieve uninstall</code>, or <code>pensieve uninstall --purge</code> to also remove the index. See <a href="/docs/install/#uninstall">Uninstall</a>.</p><h2 id="q14">How do I report a bug?</h2><p>Open an issue on <a href="https://github.com/TedHaley/pensieve/issues/new/choose">GitHub</a>.</p>
+<p class="lede">This page answers the questions that people ask most about memowees.</p>
+<h2 id="q1">Is memowees free?</h2><p>Yes. memowees is free and open source under the MIT license. The code is on <a href="https://github.com/TedHaley/memowees">GitHub</a>. There is no account and no paid plan.</p><h2 id="q2">Which Macs can run memowees?</h2><p>A Mac with Apple silicon and macOS 26 or later. See <a href="/docs/install/#requirements">Requirements</a>.</p><h2 id="q3">Which agents can use it?</h2><p><code>memowees install</code> sets up Claude Code and Codex. Other MCP clients can connect manually over stdio or HTTP. See <a href="/docs/agents/">Agents</a>.</p><h2 id="q4">Does anything leave my Mac?</h2><p>Your files, code and sessions do not leave because of memowees. memowees downloads the app and the model, and makes no other network calls. If your agent is a cloud agent, what it reads goes to its provider. See <a href="/docs/privacy/">Privacy and data</a>.</p><h2 id="q5">Do I need an AI model or an API key?</h2><p>No. memowees has one local model, EmbeddingGemma 2, for the search. It downloads the model at the first start. It has no text model.</p><h2 id="q6">Why does my terminal not find the memowees command?</h2><p>Install puts the program at <code>~/.memowees/bin/memowees</code>, and it does not change your <code>PATH</code>. Add <code>export PATH="$HOME/.memowees/bin:$PATH"</code> to <code>~/.zshrc</code>, or type the full path.</p><h2 id="q7">How do I make my agent use memowees and not grep?</h2><p><code>memowees install</code> adds the MCP server and the <code>memowees-search</code> skill. The MCP server also tells the agent to search before grep. Agents still use grep to list every use of a name that they already know.</p><h2 id="q8">Is it better than grep?</h2><p>In our benchmark of the Python app, it found the right file with about half the tool calls, at 18 to 25% lower cost. memowees 0.22 is not measured yet. See the <a href="/docs/benchmark/">benchmark</a> for the method and the limits.</p><h2 id="q9">Does memowees replace Claude Code auto memory?</h2><p>Not yet. memowees reads and writes the same memory files, and auto memory stays on. <code>memowees install --memory</code> turns auto memory off only after the prompt hook has a measured floor. See <a href="/docs/memory/#auto-memory">Auto memory</a>.</p><h2 id="q10">Why does the prompt hook show nothing?</h2><p>Install sets the hook to shadow mode. It finds memories and logs them, but it shows nothing. No floor is measured yet, so it shows no cards in <code>on</code> mode either. See <a href="/docs/memory/#prompt-hook">The prompt hook</a>.</p><h2 id="q11">How do I see what memowees indexes?</h2><p>Run <code>memowees status</code>. It shows the number of repos, code chunks, files and sessions, and what memowees indexes now. The menu bar item shows a short status.</p><h2 id="q12">Can I limit an agent to one repo?</h2><p>By default, the scope of an agent is the repo that it started in. See <a href="/docs/agents/#scope">Scopes</a>.</p><h2 id="q13">How do I uninstall it?</h2><p>Run <code>memowees uninstall</code>, or <code>memowees uninstall --purge</code> to also remove the index. See <a href="/docs/install/#uninstall">Uninstall</a>.</p><h2 id="q14">How do I report a bug?</h2><p>Open an issue on <a href="https://github.com/TedHaley/memowees/issues/new/choose">GitHub</a>.</p>
 <nav class="pager" aria-label="Pages"><a class="prev" href="/docs/privacy/"><small>Previous</small>Privacy and data</a></nav>
-<p class="edit">Something wrong or missing? <a href="https://github.com/TedHaley/pensieve/issues/new/choose">Tell us on GitHub</a>.</p>
+<p class="edit">Something wrong or missing? <a href="https://github.com/TedHaley/memowees/issues/new/choose">Tell us on GitHub</a>.</p>
 </main>
 </div>
 <footer>
   <div class="in">
-    <span>Pensieve · made by <a href="https://tedhaley.ca">Ted Haley</a> · MIT license</span>
-    <nav><a href="/">Home</a><a href="/docs/">Docs</a><a href="https://github.com/TedHaley/pensieve">GitHub</a><a href="https://github.com/TedHaley/pensieve/releases">Releases</a><a href="https://github.com/TedHaley/pensieve/issues/new/choose">Feedback</a></nav>
+    <span>memowees · made by <a href="https://tedhaley.ca">Ted Haley</a> · MIT license</span>
+    <nav><a href="/">Home</a><a href="/docs/">Docs</a><a href="https://github.com/TedHaley/memowees">GitHub</a><a href="https://github.com/TedHaley/memowees/releases">Releases</a><a href="https://github.com/TedHaley/memowees/issues/new/choose">Feedback</a></nav>
   </div>
 </footer>
 <script>

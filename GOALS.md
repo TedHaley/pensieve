@@ -1,11 +1,11 @@
 # Goals
 
-Pensieve makes your coding agents faster and makes them use fewer tokens. It also keeps your work together across
+memowees makes your coding agents faster and makes them use fewer tokens. It also keeps your work together across
 agent sessions, as thoughts.
 
 It has four parts: a background indexer, a service for agents (MCP), three skills, and a menu bar item for the settings.
 One skill tells agents when to use the search. One tells agents how to show your thoughts. One tells agents how to
-save and find memories. The menu bar item opens a settings window. Apart from it, you use Pensieve through your agents and the `pensieve` command.
+save and find memories. The menu bar item opens a settings window. Apart from it, you use memowees through your agents and the `memowees` command.
 
 ## Scope
 
@@ -15,10 +15,10 @@ save and find memories. The menu bar item opens a settings window. Apart from it
 | Indexing of code, documents and agent sessions | Threads, to-dos, and calls to GitHub and Jira |
 | Thoughts: work joined across sessions, with the pull requests, tickets and files that the sessions name | The page (`static/`), the REST API for the page |
 | MCP tools: `search`, `read`, `thoughts`, `recall`, `name_thought`, `decisions` (earlier decisions about a topic, read from the index) | The app window of 0.21 |
-| Memory: `remember`, `forget`, `memory`, `record_state`. Pensieve indexes and writes the Claude Code memory files | Hooks: search gate, session start lines |
+| Memory: `remember`, `forget`, `memory`, `record_state`. memowees indexes and writes the Claude Code memory files | Hooks: search gate, session start lines |
 | The prompt hook: it adds memories to a prompt only above a measured floor. It starts in shadow mode, which only logs | |
 | The CLI: `install`, `status`, `uninstall`, `search`, `thoughts`, `watch`, `open`, `recall`, `name`, `decisions`, `memory` | |
-| Three skills for agents: `pensieve-search`, `pensieve-thoughts`, `pensieve-memory` | |
+| Three skills for agents: `memowees-search`, `memowees-thoughts`, `memowees-memory` | |
 | Query stats in the menu: tokens and time saved and spent, per day, week and month | |
 | The menu bar item (`mac/`): the status, and a settings window (General, Sources, File Types, Privacy) | |
 | The weekly usage profile | The text engine and every text LLM |
@@ -28,8 +28,8 @@ save and find memories. The menu bar item opens a settings window. Apart from it
 ## Principles
 
 1. **Quiet.** The only interface is the menu bar item. It shows the status and opens the settings window.
-   `pensieve install` adds a LaunchAgent, the MCP server and the skills. Pensieve never shows a notification.
-2. **Pull, not push.** Agents call Pensieve when the skill tells them that it is better than grep. The one exception is
+   `memowees install` adds a LaunchAgent, the MCP server and the skills. memowees never shows a notification.
+2. **Pull, not push.** Agents call memowees when the skill tells them that it is better than grep. The one exception is
    the prompt hook for memories, which adds a memory only when its score is above the measured floor.
 3. **Events, not polls.** File system events and transcript appends start the work. One safety sweep runs every 6
    hours. No loop wakes more often than once a minute when the Mac is idle.
@@ -40,8 +40,8 @@ save and find memories. The menu bar item opens a settings window. Apart from it
    a source that the user added.
 6. **One model, on MLX.** The embedding model is the only model. It runs on MLX, which uses about 1 GB where the f32
    candle path uses about 3.1 GB.
-7. **Measured.** Each change gets a measurement against the baseline. Two numbers decide: the energy that Pensieve uses,
-   and the tokens and time that agents use for the same tasks with and without Pensieve.
+7. **Measured.** Each change gets a measurement against the baseline. Two numbers decide: the energy that memowees uses,
+   and the tokens and time that agents use for the same tasks with and without memowees.
 
 ## Measures
 
@@ -51,22 +51,22 @@ save and find memories. The menu bar item opens a settings window. Apart from it
 | Energy Impact | The `POWER` column of `top`, per process, mean over the hour |
 | Memory | The `MEM` column of `top`, which includes GPU memory |
 | Energy per indexed chunk | CPU seconds and Energy Impact of a first index of a fixed repo, divided by its chunks |
-| Agent tokens and time per task | The same tasks with and without Pensieve, in a scratch agent setup |
+| Agent tokens and time per task | The same tasks with and without memowees, in a scratch agent setup |
 
 `powermetrics` gives energy in mWh, but it needs root. Use it when root is available, and record which tool gave each
 number.
 
-## Baseline: Pensieve 0.21
+## Baseline: memowees 0.21
 
 See [`BASELINE.md`](BASELINE.md).
 
 ## Open work
 
 - [x] Remove the parts in the "Removed" column from the build.
-- [x] `pensieve install`, `status` and `uninstall`, with a LaunchAgent at background priority. Tested on a scratch
+- [x] `memowees install`, `status` and `uninstall`, with a LaunchAgent at background priority. Tested on a scratch
   home folder without `launchctl`. The LaunchAgent is not yet tested in a real login session.
 - [x] Loops wake on file and transcript events. The safety sweep runs every 6 hours, and no loop waits less than 60 s.
-- [x] Video and sound decoder (`media/pensieve-media.swift`). `cargo build` compiles it into the pensieve
+- [x] Video and sound decoder (`media/memowees-media.swift`). `cargo build` compiles it into the memowees
   binary, and `install` and `serve` write it to `bin/` in the data folder. When the settings switch on images, video or
   audio, the daemon downloads that part of the model and reads those files again by content.
 - [x] Images, video and audio are read by content only when in use (`crates/index/src/fileuse.rs`): 2 opens (Spotlight

@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pensieve docs: a local index and MCP server for Claude Code and Codex</title>
-<meta name="description" content="Pensieve documentation. A free Mac app that indexes your code, documents and agent sessions, and gives Claude Code and Codex search, thoughts and memory over MCP.">
+<title>memowees docs: a local index and MCP server for Claude Code and Codex</title>
+<meta name="description" content="memowees documentation. A free Mac app that indexes your code, documents and agent sessions, and gives Claude Code and Codex search, thoughts and memory over MCP.">
 <link rel="canonical" href="https://pensieve.tools/docs/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="Pensieve">
-<meta property="og:title" content="Pensieve docs: a local index and MCP server for Claude Code and Codex">
-<meta property="og:description" content="Pensieve documentation. A free Mac app that indexes your code, documents and agent sessions, and gives Claude Code and Codex search, thoughts and memory over MCP.">
+<meta property="og:site_name" content="memowees">
+<meta property="og:title" content="memowees docs: a local index and MCP server for Claude Code and Codex">
+<meta property="og:description" content="memowees documentation. A free Mac app that indexes your code, documents and agent sessions, and gives Claude Code and Codex search, thoughts and memory over MCP.">
 <meta property="og:url" content="https://pensieve.tools/docs/">
 <meta property="og:image" content="https://pensieve.tools/og.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/docs/docs.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Pensieve documentation","description":"Pensieve documentation. A free Mac app that indexes your code, documents and agent sessions, and gives Claude Code and Codex search, thoughts and memory over MCP.","url":"https://pensieve.tools/docs/","isPartOf":{"@type":"WebSite","name":"Pensieve","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"Pensieve","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"memowees documentation","description":"memowees documentation. A free Mac app that indexes your code, documents and agent sessions, and gives Claude Code and Codex search, thoughts and memory over MCP.","url":"https://pensieve.tools/docs/","isPartOf":{"@type":"WebSite","name":"memowees","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"memowees","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -29,9 +29,9 @@
   <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
 </svg>
 <header class="top">
-  <a class="brand" href="/" aria-label="Pensieve home"><svg aria-hidden="true"><use href="#mark"/></svg>Pensieve <span>Docs</span></a>
+  <a class="brand" href="/" aria-label="memowees home"><svg aria-hidden="true"><use href="#mark"/></svg>memowees <span>Docs</span></a>
   <nav aria-label="Site">
-    <a class="chip gh" href="https://github.com/TedHaley/pensieve"><svg aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a>
+    <a class="chip gh" href="https://github.com/TedHaley/memowees"><svg aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a>
     <a class="chip solid" href="/docs/install/">Install</a>
   </nav>
 </header>
@@ -39,41 +39,41 @@
 <details class="side" open id="docnav"><summary>Docs menu</summary><nav aria-label="Docs"><h2>Start</h2><ul><li><a href="/docs/" aria-current="page">Overview</a></li><li><a href="/docs/install/">Install</a></li><li><a href="/docs/faq/">FAQ</a></li></ul><h2>Agents</h2><ul><li><a href="/docs/agents/">Agents</a></li></ul><h2>Reference</h2><ul><li><a href="/docs/mcp-tools/">MCP tools</a></li><li><a href="/docs/thoughts/">Thoughts</a></li><li><a href="/docs/memory/">Memory</a></li></ul><h2>Evidence</h2><ul><li><a href="/docs/benchmark/">Benchmark</a></li><li><a href="/docs/privacy/">Privacy and data</a></li></ul></nav></details>
 <main>
 <p class="crumb">Docs</p>
-<h1>Pensieve documentation</h1>
-<p class="lede">This page tells you what Pensieve is, what its parts do, and where to start.</p>
-<p>Pensieve makes your coding agents faster, and it makes them use fewer tokens. It indexes your code, documents and
+<h1>memowees documentation</h1>
+<p class="lede">This page tells you what memowees is, what its parts do, and where to start.</p>
+<p>memowees makes your coding agents faster, and it makes them use fewer tokens. It indexes your code, documents and
 agent sessions on your Mac. Your agents search the index over MCP in one call, in place of a chain of grep calls.
-Pensieve also joins your work across agent sessions as <a href="/docs/thoughts/">thoughts</a>, and it keeps the
+memowees also joins your work across agent sessions as <a href="/docs/thoughts/">thoughts</a>, and it keeps the
 memories of your agents.</p>
-<p>Pensieve is free and open source under the MIT license. It runs on a Mac with Apple silicon and macOS 26.</p>
+<p>memowees is free and open source under the MIT license. It runs on a Mac with Apple silicon and macOS 26.</p>
 
 <div class="cards">
   <a href="/docs/install/"><b><i style="--c:var(--ink)"></i>Install</b><span>One command. It sets up Claude Code and Codex.</span></a>
   <a href="/docs/agents/"><b><i style="--c:var(--c-agents)"></i>Agents</b><span>What install adds to Claude Code and Codex, and how to connect other MCP clients.</span></a>
   <a href="/docs/mcp-tools/"><b><i style="--c:var(--c-agents)"></i>MCP tools</b><span>The 13 tools, their arguments and what they return.</span></a>
-  <a href="/docs/memory/"><b><i style="--c:var(--c-owners)"></i>Memory</b><span>How Pensieve saves, finds and forgets the memories of your agents.</span></a>
+  <a href="/docs/memory/"><b><i style="--c:var(--c-owners)"></i>Memory</b><span>How memowees saves, finds and forgets the memories of your agents.</span></a>
 </div>
 
 <h2 id="parts">The four parts</h2>
-<div class="tbl"><table><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td>Background indexer</td><td>Indexes your code, documents and agent sessions. File events start the work. Indexing runs at background priority.</td></tr><tr><td>MCP server</td><td>Gives your agents 13 tools: search, thoughts across sessions, earlier decisions and memory.</td></tr><tr><td>Three skills</td><td><code>pensieve-search</code> tells agents when a search is better than grep. <code>pensieve-thoughts</code> tells them how to show your thoughts. <code>pensieve-memory</code> tells them how to save and find memories.</td></tr><tr><td>Menu bar item</td><td>Shows the status and the query stats. It opens the settings window.</td></tr></tbody></table></div>
-<p>You use Pensieve through your agents and the <code>pensieve</code> command. The menu bar item has no other
-window. Pensieve shows no notifications.</p>
+<div class="tbl"><table><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td>Background indexer</td><td>Indexes your code, documents and agent sessions. File events start the work. Indexing runs at background priority.</td></tr><tr><td>MCP server</td><td>Gives your agents 13 tools: search, thoughts across sessions, earlier decisions and memory.</td></tr><tr><td>Three skills</td><td><code>memowees-search</code> tells agents when a search is better than grep. <code>memowees-thoughts</code> tells them how to show your thoughts. <code>memowees-memory</code> tells them how to save and find memories.</td></tr><tr><td>Menu bar item</td><td>Shows the status and the query stats. It opens the settings window.</td></tr></tbody></table></div>
+<p>You use memowees through your agents and the <code>memowees</code> command. The menu bar item has no other
+window. memowees shows no notifications.</p>
 
 <h2 id="search">Search</h2>
 <p>Search finds code, documents and agent sessions by meaning and by exact words in one call. Each hit shows the
 path, the line, the enclosing definition and the line that matched. Your agents search with the <code>search</code>
 tool. You can run the same search in a terminal:</p>
-<pre><code>pensieve search &quot;retry logic for webhooks&quot; --kind code</code></pre>
+<pre><code>memowees search &quot;retry logic for webhooks&quot; --kind code</code></pre>
 <div class="tbl"><table><thead><tr><th>Query</th><th>Finds</th></tr></thead><tbody><tr><td><code>retry failed webhook delivery</code></td><td>Items about that subject, by meaning and by words</td></tr><tr><td><code>"rate limit"</code></td><td>Items that contain those exact words</td></tr><tr><td><code>-draft</code></td><td>Items without that word</td></tr><tr><td><code>kind:code</code></td><td>Code only. Also <code>kind:doc</code>, <code>kind:session</code>, <code>kind:folder</code>, <code>kind:repo</code> and <code>kind:person</code></td></tr><tr><td><code>ext:py</code></td><td>One file type</td></tr><tr><td><code>in:my-app</code></td><td>The path contains this text</td></tr><tr><td><code>by:sam</code></td><td>Only what that person wrote</td></tr><tr><td><code>since:3d</code>, <code>until:2026-10-01</code></td><td>Only what changed in that time. Use a date, a time back (<code>3d</code>, <code>2w</code>) or <code>yesterday</code>.</td></tr><tr><td><code>project:my-app</code></td><td>Agent sessions of that project only</td></tr><tr><td><code>kind:session since:yesterday</code></td><td>With no other words: the sessions of that time, newest first</td></tr></tbody></table></div>
 
 <h2 id="thoughts">Thoughts</h2>
-<p>A thought is one piece of work that Pensieve joins across your agent sessions, with its pull requests, tickets
-and files. Ask your agent “where did I leave off?”, or run <code>pensieve thoughts</code>. Each thought has a
-<code>pensieve://thought/th_…</code> link. Paste the link into an agent session to continue that work.
+<p>A thought is one piece of work that memowees joins across your agent sessions, with its pull requests, tickets
+and files. Ask your agent “where did I leave off?”, or run <code>memowees thoughts</code>. Each thought has a
+<code>memowees://thought/th_…</code> link. Paste the link into an agent session to continue that work.
 <a href="/docs/thoughts/">Read about thoughts</a>.</p>
 
 <h2 id="memory">Memory</h2>
-<p>Pensieve indexes the Claude Code memory files in <code>~/.claude/projects/*/memory</code>. Agents save memories
+<p>memowees indexes the Claude Code memory files in <code>~/.claude/projects/*/memory</code>. Agents save memories
 with <code>remember</code> and find them with <code>memory</code> when a memory applies. The <code>decisions</code>
 tool finds earlier decisions on a topic in your other sessions and memory files.
 <a href="/docs/memory/">Read about memory</a>.</p>
@@ -89,27 +89,27 @@ measured in agent transcripts.</p>
   <li><code>read</code>, <code>list_repos</code>, <code>name_thought</code> and the memory tools are not queries. They get no saving.</li>
 </ul>
 
-<h2 id="what-gets-indexed">What Pensieve indexes</h2>
+<h2 id="what-gets-indexed">What memowees indexes</h2>
 <ul>
   <li><strong>Agent sessions:</strong> the Claude Code sessions in <code>~/.claude</code> and the Codex sessions in <code>~/.codex</code>. You can add other folders of sessions in Settings → Sources.</li>
   <li><strong>Git repositories:</strong> the repos below your home folder, to 4 folder levels. A repo with more than 5,000 tracked files is indexed only when an agent works in it, or when you add it.</li>
   <li><strong>Documents:</strong> the files in <code>~/Documents</code>, <code>~/Desktop</code>, <code>~/Downloads</code> and the folders that you add.</li>
-  <li><strong>Images, video and audio:</strong> by content, only for the files that you use. A file is in use after 2 opens, 2 edits at least one hour apart, or 1 agent session. The other files in the folder of a file in use are also in use. Pensieve downloads the image part or the sound part of the model when the first such file is in use.</li>
+  <li><strong>Images, video and audio:</strong> by content, only for the files that you use. A file is in use after 2 opens, 2 edits at least one hour apart, or 1 agent session. The other files in the folder of a file in use are also in use. memowees downloads the image part or the sound part of the model when the first such file is in use.</li>
 </ul>
-<p>Pensieve never indexes files that look like secrets, such as <code>.env</code> files, keys and password exports.
+<p>memowees never indexes files that look like secrets, such as <code>.env</code> files, keys and password exports.
 The settings window has four tabs: General, Sources, File Types and Privacy.</p>
 
 <h2 id="model">The model</h2>
-<p>Pensieve has one model: EmbeddingGemma 2. It turns text, images and sound into vectors on the GPU of your Mac.
-Pensieve has no text model, and it needs no API key.</p>
+<p>memowees has one model: EmbeddingGemma 2. It turns text, images and sound into vectors on the GPU of your Mac.
+memowees has no text model, and it needs no API key.</p>
 <nav class="pager" aria-label="Pages"><a class="next" href="/docs/install/"><small>Next</small>Install</a></nav>
-<p class="edit">Something wrong or missing? <a href="https://github.com/TedHaley/pensieve/issues/new/choose">Tell us on GitHub</a>.</p>
+<p class="edit">Something wrong or missing? <a href="https://github.com/TedHaley/memowees/issues/new/choose">Tell us on GitHub</a>.</p>
 </main>
 </div>
 <footer>
   <div class="in">
-    <span>Pensieve · made by <a href="https://tedhaley.ca">Ted Haley</a> · MIT license</span>
-    <nav><a href="/">Home</a><a href="/docs/">Docs</a><a href="https://github.com/TedHaley/pensieve">GitHub</a><a href="https://github.com/TedHaley/pensieve/releases">Releases</a><a href="https://github.com/TedHaley/pensieve/issues/new/choose">Feedback</a></nav>
+    <span>memowees · made by <a href="https://tedhaley.ca">Ted Haley</a> · MIT license</span>
+    <nav><a href="/">Home</a><a href="/docs/">Docs</a><a href="https://github.com/TedHaley/memowees">GitHub</a><a href="https://github.com/TedHaley/memowees/releases">Releases</a><a href="https://github.com/TedHaley/memowees/issues/new/choose">Feedback</a></nav>
   </div>
 </footer>
 <script>

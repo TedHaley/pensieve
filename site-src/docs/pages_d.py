@@ -1,14 +1,14 @@
 from pages_a import page, pre, table
 
 page("benchmark", "Benchmark",
-     "Pensieve benchmark: MCP code search against grep for Claude Code agents",
-     "How the Python app of Pensieve (0.21 and earlier) was measured against grep with Claude Sonnet in Claude Code, "
+     "memowees benchmark: MCP code search against grep for Claude Code agents",
+     "How the Python app of memowees (0.21 and earlier) was measured against grep with Claude Sonnet in Claude Code, "
      "and the first-index energy of 0.22 against 0.21. The method, the results and the limits.",
      "Benchmark",
-     "This page tells you how we measured Pensieve against grep, what the results are, and what we did not measure.",
+     "This page tells you how we measured memowees against grep, what the results are, and what we did not measure.",
      f"""
-<div class="note warn"><p>The agent and search results on this page measured the Python app of Pensieve (0.21
-and earlier). Pensieve 0.22 is a new app in Rust. The agent benchmark has not been run on 0.22 yet. Only the
+<div class="note warn"><p>The agent and search results on this page measured the Python app of memowees (0.21
+and earlier). memowees 0.22 is a new app in Rust. The agent benchmark has not been run on 0.22 yet. Only the
 <a href="#first-index">first-index numbers</a> measured 0.22.</p></div>
 
 <div class="stats">
@@ -17,22 +17,22 @@ and earlier). Pensieve 0.22 is a new app in Rust. The agent benchmark has not be
   <div><b>−29%</b><span>time per lookup: 6.8 s against 9.5 s</span></div>
   <div><b>90%</b><span>tasks solved, the same as with grep (129 / 144)</span></div>
 </div>
-<p>These four numbers are from the last batch (2026-10-13), with clean Claude Code settings. Pensieve solved as many
-tasks as grep, with about half the tool calls. An earlier batch, with Pensieve 0.5.6, solved 91% against 85% with
+<p>These four numbers are from the last batch (2026-10-13), with clean Claude Code settings. memowees solved as many
+tasks as grep, with about half the tool calls. An earlier batch, with memowees 0.5.6, solved 91% against 85% with
 grep. The later clean batches did not repeat this gain.</p>
 
 <h2 id="method">Method</h2>
 <ol>
   <li>A script made tasks from indexed code. Each task described one piece of code. The answer was the file that held it.</li>
   <li>It wrote each task in one of these styles: a plain description, a name that the code defines, an error string from the code, or a mix of a name and words.</li>
-  <li>It split the tasks into a dev set, which we used to tune Pensieve, and a test set, which we did not use to tune.</li>
+  <li>It split the tasks into a dev set, which we used to tune memowees, and a test set, which we did not use to tune.</li>
   <li>It ran Claude Sonnet headless through Claude Code (<code>claude -p</code>) on each test task, once in each setup.</li>
   <li>It recorded whether the answer named the right file, the tool calls, the tokens, the time, and the cost that Claude Code reported.</li>
 </ol>
 {table(["Setup", "Tools that the agent had"], [
     ["grep", "Read, Grep and Glob"],
-    ["guided", "Read, Grep and Glob, plus Pensieve's <code>search</code>, <code>read</code> and <code>similar</code>, plus a “search before you grep” instructions block"],
-    ["only", "Pensieve's tools and Read, with no Grep or Glob. Only in the later batches."],
+    ["guided", "Read, Grep and Glob, plus memowees's <code>search</code>, <code>read</code> and <code>similar</code>, plus a “search before you grep” instructions block"],
+    ["only", "memowees's tools and Read, with no Grep or Glob. Only in the later batches."],
 ])}
 {table(["Item", "Value"], [
     ["Model", "Claude Sonnet, in Claude Code"],
@@ -44,8 +44,8 @@ grep. The later clean batches did not repeat this gain.</p>
 <p>Cost depends on the state of the prompt cache of Claude. The same tokens can cost 4 times more with a cold cache.
 Thus we compare cost only between setups in one batch.</p>
 
-<h2 id="results">Results: first batch (Pensieve 0.5.6)</h2>
-{table(["", "grep", "guided (Pensieve)", "Change"], [
+<h2 id="results">Results: first batch (memowees 0.5.6)</h2>
+{table(["", "grep", "guided (memowees)", "Change"], [
     ["Tasks solved", "123 / 144 (85%)", "<strong>131 / 144 (91%)</strong>", "+6 points"],
     ["Tool calls per lookup", "3.44", "<strong>1.97</strong>", "−43%"],
     ["Cost per lookup", "$0.050", "<strong>$0.041</strong>", "−18%"],
@@ -72,7 +72,7 @@ with the same 72 tasks:</p>
 <p>A second set measured one search, with no agent. It had 2,377 queries in the same four repos. Each query had one
 right file. “@1” is the share of queries where the right file was first. The grep row is one case-insensitive grep,
 with files ranked by the number of matches.</p>
-{table(["Query kind", "Queries", "Pensieve 0.6.4 @1", "grep @1"], [
+{table(["Query kind", "Queries", "memowees 0.6.4 @1", "grep @1"], [
     ["Question in plain words", "334", "47.9%", "0%"],
     ["Name plus words", "333", "70.9%", "0%"],
     ["Name", "219", "94.1%", "51.3%"],
@@ -81,8 +81,8 @@ with files ranked by the number of matches.</p>
     ["Message as it shows in a log", "373", "56.3%", "0%"],
     ["<strong>All</strong>", "2,377", "<strong>65.9%</strong>", "37.1%"],
 ], num=(1, 2, 3))}
-<p>In the top 8 results, Pensieve had the right file for 91.6% of queries. Grep had it for 53.1%. Grep was level
-with Pensieve on exact strings.</p>
+<p>In the top 8 results, memowees had the right file for 91.6% of queries. Grep had it for 53.1%. Grep was level
+with memowees on exact strings.</p>
 
 <h2 id="overview-tool">Repo overviews</h2>
 <p>We asked “Give me a high-level overview of this repository” in five repos, three times each. A second Claude run
@@ -111,55 +111,55 @@ embeds on the GPU, and CPU seconds do not include GPU time. These are thus not v
 
 <h2 id="limits">What we did not measure</h2>
 <ul>
-  <li><strong>Pensieve 0.22 with agents.</strong> The agent and search results above measured the Python app.</li>
+  <li><strong>memowees 0.22 with agents.</strong> The agent and search results above measured the Python app.</li>
   <li><strong>Other models and agents.</strong> Every agent run used Claude Sonnet in Claude Code. We did not measure Codex.</li>
   <li><strong>Other repos.</strong> The tasks came from four repos on one computer. We do not publish their names, and the run files are not public.</li>
-  <li><strong>Full coding tasks.</strong> Each task asked the agent to find one file. We did not measure whether Pensieve helps an agent fix a bug or ship a feature.</li>
+  <li><strong>Full coding tasks.</strong> Each task asked the agent to find one file. We did not measure whether memowees helps an agent fix a bug or ship a feature.</li>
   <li><strong>Generated tasks.</strong> A model wrote the tasks from the code. Real questions from real sessions are noisier.</li>
   <li><strong>Independent runs.</strong> Nobody outside the project has run the benchmark.</li>
 </ul>
 """)
 
 page("privacy", "Privacy and data",
-     "Pensieve privacy: a local index, and what goes over the network",
-     "Pensieve indexes and searches on your Mac. This page lists where Pensieve keeps data, what it changes, and "
+     "memowees privacy: a local index, and what goes over the network",
+     "memowees indexes and searches on your Mac. This page lists where memowees keeps data, what it changes, and "
      "each time it uses the network: the app download and the model download.",
      "Privacy and data",
-     "This page tells you where Pensieve keeps your data, and each time that Pensieve or your agent uses the network.",
+     "This page tells you where memowees keeps your data, and each time that memowees or your agent uses the network.",
      f"""
 <h2 id="local">What stays on your Mac</h2>
 <ul>
   <li>Indexing and search run on your Mac. The model runs on the GPU of your Mac.</li>
   <li>The daemon listens on <code>127.0.0.1</code> only, port 8790 by default. Other computers cannot connect to it.</li>
-  <li>Pensieve has no analytics and no account.</li>
-  <li>Pensieve never indexes files that look like secrets: keys, <code>.env</code> files, password exports and recovery codes. The Privacy tab of the settings window lists the patterns.</li>
-  <li>Pensieve does not write to your repos.</li>
+  <li>memowees has no analytics and no account.</li>
+  <li>memowees never indexes files that look like secrets: keys, <code>.env</code> files, password exports and recovery codes. The Privacy tab of the settings window lists the patterns.</li>
+  <li>memowees does not write to your repos.</li>
 </ul>
 
-<h2 id="where">Where Pensieve keeps data</h2>
+<h2 id="where">Where memowees keeps data</h2>
 {table(["Path", "What it holds"], [
-    ["<code>~/.pensieve</code>", "The index, the settings (<code>settings.json</code>), the program, the log of MCP calls, the versions of your memory files, the memory trash, and the backups of the files that install changed. <code>pensieve uninstall --purge</code> removes it."],
+    ["<code>~/.memowees</code>", "The index, the settings (<code>settings.json</code>), the program, the log of MCP calls, the versions of your memory files, the memory trash, and the backups of the files that install changed. <code>memowees uninstall --purge</code> removes it."],
     ["<code>~/.cache/huggingface/hub</code>", "The model files."],
     ["<code>~/.claude/projects/*/memory</code>", 'The memory files that <code>remember</code> writes (see <a href="/docs/memory/">Memory</a>).'],
 ])}
-<p>Pensieve logs each MCP call: the tool, its arguments, the time and the size of the answer. The query stats come
+<p>memowees logs each MCP call: the tool, its arguments, the time and the size of the answer. The query stats come
 from this log. For the prompt hook, the log keeps the length of the prompt, not its text.</p>
 <p>Install also changes the files of Claude Code and Codex. See
 <a href="/docs/install/#what-install-does">What install changes</a>.</p>
 
-<h2 id="network">When Pensieve uses the network</h2>
+<h2 id="network">When memowees uses the network</h2>
 {table(["When", "What goes over the network", "To"], [
-    ["You run the install script", "The download of <code>Pensieve.dmg</code>", "GitHub Releases"],
+    ["You run the install script", "The download of <code>Memowees.dmg</code>", "GitHub Releases"],
     ["The first start of the daemon", "The download of the config, the tokenizer and the text part of EmbeddingGemma 2", "Hugging Face (<code>huggingface.co</code>)"],
     ["The first image, video or audio file in use", "The download of the image part (about 340 MB) or the sound part (about 610 MB) of the model", "Hugging Face"],
 ])}
 <p>If <code>HF_TOKEN</code> is set, or a Hugging Face token file exists, the model download sends that token.
-Pensieve makes no other network calls. It does not look for updates, and it does not call GitHub or your git
+memowees makes no other network calls. It does not look for updates, and it does not call GitHub or your git
 remotes.</p>
 
 <h2 id="agents">Your agent</h2>
-<p>Pensieve is a tool that your agent calls. If you use a cloud agent, such as Claude Code or Codex, what the agent
-reads from Pensieve goes to its provider. This is the same as a file that the agent reads with grep. Pensieve sends
+<p>memowees is a tool that your agent calls. If you use a cloud agent, such as Claude Code or Codex, what the agent
+reads from memowees goes to its provider. This is the same as a file that the agent reads with grep. memowees sends
 nothing to the agent until the agent calls a tool.</p>
 <p>The prompt hook is the exception. When it is on and a floor is measured, it adds memory cards to a prompt. In
 shadow mode, which install sets, it adds nothing.</p>
@@ -170,27 +170,27 @@ cookies. The app does not use it.</p>
 """)
 
 FAQ = [
-    ("Is Pensieve free?", "Yes. Pensieve is free and open source under the MIT license. The code is on <a href=\"https://github.com/TedHaley/pensieve\">GitHub</a>. There is no account and no paid plan."),
-    ("Which Macs can run Pensieve?", "A Mac with Apple silicon and macOS 26 or later. See <a href=\"/docs/install/#requirements\">Requirements</a>."),
-    ("Which agents can use it?", "<code>pensieve install</code> sets up Claude Code and Codex. Other MCP clients can connect manually over stdio or HTTP. See <a href=\"/docs/agents/\">Agents</a>."),
-    ("Does anything leave my Mac?", "Your files, code and sessions do not leave because of Pensieve. Pensieve downloads the app and the model, and makes no other network calls. If your agent is a cloud agent, what it reads goes to its provider. See <a href=\"/docs/privacy/\">Privacy and data</a>."),
-    ("Do I need an AI model or an API key?", "No. Pensieve has one local model, EmbeddingGemma 2, for the search. It downloads the model at the first start. It has no text model."),
-    ("Why does my terminal not find the pensieve command?", "Install puts the program at <code>~/.pensieve/bin/pensieve</code>, and it does not change your <code>PATH</code>. Add <code>export PATH=\"$HOME/.pensieve/bin:$PATH\"</code> to <code>~/.zshrc</code>, or type the full path."),
-    ("How do I make my agent use Pensieve and not grep?", "<code>pensieve install</code> adds the MCP server and the <code>pensieve-search</code> skill. The MCP server also tells the agent to search before grep. Agents still use grep to list every use of a name that they already know."),
-    ("Is it better than grep?", "In our benchmark of the Python app, it found the right file with about half the tool calls, at 18 to 25% lower cost. Pensieve 0.22 is not measured yet. See the <a href=\"/docs/benchmark/\">benchmark</a> for the method and the limits."),
-    ("Does Pensieve replace Claude Code auto memory?", "Not yet. Pensieve reads and writes the same memory files, and auto memory stays on. <code>pensieve install --memory</code> turns auto memory off only after the prompt hook has a measured floor. See <a href=\"/docs/memory/#auto-memory\">Auto memory</a>."),
+    ("Is memowees free?", "Yes. memowees is free and open source under the MIT license. The code is on <a href=\"https://github.com/TedHaley/memowees\">GitHub</a>. There is no account and no paid plan."),
+    ("Which Macs can run memowees?", "A Mac with Apple silicon and macOS 26 or later. See <a href=\"/docs/install/#requirements\">Requirements</a>."),
+    ("Which agents can use it?", "<code>memowees install</code> sets up Claude Code and Codex. Other MCP clients can connect manually over stdio or HTTP. See <a href=\"/docs/agents/\">Agents</a>."),
+    ("Does anything leave my Mac?", "Your files, code and sessions do not leave because of memowees. memowees downloads the app and the model, and makes no other network calls. If your agent is a cloud agent, what it reads goes to its provider. See <a href=\"/docs/privacy/\">Privacy and data</a>."),
+    ("Do I need an AI model or an API key?", "No. memowees has one local model, EmbeddingGemma 2, for the search. It downloads the model at the first start. It has no text model."),
+    ("Why does my terminal not find the memowees command?", "Install puts the program at <code>~/.memowees/bin/memowees</code>, and it does not change your <code>PATH</code>. Add <code>export PATH=\"$HOME/.memowees/bin:$PATH\"</code> to <code>~/.zshrc</code>, or type the full path."),
+    ("How do I make my agent use memowees and not grep?", "<code>memowees install</code> adds the MCP server and the <code>memowees-search</code> skill. The MCP server also tells the agent to search before grep. Agents still use grep to list every use of a name that they already know."),
+    ("Is it better than grep?", "In our benchmark of the Python app, it found the right file with about half the tool calls, at 18 to 25% lower cost. memowees 0.22 is not measured yet. See the <a href=\"/docs/benchmark/\">benchmark</a> for the method and the limits."),
+    ("Does memowees replace Claude Code auto memory?", "Not yet. memowees reads and writes the same memory files, and auto memory stays on. <code>memowees install --memory</code> turns auto memory off only after the prompt hook has a measured floor. See <a href=\"/docs/memory/#auto-memory\">Auto memory</a>."),
     ("Why does the prompt hook show nothing?", "Install sets the hook to shadow mode. It finds memories and logs them, but it shows nothing. No floor is measured yet, so it shows no cards in <code>on</code> mode either. See <a href=\"/docs/memory/#prompt-hook\">The prompt hook</a>."),
-    ("How do I see what Pensieve indexes?", "Run <code>pensieve status</code>. It shows the number of repos, code chunks, files and sessions, and what Pensieve indexes now. The menu bar item shows a short status."),
+    ("How do I see what memowees indexes?", "Run <code>memowees status</code>. It shows the number of repos, code chunks, files and sessions, and what memowees indexes now. The menu bar item shows a short status."),
     ("Can I limit an agent to one repo?", "By default, the scope of an agent is the repo that it started in. See <a href=\"/docs/agents/#scope\">Scopes</a>."),
-    ("How do I uninstall it?", "Run <code>pensieve uninstall</code>, or <code>pensieve uninstall --purge</code> to also remove the index. See <a href=\"/docs/install/#uninstall\">Uninstall</a>."),
-    ("How do I report a bug?", "Open an issue on <a href=\"https://github.com/TedHaley/pensieve/issues/new/choose\">GitHub</a>."),
+    ("How do I uninstall it?", "Run <code>memowees uninstall</code>, or <code>memowees uninstall --purge</code> to also remove the index. See <a href=\"/docs/install/#uninstall\">Uninstall</a>."),
+    ("How do I report a bug?", "Open an issue on <a href=\"https://github.com/TedHaley/memowees/issues/new/choose\">GitHub</a>."),
 ]
 
 page("faq", "FAQ",
-     "Pensieve FAQ: Macs, privacy, agents, memory and grep",
-     "Answers about Pensieve: price, which Macs and agents it works with, privacy, the model, memory, the prompt "
+     "memowees FAQ: Macs, privacy, agents, memory and grep",
+     "Answers about memowees: price, which Macs and agents it works with, privacy, the model, memory, the prompt "
      "hook, and how it compares with grep.",
      "Frequently asked questions",
-     "This page answers the questions that people ask most about Pensieve.",
+     "This page answers the questions that people ask most about memowees.",
      "".join(f'<h2 id="q{i}">{q}</h2><p>{a}</p>' for i, (q, a) in enumerate(FAQ, 1)),
      )
