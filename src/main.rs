@@ -234,6 +234,28 @@ fn memory_restore(port: u16, id: &str, version: Option<&str>) -> bool {
     }
 }
 
+/// The program's name before the rename. Install puts a link of this name next to the program for one release.
+const OLD_NAME: &str = "pensieve";
+const OLD_NAME_NOTE: &str = "pensieve is now memowees. Use the memowees command; the pensieve name goes away in the next release.";
+
+/// The program runs through the `pensieve` link.
+fn invoked_as_old_name() -> bool {
+    std::env::args_os().next().is_some_and(|a| std::path::Path::new(&a).file_name().is_some_and(|n| n == OLD_NAME))
+}
+
+/// The daemon moves the data folder of before the rename (~/.pensieve) to ~/.memowees when install has not done it.
+/// A failure is not fatal: the data then stays in the old folder, which `store::data_dir` still finds.
+fn migrate_on_start() {
+    match store::migrate_default_data_dir() {
+        Err(e) => eprintln!("the data folder was not moved: {e}"),
+        Ok(store::Migration::Moved) => eprintln!("moved ~/{} to ~/{}; ~/{} is a link to it for one release",
+                                             store::LEGACY_DATA_DIR, store::DATA_DIR, store::LEGACY_DATA_DIR),
+        Ok(store::Migration::BothExist) => eprintln!("~/{} and ~/{} both exist; memowees uses ~/{} and leaves ~/{} as it is",
+                                                 store::LEGACY_DATA_DIR, store::DATA_DIR, store::DATA_DIR, store::LEGACY_DATA_DIR),
+        Ok(store::Migration::NotNeeded) => {}
+    }
+}
+
 fn main() {
     // the prompt hook first, before any argument parsing, settings or engine: it must exit 0 within its deadline
     if std::env::args_os().nth(1).is_some_and(|a| a == "hook") {
@@ -258,7 +280,12 @@ fn main() {
         // SAFETY: set once at start, before any thread runs
         unsafe { std::env::set_var("MEMOWEES_DATA", d) };
     }
-    let port: u16 = opt("--port").or_else(|| std::env::var("MEMOWEES_PORT").ok()).and_then(|v| v.parse().ok()).unwrap_or(8790);
+    let port: u16 = opt("--port").or_else(|| store::env_str("PORT")).and_then(|v| v.parse().ok()).unwrap_or(8790);
+    // SAFETY: isatty only reads the descriptor's state
+    let silent = items.is_empty() && unsafe { libc::isatty(0) } == 0;
+    if !silent && invoked_as_old_name() {
+        eprintln!("{OLD_NAME_NOTE}");
+    }
     let rest = items.get(1..).unwrap_or_default();
     if matches!(items.first().map(String::as_str), Some("status" | "search" | "thoughts" | "recall" | "decisions")) {
         // A command that only prints stops without a message when its reader closes the pipe (`| head`). The
@@ -308,7 +335,7 @@ fn main() {
             mcp::stdio(port, &opt("--scope").unwrap_or_else(|| "auto".into()));
             true
         }
-        Some("serve") => match server::run(port) {
+        Some("serve") => match { migrate_on_start(); server::run(port) } {
             Ok(()) => true,
             Err(e) => {
                 eprintln!("{e}");

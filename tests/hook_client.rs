@@ -81,6 +81,8 @@ fn hook(port: u16, stdin: &[u8]) -> (Option<i32>, String, Duration) {
         .args(["hook", "prompt", "--port", &port.to_string()])
         .env_remove("MEMOWEES_HOOK")
         .env_remove("MEMOWEES_HOOK_DEBUG")
+        .env_remove("PENSIEVE_HOOK")
+        .env_remove("PENSIEVE_HOOK_DEBUG")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())

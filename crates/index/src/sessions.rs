@@ -29,6 +29,9 @@ pub const MEMORY_GLOB: &str = "*/memory/*.md";
 /// The folder a text-engine command runs in, and the first line of each of its prompts: never the user's sessions.
 pub const ENGINE_TEMP_PREFIX: &str = "memowees-ai-";
 pub const ENGINE_MARK: &str = "[memowees text job]";
+/// The folder prefix and the mark before the rename to memowees: sessions of that time carry them.
+const LEGACY_ENGINE_TEMP_PREFIX: &str = "pensieve-ai-";
+const LEGACY_ENGINE_MARK: &str = "[pensieve text job]";
 /// The connection that MCP results found in transcripts belong to.
 pub const SESSIONS_CONNECTION: &str = "agent_sessions";
 const USAGE_BACKFILL: &str = "usage_backfill_v1";
@@ -132,13 +135,17 @@ fn glob_regex(pattern: &str) -> Option<Regex> {
 /// A system temp folder, when `skip_temp_sessions` is on: sessions that ran there are throwaway. The text engine's
 /// own folders are skipped whatever the setting.
 pub fn in_temp(path: &str, cfg: &Config) -> bool {
-    !path.is_empty() && (path.contains(ENGINE_TEMP_PREFIX) || (TEMP.is_match(path) && cfg.flag("skip_temp_sessions")))
+    !path.is_empty() && (path.contains(ENGINE_TEMP_PREFIX) || path.contains(LEGACY_ENGINE_TEMP_PREFIX)
+        || (TEMP.is_match(path) && cfg.flag("skip_temp_sessions")))
 }
 
 /// A session that the text engine ran: memowees's own notes must never come back as the user's sessions.
 pub fn engine_session(s: &Session, cfg: &Config) -> bool {
     in_temp(&s.project, cfg)
-        || s.turns.iter().take(2).any(|(r, t)| r == "user" && crate::text::head(t, 500).contains(ENGINE_MARK))
+        || s.turns.iter().take(2).any(|(r, t)| r == "user" && {
+            let head = crate::text::head(t, 500);
+            head.contains(ENGINE_MARK) || head.contains(LEGACY_ENGINE_MARK)
+        })
 }
 
 /// The files under `root` whose relative path matches `pattern`.

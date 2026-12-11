@@ -118,7 +118,7 @@ impl Gemma {
         }
         // the model on disk only (no download here); MEMOWEES_NO_WARMUP: eval C (3) measures a start without it
         if mode != crate::hook::HookMode::Off && embed::files::part_here(MODEL, Part::Text)
-            && std::env::var_os("MEMOWEES_NO_WARMUP").is_none() && !self.warmed.swap(true, Ordering::SeqCst) {
+            && store::env("NO_WARMUP").is_none() && !self.warmed.swap(true, Ordering::SeqCst) {
             let g = self.clone();
             spawn("hook-warm-up", move || g.warm_up());
         }
@@ -289,7 +289,7 @@ pub fn config() -> Config {
 
 /// Background indexing is on unless MEMOWEES_NO_INDEX is set (route diffs against a copy of an index).
 fn indexing_allowed() -> bool {
-    std::env::var_os("MEMOWEES_NO_INDEX").is_none()
+    store::env("NO_INDEX").is_none()
 }
 
 fn log(m: &str) {

@@ -21,10 +21,10 @@ use serde_json::{Value, json};
 #[test]
 #[ignore]
 fn dump() {
-    let (Ok(inp), Ok(out)) = (std::env::var("MEMOWEES_EVAL_IN"), std::env::var("MEMOWEES_EVAL_OUT")) else {
+    let (Some(inp), Some(out)) = (store::env_str("EVAL_IN"), store::env_str("EVAL_OUT")) else {
         panic!("set MEMOWEES_DATA, MEMOWEES_EVAL_IN and MEMOWEES_EVAL_OUT");
     };
-    assert!(std::env::var_os("MEMOWEES_DATA").is_some(), "MEMOWEES_DATA must name a copy of the data");
+    assert!(store::env("DATA").is_some(), "MEMOWEES_DATA must name a copy of the data");
     let e = crate::engine::Engine::open().expect("engine");
     e.gemma.model().expect("model");
     let ix = &e.ix;

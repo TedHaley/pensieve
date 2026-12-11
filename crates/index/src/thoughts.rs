@@ -454,12 +454,18 @@ pub enum Link {
     Session(String),
 }
 
-/// The thought or session that the first memowees link in `text` names. The text can hold other words around it.
+/// The scheme of the links before the rename to memowees. Links of that scheme are still read.
+pub const LEGACY_SCHEME: &str = "pensieve://";
+
+/// The thought or session that the first memowees link (or pensieve link) in `text` names. The text can hold other
+/// words around it.
 pub fn link(text: &str) -> Option<Link> {
-    let at = text.find("memowees://")?;
+    let at = ["memowees://", LEGACY_SCHEME].iter().filter_map(|s| text.find(s)).min()?;
     let rest = &text[at..];
     let end = rest.find(|c: char| c.is_whitespace() || matches!(c, '`' | '"' | '\'' | ')' | ']' | '>' | '<')).unwrap_or(rest.len());
     let url = rest[..end].trim_end_matches(['.', ',', ';']);
+    let renamed = url.strip_prefix(LEGACY_SCHEME).map(|r| format!("memowees://{r}"));
+    let url = renamed.as_deref().unwrap_or(url);
     if let Some(id) = url.strip_prefix(THOUGHT_LINK).filter(|id| id.starts_with("th_")) {
         return Some(Link::Thought(id.to_string()));
     }
@@ -1303,6 +1309,11 @@ mod tests {
         assert_eq!(link("memowees://session/claude:1f2e-33"), Some(Link::Session("claude:1f2e-33".into())));
         assert_eq!(link("memowees://thought/x"), None);
         assert_eq!(link("memowees://session/abc"), None);
+        // links of the name before the rename
+        assert_eq!(link("continue `pensieve://thought/th_ab12`."), Some(Link::Thought("th_ab12".into())));
+        assert_eq!(link("pensieve://session/claude:1f2e-33"), Some(Link::Session("claude:1f2e-33".into())));
+        assert_eq!(link("pensieve://thought/x"), None);
+        assert_eq!(link("see pensieve://session/claude:a then memowees://thought/th_b"), Some(Link::Session("claude:a".into())));
         assert_eq!(link("th_ab12"), None);
     }
 
@@ -1322,6 +1333,7 @@ mod tests {
         let memory = ix.recall("session:claude:memory/-work-app/style").unwrap();
         assert!(memory.contains("Use tabs, never spaces."), "{memory}");
         assert_eq!(ix.recall("memowees://session/claude:memory/-work-app/style").unwrap(), memory);
+        assert_eq!(ix.recall("pensieve://session/claude:memory/-work-app/style").unwrap(), memory);
         let brief = ix.recall("claude:aaaaaaaa").unwrap();
         assert!(brief.starts_with("# Session: Parser grammar"), "{brief}");
         assert!(brief.contains("added the parser grammar test"), "{brief}");

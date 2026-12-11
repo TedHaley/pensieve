@@ -121,7 +121,7 @@ pub fn skip_reason(v: &Value) -> Option<&'static str> {
 /// `memowees hook <event> …`, dispatched by `main` before anything else. Never returns; exits 0.
 pub fn client() -> ! {
     let start = Instant::now();
-    let debug = std::env::var("MEMOWEES_HOOK_DEBUG").is_ok_and(|v| v == "1");
+    let debug = store::env_str("HOOK_DEBUG").is_some_and(|v| v == "1");
     if !debug {
         std::panic::set_hook(Box::new(|_| {}));
     }
@@ -159,11 +159,11 @@ fn prompt_client(args: &[String], start: Instant) -> Result<String, String> {
     if args.first().map(String::as_str) != Some("prompt") {
         return Err("not the prompt event".into());
     }
-    if std::env::var("MEMOWEES_HOOK").is_ok_and(|v| v == "0") {
+    if store::env_str("HOOK").is_some_and(|v| v == "0") {
         return Err("MEMOWEES_HOOK=0".into());
     }
     let port: u16 = args.iter().position(|a| a == "--port").and_then(|i| args.get(i + 1)).cloned()
-        .or_else(|| std::env::var("MEMOWEES_PORT").ok()).and_then(|p| p.parse().ok()).unwrap_or(8790);
+        .or_else(|| store::env_str("PORT")).and_then(|p| p.parse().ok()).unwrap_or(8790);
     let input = read_stdin()?;
     let v: Value = serde_json::from_slice(&input).map_err(|e| format!("stdin: {e}"))?;
     if let Some(why) = skip_reason(&v) {

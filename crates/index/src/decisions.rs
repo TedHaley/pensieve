@@ -795,6 +795,7 @@ mod tests {
     #[test]
     fn session_ids_come_from_links_and_hit_ids() {
         assert_eq!(session_id("memowees://session/claude:ab-12"), "claude:ab-12");
+        assert_eq!(session_id("pensieve://session/claude:ab-12"), "claude:ab-12");
         assert_eq!(session_id(" session:claude:memory/-w/x "), "claude:memory/-w/x");
         assert_eq!(session_id("claude:ab"), "claude:ab");
     }

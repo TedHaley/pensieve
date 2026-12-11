@@ -679,7 +679,7 @@ mod tests {
     /// listed.
     #[test]
     fn memory_golden_corpus() {
-        let Ok(home) = std::env::var("MEMOWEES_MEMORY_GOLDEN") else { return };
+        let Some(home) = store::env_str("MEMORY_GOLDEN") else { return };
         let mut paths: Vec<PathBuf> = Vec::new();
         for f in std::fs::read_dir(Path::new(&home).join(".claude/projects")).unwrap().flatten() {
             for e in std::fs::read_dir(f.path().join("memory")).into_iter().flatten().flatten() {

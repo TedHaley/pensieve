@@ -677,3 +677,11 @@ fn restore_refuses_an_id_renamed_to_a_live_file() {
     let alias: Option<String> = f.db.read(|c| c.query_row("SELECT alias_of FROM memory_files WHERE id = ?", [&old], |r| r.get(0))).unwrap();
     assert_eq!(alias.as_deref(), Some(new.as_str()), "the rename link stays");
 }
+
+#[test]
+fn temp_files_of_both_names_are_ours() {
+    assert!(is_our_tmp(".style.memowees-12-0.tmp"));
+    assert!(is_our_tmp(".style.pensieve-12-0.tmp"));
+    assert!(!is_our_tmp("style.pensieve-12-0.tmp"));
+    assert!(!is_our_tmp(".style.other-12-0.tmp"));
+}

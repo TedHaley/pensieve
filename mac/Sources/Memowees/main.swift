@@ -4,8 +4,9 @@ import AppKit
 enum Daemon {
     static let base: URL = {
         let env = ProcessInfo.processInfo.environment
-        if let u = env["MEMOWEES_URL"].flatMap(URL.init(string:)) { return u }
-        return URL(string: "http://127.0.0.1:\(env["MEMOWEES_PORT"] ?? "8790")")!
+        // PENSIEVE_*: the names before the rename, read for one release
+        if let u = (env["MEMOWEES_URL"] ?? env["PENSIEVE_URL"]).flatMap(URL.init(string:)) { return u }
+        return URL(string: "http://127.0.0.1:\(env["MEMOWEES_PORT"] ?? env["PENSIEVE_PORT"] ?? "8790")")!
     }()
 
     static func call(_ path: String, post body: [String: Any]? = nil) -> [String: Any]? {
@@ -71,7 +72,9 @@ enum Program {
     static var path: String? {
         let inApp = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/memowees").path
         let installed = ("~/.memowees/bin/memowees" as NSString).expandingTildeInPath
-        return [inApp, installed].first { FileManager.default.isExecutableFile(atPath: $0) }
+        // the copy that install made before the rename, until install runs again
+        let old = ("~/.pensieve/bin/pensieve" as NSString).expandingTildeInPath
+        return [inApp, installed, old].first { FileManager.default.isExecutableFile(atPath: $0) }
     }
 
     static func install() {

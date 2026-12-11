@@ -27,7 +27,7 @@ pub const VERSION: &str = "m2";
 
 /// The memowees-media decoder, or None.
 pub fn tool() -> Option<PathBuf> {
-    let env = std::env::var_os("MEMOWEES_MEDIA_TOOL").map(PathBuf::from);
+    let env = store::env("MEDIA_TOOL").map(PathBuf::from);
     [env, Some(installed_tool())].into_iter().flatten().find(|p| is_executable(p))
 }
 

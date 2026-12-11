@@ -11,12 +11,74 @@ use rusqlite::{Connection, OpenFlags};
 
 const BUSY: Duration = Duration::from_secs(10);
 
-/// `~/.memowees`, or `$MEMOWEES_DATA` when it is set (tests and benchmarks use a copy).
+/// The data folder in the home folder.
+pub const DATA_DIR: &str = ".memowees";
+/// The data folder before the rename to memowees. Install and the daemon move it to DATA_DIR and leave a link here
+/// for one release.
+pub const LEGACY_DATA_DIR: &str = ".pensieve";
+
+/// The value of `MEMOWEES_<name>`, else of `PENSIEVE_<name>` (the name before the rename, read for one release).
+pub fn env(name: &str) -> Option<std::ffi::OsString> {
+    std::env::var_os(format!("MEMOWEES_{name}")).or_else(|| std::env::var_os(format!("PENSIEVE_{name}")))
+}
+
+/// `env` as text; None when it is not set or not UTF-8.
+pub fn env_str(name: &str) -> Option<String> {
+    env(name).and_then(|v| v.into_string().ok())
+}
+
+/// A folder, not a link to one.
+fn is_real_dir(p: &Path) -> bool {
+    std::fs::symlink_metadata(p).is_ok_and(|m| m.is_dir())
+}
+
+/// `<home>/.memowees`; `<home>/.pensieve` while it is a real folder and `.memowees` does not exist (not migrated).
+pub fn default_data_dir(home: &Path) -> PathBuf {
+    let (new, old) = (home.join(DATA_DIR), home.join(LEGACY_DATA_DIR));
+    if !new.exists() && !new.is_symlink() && is_real_dir(&old) { old } else { new }
+}
+
+/// `~/.memowees`, or `$MEMOWEES_DATA` (`$PENSIEVE_DATA`) when it is set (tests and benchmarks use a copy).
 pub fn data_dir() -> PathBuf {
-    let d = std::env::var_os("MEMOWEES_DATA").map(PathBuf::from)
-        .unwrap_or_else(|| home().join(".memowees"));
+    let d = env("DATA").map(PathBuf::from).unwrap_or_else(|| default_data_dir(&home()));
     let _ = std::fs::create_dir_all(&d);
     d
+}
+
+/// What `migrate_data_dir` did.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Migration {
+    /// No old folder, or it is a link already.
+    NotNeeded,
+    /// The old folder was moved to the new path, and a link to it is at the old path.
+    Moved,
+    /// Both folders exist. Nothing was changed.
+    BothExist,
+}
+
+/// Move `<home>/.pensieve` to `<home>/.memowees` (a rename, not a copy) and put a link `.pensieve` -> `.memowees` at
+/// the old path. Only when the old path is a real folder and the new path does not exist. It never deletes data.
+/// The caller stops the old daemon first.
+pub fn migrate_data_dir(home: &Path) -> Result<Migration, String> {
+    let (new, old) = (home.join(DATA_DIR), home.join(LEGACY_DATA_DIR));
+    if !is_real_dir(&old) {
+        return Ok(Migration::NotNeeded);
+    }
+    if new.exists() || new.is_symlink() {
+        return Ok(Migration::BothExist);
+    }
+    std::fs::rename(&old, &new).map_err(|e| format!("move {} to {}: {e}", old.display(), new.display()))?;
+    std::os::unix::fs::symlink(&new, &old)
+        .map_err(|e| format!("moved the data to {}, but the link at {} failed: {e}", new.display(), old.display()))?;
+    Ok(Migration::Moved)
+}
+
+/// `migrate_data_dir` for the home folder, unless `MEMOWEES_DATA` or `PENSIEVE_DATA` names another data folder.
+pub fn migrate_default_data_dir() -> Result<Migration, String> {
+    if env("DATA").is_some() {
+        return Ok(Migration::NotNeeded);
+    }
+    migrate_data_dir(&home())
 }
 
 pub fn home() -> PathBuf {
@@ -109,5 +171,68 @@ mod tests {
         let db = Db::open(&p, schema, 1).unwrap();
         assert_eq!(db.read(|c| c.query_row("SELECT v FROM t", [], |r| r.get::<_, i64>(0))).unwrap(), 1);
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// A scratch home folder for one test. MEMOWEES_TEST_HOME names the parent folder (default: the temp folder).
+    fn scratch_home(name: &str) -> PathBuf {
+        let base = std::env::var_os("MEMOWEES_TEST_HOME").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
+        let h = base.join(format!("store-home-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&h);
+        std::fs::create_dir_all(&h).unwrap();
+        h
+    }
+
+    #[test]
+    fn migration_moves_the_old_folder_and_leaves_a_link() {
+        let h = scratch_home("move");
+        let (old, new) = (h.join(LEGACY_DATA_DIR), h.join(DATA_DIR));
+        std::fs::create_dir_all(old.join("bin")).unwrap();
+        std::fs::write(old.join("settings.json"), "{\"a\": 1}\n").unwrap();
+        std::fs::write(old.join("bin/pensieve"), "old program").unwrap();
+        // not migrated: the old folder is the data folder, and nothing makes the new one
+        assert_eq!(default_data_dir(&h), old);
+        assert!(!new.exists());
+        let inode = std::os::unix::fs::MetadataExt::ino(&std::fs::metadata(old.join("settings.json")).unwrap());
+
+        assert_eq!(migrate_data_dir(&h).unwrap(), Migration::Moved);
+        assert!(is_real_dir(&new));
+        assert!(old.is_symlink());
+        assert_eq!(std::fs::read_link(&old).unwrap(), new);
+        assert_eq!(std::fs::read_to_string(new.join("settings.json")).unwrap(), "{\"a\": 1}\n");
+        // a rename keeps the file itself, a copy would not
+        assert_eq!(std::os::unix::fs::MetadataExt::ino(&std::fs::metadata(new.join("settings.json")).unwrap()), inode);
+        // the old path still reads the data through the link
+        assert_eq!(std::fs::read_to_string(old.join("bin/pensieve")).unwrap(), "old program");
+        assert_eq!(default_data_dir(&h), new);
+
+        // a second run changes nothing
+        assert_eq!(migrate_data_dir(&h).unwrap(), Migration::NotNeeded);
+        assert!(old.is_symlink() && is_real_dir(&new));
+        std::fs::remove_dir_all(&h).unwrap();
+    }
+
+    #[test]
+    fn migration_leaves_both_folders_when_both_exist() {
+        let h = scratch_home("both");
+        let (old, new) = (h.join(LEGACY_DATA_DIR), h.join(DATA_DIR));
+        std::fs::create_dir_all(&old).unwrap();
+        std::fs::create_dir_all(&new).unwrap();
+        std::fs::write(old.join("a"), "old").unwrap();
+        std::fs::write(new.join("b"), "new").unwrap();
+        assert_eq!(migrate_data_dir(&h).unwrap(), Migration::BothExist);
+        assert_eq!(std::fs::read_to_string(old.join("a")).unwrap(), "old");
+        assert_eq!(std::fs::read_to_string(new.join("b")).unwrap(), "new");
+        assert!(!old.is_symlink());
+        assert_eq!(default_data_dir(&h), new);
+        std::fs::remove_dir_all(&h).unwrap();
+    }
+
+    #[test]
+    fn migration_without_old_folder_does_nothing() {
+        let h = scratch_home("none");
+        assert_eq!(migrate_data_dir(&h).unwrap(), Migration::NotNeeded);
+        assert!(!h.join(DATA_DIR).exists() && !h.join(LEGACY_DATA_DIR).exists());
+        assert_eq!(default_data_dir(&h), h.join(DATA_DIR));
+        std::fs::remove_dir_all(&h).unwrap();
     }
 }

@@ -225,7 +225,8 @@ fn write_atomic(dir: &Path, target: &Path, bytes: &[u8], create: bool) -> std::i
 }
 
 fn is_our_tmp(name: &str) -> bool {
-    name.starts_with('.') && name.contains(".memowees-") && name.ends_with(".tmp")
+    // `.pensieve-`: temp files written before the rename to memowees
+    name.starts_with('.') && (name.contains(".memowees-") || name.contains(".pensieve-")) && name.ends_with(".tmp")
 }
 
 /// Remove the temp files of writes in `dir` that are older than `age`. Returns how many it removed.

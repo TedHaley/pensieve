@@ -25,6 +25,18 @@ const MARK: &str = ".memowees";
 const TOML_START: &str = "# memowees:start";
 const TOML_END: &str = "# memowees:end";
 
+// The names before the rename to memowees. Install and uninstall find and replace what install made under them.
+const LEGACY_LABEL: &str = "tools.pensieve";
+const LEGACY_SERVER: &str = "pensieve";
+const LEGACY_SKILLS: [&str; 3] = ["pensieve-search", "pensieve-thoughts", "pensieve-memory"];
+const LEGACY_MARK: &str = ".pensieve";
+const LEGACY_MD_START: &str = "<!-- pensieve:memory:start -->";
+const LEGACY_MD_END: &str = "<!-- pensieve:memory:end -->";
+const LEGACY_TOML_START: &str = "# pensieve:start";
+const LEGACY_TOML_END: &str = "# pensieve:end";
+/// Install puts a link of the old program name next to the program, for one release.
+const LEGACY_EXE_NAME: &str = "pensieve";
+
 fn home() -> PathBuf {
     store::home()
 }
@@ -33,10 +45,24 @@ fn plist_path() -> PathBuf {
     home().join("Library/LaunchAgents").join(format!("{LABEL}.plist"))
 }
 
+fn legacy_plist_path() -> PathBuf {
+    home().join("Library/LaunchAgents").join(format!("{LEGACY_LABEL}.plist"))
+}
+
 /// Install keeps its own copy of the program, so that `cargo clean` or a moved download does not break the
 /// LaunchAgent or the agents' MCP entries.
 fn installed_exe() -> PathBuf {
     store::data_dir().join("bin/memowees")
+}
+
+fn legacy_installed_exe() -> PathBuf {
+    home().join(store::LEGACY_DATA_DIR).join("bin").join(LEGACY_EXE_NAME)
+}
+
+/// The old program path for an installed program path `<home>/.memowees/bin/memowees`, else None.
+fn legacy_exe_of(exe: &str) -> Option<String> {
+    exe.strip_suffix(&format!("{}/bin/memowees", store::DATA_DIR))
+        .map(|home| format!("{home}{}/bin/{LEGACY_EXE_NAME}", store::LEGACY_DATA_DIR))
 }
 
 fn exe() -> String {
@@ -57,12 +83,67 @@ fn copy_exe() -> Result<String, String> {
         std::fs::copy(&me, &tmp).map_err(|e| e.to_string())?;
         std::fs::rename(&tmp, &to).map_err(|e| e.to_string())?;
     }
-    Ok(to.display().to_string())
+    let alias = old_name_link(&to)?;
+    Ok(format!("{}{alias}", to.display()))
 }
 
-/// With MEMOWEES_NO_LAUNCHD set, install writes the files but does not load the LaunchAgent (tests).
+/// A link `pensieve` -> `memowees` next to the program, for one release after the rename, so that a PATH or a
+/// script that names the old program keeps working. It replaces the old program file of before the rename, and the
+/// old media helper goes too (install writes memowees-media).
+fn old_name_link(exe: &Path) -> Result<String, String> {
+    let dir = exe.parent().ok_or("no folder")?;
+    let link = dir.join(LEGACY_EXE_NAME);
+    let target = exe.file_name().ok_or("no file name")?;
+    if std::fs::read_link(&link).ok().as_deref() != Some(Path::new(target)) {
+        if link.exists() || link.is_symlink() {
+            std::fs::remove_file(&link).map_err(|e| format!("{}: {e}", link.display()))?;
+        }
+        std::os::unix::fs::symlink(target, &link).map_err(|e| format!("{}: {e}", link.display()))?;
+    }
+    let old_media = dir.join("pensieve-media");
+    if old_media.is_file() {
+        let _ = std::fs::remove_file(&old_media);
+    }
+    Ok(format!("; {} links to it until the next release", link.display()))
+}
+
+/// With NO_LAUNCHD set, install writes the files but does not load the LaunchAgent.
 fn launchd_allowed() -> bool {
-    std::env::var_os("MEMOWEES_NO_LAUNCHD").is_none()
+    store::env("NO_LAUNCHD").is_none()
+}
+
+/// Stop and remove the LaunchAgent of before the rename (tools.pensieve), then move ~/.pensieve to ~/.memowees and
+/// leave a link at the old path. The old daemon must stop first: it holds the index open.
+fn migrate() -> Result<String, String> {
+    let mut done = Vec::new();
+    let p = legacy_plist_path();
+    if p.exists() {
+        if launchd_allowed() {
+            stop_service(LEGACY_LABEL);
+        }
+        std::fs::remove_file(&p).map_err(|e| format!("{}: {e}", p.display()))?;
+        done.push(format!("stopped and removed the old LaunchAgent {LEGACY_LABEL}"));
+    }
+    match store::migrate_default_data_dir()? {
+        store::Migration::Moved => done.push(format!("moved ~/{} to ~/{}; ~/{} links to it until the next release",
+                                                     store::LEGACY_DATA_DIR, store::DATA_DIR, store::LEGACY_DATA_DIR)),
+        store::Migration::BothExist => done.push(format!("~/{} and ~/{} both exist; ~/{} is used and ~/{} stays as it is",
+                                                         store::LEGACY_DATA_DIR, store::DATA_DIR, store::DATA_DIR, store::LEGACY_DATA_DIR)),
+        store::Migration::NotNeeded => {}
+    }
+    Ok(if done.is_empty() { "nothing to move".into() } else { done.join("; ") })
+}
+
+fn stop_service(label: &str) {
+    let service = format!("{}/{label}", domain());
+    let _ = run("launchctl", &["bootout", &service]);
+    // launchd refuses a bootstrap while the old daemon stops
+    for _ in 0..50 {
+        if run("launchctl", &["print", &service]).is_err() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(200));
+    }
 }
 
 fn domain() -> String {
@@ -77,7 +158,10 @@ fn esc(s: &str) -> String {
 /// A process in the background band throttles all of its threads, and then /status and MCP calls took up to 7 s
 /// while indexing ran. launchd starts the daemon again if it stops.
 fn plist(port: u16) -> String {
-    let log = store::data_dir().join("serve.log");
+    plist_text(&exe(), &store::data_dir().join("serve.log"), port)
+}
+
+fn plist_text(exe: &str, log: &Path, port: u16) -> String {
     format!(r#"<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -92,7 +176,7 @@ fn plist(port: u16) -> String {
   <key>StandardErrorPath</key><string>{}</string>
 </dict>
 </plist>
-"#, esc(&exe()), esc(&log.to_string_lossy()), esc(&log.to_string_lossy()))
+"#, esc(exe), esc(&log.to_string_lossy()), esc(&log.to_string_lossy()))
 }
 
 fn which(name: &str) -> Option<String> {
@@ -120,19 +204,16 @@ fn run(cmd: &str, args: &[&str]) -> Result<String, String> {
 fn launch_agent(port: u16, on: bool) -> Result<(), String> {
     let p = plist_path();
     if launchd_allowed() && p.exists() {
-        let service = format!("{}/{LABEL}", domain());
-        let _ = run("launchctl", &["bootout", &service]);
-        // launchd refuses a bootstrap while the old daemon stops
-        for _ in 0..50 {
-            if run("launchctl", &["print", &service]).is_err() {
-                break;
-            }
-            std::thread::sleep(std::time::Duration::from_millis(200));
-        }
+        stop_service(LABEL);
     }
     if !on {
-        if p.exists() {
-            std::fs::remove_file(&p).map_err(|e| e.to_string())?;
+        for f in [p, legacy_plist_path()] {
+            if f.exists() {
+                if launchd_allowed() && f != plist_path() {
+                    stop_service(LEGACY_LABEL);
+                }
+                std::fs::remove_file(&f).map_err(|e| e.to_string())?;
+            }
         }
         return Ok(());
     }
@@ -146,8 +227,27 @@ fn launch_agent(port: u16, on: bool) -> Result<(), String> {
 
 /// Claude Code, through its CLI, which owns ~/.claude.json. A server named memowees that runs another program
 /// stays: memowees does not change what it did not add.
-fn claude_mcp(on: bool) -> Result<&'static str, String> {
-    let Some(claude) = which("claude") else { return Ok("Claude Code is not installed") };
+fn claude_mcp(on: bool) -> Result<String, String> {
+    let Some(claude) = which("claude") else { return Ok("Claude Code is not installed".into()) };
+    let old = claude_mcp_legacy(&claude);
+    claude_mcp_server(&claude, on).map(|m| format!("{m}{old}"))
+}
+
+/// The server named pensieve of before the rename goes when it runs our old program path (or this program); another
+/// program's server of that name stays.
+fn claude_mcp_legacy(claude: &str) -> String {
+    let Ok(have) = run(claude, &["mcp", "get", LEGACY_SERVER]) else { return String::new() };
+    if !have.contains(&*legacy_installed_exe().to_string_lossy()) && !have.contains(&exe()) {
+        return format!("; the MCP server {LEGACY_SERVER} runs another program and stays");
+    }
+    match run(claude, &["mcp", "remove", "--scope", "user", LEGACY_SERVER]) {
+        Ok(_) => format!("; removed the old server {LEGACY_SERVER}"),
+        Err(e) => format!("; the old server {LEGACY_SERVER} was not removed: {e}"),
+    }
+}
+
+fn claude_mcp_server(claude: &str, on: bool) -> Result<&'static str, String> {
+    let claude = claude.to_string();
     let have = run(&claude, &["mcp", "get", SERVER]).ok();
     let ours = have.as_deref().is_some_and(|t| t.contains(&exe()));
     if have.is_some() && !ours {
@@ -169,19 +269,29 @@ fn codex_mcp(on: bool) -> Result<&'static str, String> {
     }
     let f = dir.join("config.toml");
     let text = std::fs::read_to_string(&f).unwrap_or_default();
-    let block_re = Regex::new(&format!(r"(?s)\n*{}.*?{}\n?", regex::escape(TOML_START), regex::escape(TOML_END))).map_err(|e| e.to_string())?;
-    let rest = block_re.replace_all(&text, "\n").trim_matches('\n').to_string();
-    let theirs = Regex::new(&format!(r"(?m)^\s*\[mcp_servers\.{SERVER}\]")).map_err(|e| e.to_string())?.is_match(&rest);
-    if theirs {
-        return Err(format!("{} has an MCP server named {SERVER} that memowees did not add", f.display()));
-    }
-    let block = format!("{TOML_START}\n[mcp_servers.{SERVER}]\ncommand = {}\nargs = [\"mcp\"]\n{TOML_END}\n", json!(exe()));
-    let out = if on { format!("{}{block}", if rest.is_empty() { String::new() } else { format!("{rest}\n\n") }) }
-              else if rest.is_empty() { String::new() } else { format!("{rest}\n") };
+    let out = codex_edit(&text, &exe(), on).map_err(|e| format!("{}: {e}", f.display()))?;
     if out != text {
         write(&f, &out)?;
     }
     Ok(if on { "added to Codex" } else { "removed from Codex" })
+}
+
+/// The config text without our block, and without the `[mcp_servers.pensieve]` block that install wrote between
+/// `# pensieve:start` and `# pensieve:end` before the rename; with `on`, our block at the end.
+fn codex_edit(text: &str, exe: &str, on: bool) -> Result<String, String> {
+    let mut rest = text.to_string();
+    for (start, end) in [(TOML_START, TOML_END), (LEGACY_TOML_START, LEGACY_TOML_END)] {
+        let block_re = Regex::new(&format!(r"(?s)\n*{}.*?{}\n?", regex::escape(start), regex::escape(end))).map_err(|e| e.to_string())?;
+        rest = block_re.replace_all(&rest, "\n").to_string();
+    }
+    let rest = rest.trim_matches('\n').to_string();
+    let theirs = Regex::new(&format!(r"(?m)^\s*\[mcp_servers\.{SERVER}\]")).map_err(|e| e.to_string())?.is_match(&rest);
+    if theirs {
+        return Err(format!("it has an MCP server named {SERVER} that memowees did not add"));
+    }
+    let block = format!("{TOML_START}\n[mcp_servers.{SERVER}]\ncommand = {}\nargs = [\"mcp\"]\n{TOML_END}\n", json!(exe));
+    Ok(if on { format!("{}{block}", if rest.is_empty() { String::new() } else { format!("{rest}\n\n") }) }
+       else if rest.is_empty() { String::new() } else { format!("{rest}\n") })
 }
 
 fn skills_dir() -> PathBuf {
@@ -190,15 +300,44 @@ fn skills_dir() -> PathBuf {
 
 /// Agents that read only their own skills folder get a link to the shared copy.
 fn skill_links(name: &str) -> Vec<PathBuf> {
+    skill_link_dirs().into_iter().map(|d| d.join(name)).collect()
+}
+
+fn skill_link_dirs() -> Vec<PathBuf> {
     [home().join(".claude/skills"), home().join(".codex/skills")].into_iter()
-        .filter(|d| d.parent().is_some_and(Path::is_dir)).map(|d| d.join(name)).collect()
+        .filter(|d| d.parent().is_some_and(Path::is_dir)).collect()
 }
 
 fn skills(on: bool) -> Result<String, String> {
+    let old = remove_legacy_skills(&skills_dir(), &skill_link_dirs());
     for (name, text) in SKILLS {
         skill(name, text, on)?;
     }
-    Ok(if on { SKILLS.map(|s| s.0).join(", ") } else { "removed".into() })
+    let msg = if on { SKILLS.map(|s| s.0).join(", ") } else { "removed".into() };
+    Ok(if old.is_empty() { msg } else { format!("{msg}; removed the old {}", old.join(", ")) })
+}
+
+/// Remove the pensieve-* skill folders that install made before the rename (they hold the old mark file), and the
+/// links to them in `link_dirs`. A folder without the mark, or a link to another place, stays.
+fn remove_legacy_skills(skills: &Path, link_dirs: &[PathBuf]) -> Vec<String> {
+    let mut removed = Vec::new();
+    for name in LEGACY_SKILLS {
+        let d = skills.join(name);
+        let ours = |p: &Path| p.join(LEGACY_MARK).is_file() || p.join(MARK).is_file();
+        for link in link_dirs.iter().map(|l| l.join(name)) {
+            if link.is_symlink() {
+                if std::fs::read_link(&link).is_ok_and(|t| t == d) {
+                    let _ = std::fs::remove_file(&link);
+                }
+            } else if ours(&link) {
+                let _ = std::fs::remove_dir_all(&link);
+            }
+        }
+        if !d.is_symlink() && ours(&d) && std::fs::remove_dir_all(&d).is_ok() {
+            removed.push(name.to_string());
+        }
+    }
+    removed
 }
 
 fn skill(name: &str, text: &str, on: bool) -> Result<(), String> {
@@ -300,8 +439,14 @@ fn hook_handler(exe: &str, port: u16) -> Value {
 }
 
 /// A handler that memowees added: it runs this exact program with `hook prompt`, in exec form or as the fallback
-/// shell string that starts with the quoted program. A handler of another program named memowees is not ours.
+/// shell string that starts with the quoted program, or the same program at its path before the rename
+/// (~/.pensieve/bin/pensieve). A handler of another program named memowees is not ours.
 fn is_ours(h: &Value, exe: &str) -> bool {
+    is_ours_exact(h, exe) || legacy_exe_of(exe).is_some_and(|old| is_ours_exact(h, &old))
+}
+
+/// A handler that runs exactly `exe` with `hook prompt`.
+fn is_ours_exact(h: &Value, exe: &str) -> bool {
     let Some(cmd) = h["command"].as_str() else { return false };
     let args: Vec<&str> = h["args"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
     (cmd == exe && args.len() >= 2 && args[..2] == ["hook", "prompt"])
@@ -399,12 +544,13 @@ fn hook_edit(text: &str, exe: &str, port: u16, on: bool) -> Result<Option<String
 fn hook_state(text: &str, exe: &str, port: u16) -> &'static str {
     let Ok(v) = serde_json::from_str::<Value>(if text.trim().is_empty() { "{}" } else { text }) else { return "unreadable" };
     let hs = handlers(&v);
-    if hs.iter().any(|(e, h)| *e == "UserPromptSubmit" && is_ours(h, exe) && hook_port(h) == Some(port)) {
+    if hs.iter().any(|(e, h)| *e == "UserPromptSubmit" && is_ours_exact(h, exe) && hook_port(h) == Some(port)) {
         return "on";
     }
     let other = |h: &Value| {
         let args: Vec<&str> = h["args"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
-        h["command"].as_str().is_some_and(|c| c.ends_with("/memowees") || c.contains("/memowees' hook prompt"))
+        h["command"].as_str().is_some_and(|c| ["memowees", LEGACY_EXE_NAME].iter()
+            .any(|n| c.ends_with(&format!("/{n}")) || c.contains(&format!("/{n}' hook prompt"))))
             && (args.starts_with(&["hook", "prompt"]) || h["command"].as_str().is_some_and(|c| c.contains(" hook prompt ")))
     };
     if hs.iter().any(|(_, h)| is_ours(h, exe) || other(h)) { "stale" } else { "off" }
@@ -475,6 +621,9 @@ fn md_block(auto_memory_off: bool) -> String {
 /// The CLAUDE.md text with our block put in or replaced (Some) or taken out (None). Only the text between the
 /// markers changes; unbalanced or repeated markers are an error.
 fn md_edit(text: &str, block: Option<&str>) -> Result<String, String> {
+    // A block that install wrote before the rename to memowees has pensieve markers.
+    let renamed = text.replace(LEGACY_MD_START, MD_START).replace(LEGACY_MD_END, MD_END);
+    let text = renamed.as_str();
     let (starts, ends) = (text.matches(MD_START).count(), text.matches(MD_END).count());
     if starts > 1 || ends > 1 || starts != ends {
         return Err(format!("CLAUDE.md has {starts} `{MD_START}` and {ends} `{MD_END}` lines; fix them by hand, memowees does not change it"));
@@ -640,6 +789,9 @@ fn report(step: &str, r: Result<impl std::fmt::Display, String>) -> bool {
 /// the hook is calibrated and on (spec 11).
 pub fn install(port: u16, memory: bool) -> bool {
     println!("Installing memowees");
+    if !report("data folder", migrate()) {
+        return false;
+    }
     if !report("program", copy_exe()) {
         return false;
     }
@@ -704,7 +856,11 @@ pub fn status(port: u16) -> bool {
         None => "on (not set)",
     });
     let md = std::fs::read_to_string(claude_md_path()).unwrap_or_default();
-    println!("CLAUDE.md memory block: {}", if md.contains(MD_START) { "present" } else { "absent" });
+    println!("CLAUDE.md memory block: {}", if md.contains(MD_START) { "present" } else if md.contains(LEGACY_MD_START) {
+        "present with the old pensieve markers; install replaces it" } else { "absent" });
+    if legacy_plist_path().exists() {
+        println!("old LaunchAgent {LEGACY_LABEL} is installed; `memowees install` replaces it");
+    }
     println!("backups: {}", backup_dir().display());
     if home().join(".claude/hooks/pensieve-gate.sh").exists() {
         println!("0.21 leftover ~/.claude/hooks/pensieve-gate.sh exists, unused; memowees does not remove it");
@@ -718,7 +874,7 @@ mod tests {
 
     #[test]
     fn plist_runs_serve_at_standard_priority() {
-        let p = plist(8790);
+        let p = plist_text(EXE, Path::new("/Users/u/.memowees/serve.log"), 8790);
         assert!(p.contains("<string>serve</string>"));
         assert!(p.contains("<key>ProcessType</key><string>Standard</string>"));
         assert!(!p.contains("LowPriorityIO"));
@@ -889,5 +1045,94 @@ mod tests {
         let body = &src[src.find("pub fn uninstall").unwrap()..];
         let at = |s: &str| body.find(s).unwrap();
         assert!(at("auto_memory(false)") < at("claude_hook(false") && at("claude_hook(false") < at("launch_agent(0, false)"));
+    }
+
+    const OLD_EXE: &str = "/Users/u/.pensieve/bin/pensieve";
+
+    #[test]
+    fn legacy_exe_is_the_old_path_of_the_installed_program() {
+        assert_eq!(legacy_exe_of(EXE).as_deref(), Some(OLD_EXE));
+        assert_eq!(legacy_exe_of("/opt/other/memowees"), None);
+    }
+
+    #[test]
+    fn hook_of_the_old_program_path_is_replaced() {
+        let old = json!({"hooks": {"UserPromptSubmit": [{"hooks": [hook_handler(OLD_EXE, 8790)]}]}});
+        let text = format!("{}\n", serde_json::to_string_pretty(&old).unwrap());
+        assert_eq!(hook_state(&text, EXE, 8790), "stale");
+        let on = hook_edit(&text, EXE, 8790, true).unwrap().unwrap();
+        let groups = ups(&on);
+        assert_eq!(groups.len(), 1);
+        assert_eq!(groups[0]["hooks"][0]["command"], EXE);
+        assert_eq!(hook_state(&on, EXE, 8790), "on");
+        assert_eq!(hook_edit(&text, EXE, 8790, false).unwrap().as_deref(), Some("{}\n"));
+        // another program named pensieve is not ours
+        let foreign = json!({"hooks": {"UserPromptSubmit": [{"hooks": [hook_handler("/opt/other/pensieve", 8790)]}]}});
+        let text = format!("{}\n", serde_json::to_string_pretty(&foreign).unwrap());
+        assert_eq!(hook_state(&text, EXE, 8790), "stale");
+        assert_eq!(hook_edit(&text, EXE, 8790, false).unwrap(), None);
+    }
+
+    #[test]
+    fn codex_block_of_the_old_name_is_replaced() {
+        let user = "model = \"o3\"\n\n[mcp_servers.other]\ncommand = \"x\"\n";
+        let old = format!("{user}\n{LEGACY_TOML_START}\n[mcp_servers.pensieve]\ncommand = \"{OLD_EXE}\"\nargs = [\"mcp\"]\n{LEGACY_TOML_END}\n");
+        let on = codex_edit(&old, EXE, true).unwrap();
+        assert!(!on.contains("pensieve"), "{on}");
+        assert!(on.starts_with(user) && on.contains(&format!("{TOML_START}\n[mcp_servers.memowees]\ncommand = \"{EXE}\"")));
+        assert_eq!(codex_edit(&on, EXE, true).unwrap(), on);
+        assert_eq!(codex_edit(&old, EXE, false).unwrap(), user);
+        assert_eq!(codex_edit(&on, EXE, false).unwrap(), user);
+        // a server named memowees that install did not write is refused
+        assert!(codex_edit("[mcp_servers.memowees]\ncommand = \"y\"\n", EXE, true).is_err());
+    }
+
+    #[test]
+    fn claude_md_block_of_the_old_name_is_replaced() {
+        let user = "# Rules\n\nBe brief.\n";
+        let old = format!("{user}\n{LEGACY_MD_START}\n## Memory (Pensieve)\nold text\n{LEGACY_MD_END}\n");
+        let new = md_edit(&old, Some(&md_block(false))).unwrap();
+        assert!(new.starts_with(user) && new.contains(MD_START) && new.contains(MD_END));
+        assert!(!new.contains("pensieve") && !new.contains("old text"), "{new}");
+        assert_eq!(md_edit(&old, None).unwrap(), user);
+    }
+
+    #[test]
+    fn old_skills_go_only_when_install_made_them() {
+        let d = temp("legacy-skills");
+        let (skills, links) = (d.join(".agents/skills"), d.join(".claude/skills"));
+        std::fs::create_dir_all(&links).unwrap();
+        for name in LEGACY_SKILLS {
+            std::fs::create_dir_all(skills.join(name)).unwrap();
+            std::fs::write(skills.join(name).join("SKILL.md"), "x").unwrap();
+        }
+        std::fs::write(skills.join("pensieve-search").join(LEGACY_MARK), "").unwrap();
+        std::fs::write(skills.join("pensieve-memory").join(LEGACY_MARK), "").unwrap();
+        std::os::unix::fs::symlink(skills.join("pensieve-search"), links.join("pensieve-search")).unwrap();
+        std::os::unix::fs::symlink(d.join("elsewhere"), links.join("pensieve-memory")).unwrap();
+        let removed = remove_legacy_skills(&skills, std::slice::from_ref(&links));
+        assert_eq!(removed, ["pensieve-search", "pensieve-memory"]);
+        assert!(!skills.join("pensieve-search").exists() && !links.join("pensieve-search").is_symlink());
+        // no mark file: someone else's folder
+        assert!(skills.join("pensieve-thoughts/SKILL.md").is_file());
+        // a link to another place stays
+        assert!(links.join("pensieve-memory").is_symlink());
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    #[test]
+    fn old_program_name_is_a_link_to_the_program() {
+        let d = temp("old-name");
+        let exe = d.join("memowees");
+        std::fs::write(&exe, "new").unwrap();
+        std::fs::write(d.join("pensieve"), "old program").unwrap();
+        std::fs::write(d.join("pensieve-media"), "old helper").unwrap();
+        old_name_link(&exe).unwrap();
+        assert_eq!(std::fs::read_link(d.join("pensieve")).unwrap(), Path::new("memowees"));
+        assert_eq!(std::fs::read_to_string(d.join("pensieve")).unwrap(), "new");
+        assert!(!d.join("pensieve-media").exists());
+        old_name_link(&exe).unwrap();
+        assert_eq!(std::fs::read_link(d.join("pensieve")).unwrap(), Path::new("memowees"));
+        std::fs::remove_dir_all(&d).unwrap();
     }
 }
