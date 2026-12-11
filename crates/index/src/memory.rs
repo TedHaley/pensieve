@@ -182,7 +182,7 @@ pub fn id_of(path: &Path) -> Option<String> {
     Some(format!("{ID_PREFIX}{folder}/{stem}"))
 }
 
-/// Whether `path` is a memory topic file that memopool indexes: `<folder>/memory/<name>.md`, not MEMORY.md (the
+/// Whether `path` is a memory topic file that pond indexes: `<folder>/memory/<name>.md`, not MEMORY.md (the
 /// index Claude Code loads) and not a dot file (a temp file of a writer).
 pub fn is_topic_file(path: &Path) -> bool {
     let Some(name) = path.file_name().map(|n| n.to_string_lossy()) else { return false };
@@ -625,7 +625,7 @@ mod tests {
     use crate::testing;
 
     fn tmp(name: &str) -> std::path::PathBuf {
-        let d = std::env::temp_dir().join(format!("memopool-memory-{name}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("pondwiki-memory-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         d
@@ -642,7 +642,7 @@ mod tests {
         assert_eq!(split_id("claude:memory/-h-app/no-hive"), Some(("-h-app", "no-hive")));
         assert!(is_topic_file(p));
         assert!(!is_topic_file(Path::new("/h/.claude/projects/-h-app/memory/MEMORY.md")));
-        assert!(!is_topic_file(Path::new("/h/.claude/projects/-h-app/memory/.no-hive.memopool-1-0.tmp")));
+        assert!(!is_topic_file(Path::new("/h/.claude/projects/-h-app/memory/.no-hive.pondwiki-1-0.tmp")));
         assert!(!is_topic_file(Path::new("/h/.claude/projects/-h-app/memory/.x.md")));
         assert!(!is_topic_file(Path::new("/h/.claude/projects/-h-app/notes.md")));
         assert_eq!(sha256_hex(b"abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
@@ -728,7 +728,7 @@ mod tests {
     #[test]
     fn a_memory_saved_just_now_is_not_a_live_session() {
         // under /tmp, so that the folder name decodes to the project path (no `_` in it)
-        let home = std::path::PathBuf::from("/tmp").canonicalize().unwrap().join(format!("memopool-memory-live-{}", std::process::id()));
+        let home = std::path::PathBuf::from("/tmp").canonicalize().unwrap().join(format!("pondwiki-memory-live-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&home);
         let app = home.join("work/app");
         let folder = family::encode(&app.to_string_lossy());

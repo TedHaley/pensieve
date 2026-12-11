@@ -117,7 +117,7 @@
  },
  {
   "name": "recall",
-  "description": "The context of one thought: a piece of work that the user explored, joined across their agent sessions. Returns\neach session's part in time order, with the user's prompts, the files and where the last reply ended. thought: a\nthought id (th_...), a link that the user pasted (memopool://thought/... for the thought, memopool://session/...\nfor all the parts of one session), the id of a session hit of search (session:claude:<id>, which also gives the\ntext of a Claude memory file), or words that describe the work (\"the retry logic for webhooks\"). Call it when\nthe user refers to earlier work that this session does not hold, or pastes a memopool:// link.",
+  "description": "The context of one thought: a piece of work that the user explored, joined across their agent sessions. Returns\neach session's part in time order, with the user's prompts, the files and where the last reply ended. thought: a\nthought id (th_...), a link that the user pasted (pondwiki://thought/... for the thought, pondwiki://session/...\nfor all the parts of one session), the id of a session hit of search (session:claude:<id>, which also gives the\ntext of a Claude memory file), or words that describe the work (\"the retry logic for webhooks\"). Call it when\nthe user refers to earlier work that this session does not hold, or pastes a pondwiki:// link.",
   "inputSchema": {
    "properties": {
     "thought": {
@@ -134,7 +134,7 @@
  },
  {
   "name": "decisions",
-  "description": "Earlier decisions about a topic from the user's other agent sessions and Claude memory files. Call it before\nyou recommend or choose a design, a threshold, a table, a library, a rule or an approach, to check whether the\nuser already discussed or decided it in another session. Returns at most a few lines per earlier session, newest\nfirst, grouped by thought: the date, the memopool://session/ link, what the user asked and the part of the reply\nabout the topic. The best rows come first in the length limit, and the header says how many more did not fit.\n\"No earlier decisions\" means that no session or memory file is about the topic. recall a link for the full\ncontext. query: the choice you are about to make (\"retry policy for webhooks\"). since: 2w or 2026-10-01.\nproject: part of a project name or folder. The calling session is left out: memopool takes the session in this\nfolder (or a folder inside it) whose transcript changed in the last 5 minutes and holds the query, and names it\nat the end. exclude_session: a session id or link to leave out as well.",
+  "description": "Earlier decisions about a topic from the user's other agent sessions and Claude memory files. Call it before\nyou recommend or choose a design, a threshold, a table, a library, a rule or an approach, to check whether the\nuser already discussed or decided it in another session. Returns at most a few lines per earlier session, newest\nfirst, grouped by thought: the date, the pondwiki://session/ link, what the user asked and the part of the reply\nabout the topic. The best rows come first in the length limit, and the header says how many more did not fit.\n\"No earlier decisions\" means that no session or memory file is about the topic. recall a link for the full\ncontext. query: the choice you are about to make (\"retry policy for webhooks\"). since: 2w or 2026-10-01.\nproject: part of a project name or folder. The calling session is left out: pond takes the session in this\nfolder (or a folder inside it) whose transcript changed in the last 5 minutes and holds the query, and names it\nat the end. exclude_session: a session id or link to leave out as well.",
   "inputSchema": {
    "properties": {
     "query": {
@@ -171,7 +171,7 @@
  },
  {
   "name": "thoughts",
-  "description": "The user's thoughts: pieces of work that memopool joined across their agent sessions. Returns JSON, one card\nfor each thought: its name, the user's own words at its start (asked) and at its end (left_off), how the last reply\nended, the session titles, the pull requests, tickets and files that the sessions name, a command that resumes\nthe newest session (resume), a command that starts a new session on the thought (start), and the links that the\nuser can paste to recall the thought (link) or its newest session (session_link). query: words that describe the\nwork, or one thought id or memopool:// link for the card of that thought. Without a query, the newest thoughts\ncome first. Call it\nwhen the user asks what they worked on, where they left off, or which work a pull request, ticket or file belongs\nto. The memopool-thoughts skill tells you how to show the cards. Call recall(id) for the full context of one card.",
+  "description": "The user's thoughts: pieces of work that pond joined across their agent sessions. Returns JSON, one card\nfor each thought: its name, the user's own words at its start (asked) and at its end (left_off), how the last reply\nended, the session titles, the pull requests, tickets and files that the sessions name, a command that resumes\nthe newest session (resume), a command that starts a new session on the thought (start), and the links that the\nuser can paste to recall the thought (link) or its newest session (session_link). query: words that describe the\nwork, or one thought id or pondwiki:// link for the card of that thought. Without a query, the newest thoughts\ncome first. Call it\nwhen the user asks what they worked on, where they left off, or which work a pull request, ticket or file belongs\nto. The pondwiki-thoughts skill tells you how to show the cards. Call recall(id) for the full context of one card.",
   "inputSchema": {
    "properties": {
     "query": {
@@ -191,7 +191,7 @@
  },
  {
   "name": "name_thought",
-  "description": "Save a name for one thought. The name stays when memopool builds the thoughts again. id: the thought id\n(th_...). name: 3 to 6 words that say what the work is, in the user's words. An empty name gives the thought its\nautomatic name back. Call it when the user gives a thought a name. Also call it after recall, when the card's\n`named` is false and its name does not say what the work is.",
+  "description": "Save a name for one thought. The name stays when pond builds the thoughts again. id: the thought id\n(th_...). name: 3 to 6 words that say what the work is, in the user's words. An empty name gives the thought its\nautomatic name back. Call it when the user gives a thought a name. Also call it after recall, when the card's\n`named` is false and its name does not say what the work is.",
   "inputSchema": {
    "properties": {
     "id": {
@@ -213,7 +213,7 @@
  },
  {
   "name": "remember",
-  "description": "Save a memory: a rule, preference, decision, project fact or reference that you will need in later sessions.\nUse it when the user corrects you, states a preference, confirms an approach or makes a decision. Do not save what\nthe code or git history shows, details of only this conversation, or secrets. memopool writes a Claude Code memory\nfile in the repo's memory folder and its line in MEMORY.md. description is one line that states the rule or fact.\nbody has absolute dates (YYYY-MM-DD) and PR and ticket keys; a feedback body has **Why:** and **How to apply:**.\nTo update a memory, pass its id and the sha you read (expect_sha). If remember says that a similar memory exists,\nupdate that one, or pass force_new=true when the fact is different. scope=global: a rule for every repo.\nproject=<repo path>: the repo, when it is not the folder the session started in.",
+  "description": "Save a memory: a rule, preference, decision, project fact or reference that you will need in later sessions.\nUse it when the user corrects you, states a preference, confirms an approach or makes a decision. Do not save what\nthe code or git history shows, details of only this conversation, or secrets. pond writes a Claude Code memory\nfile in the repo's memory folder and its line in MEMORY.md. description is one line that states the rule or fact.\nbody has absolute dates (YYYY-MM-DD) and PR and ticket keys; a feedback body has **Why:** and **How to apply:**.\nTo update a memory, pass its id and the sha you read (expect_sha). If remember says that a similar memory exists,\nupdate that one, or pass force_new=true when the fact is different. scope=global: a rule for every repo.\nproject=<repo path>: the repo, when it is not the folder the session started in.",
   "inputSchema": {
    "properties": {
     "name": {"title": "Name", "type": "string", "maxLength": 64, "description": "short title, kebab-case"},
@@ -235,7 +235,7 @@
  },
  {
   "name": "forget",
-  "description": "Remove a wrong or obsolete memory. memopool moves its file to a trash folder, removes its line from MEMORY.md\nand keeps its text, so `memopool memory restore <id>` can bring it back. reason says why it is wrong or no longer\nneeded. Pass the sha you read as expect_sha to make sure you remove the text you read.",
+  "description": "Remove a wrong or obsolete memory. pond moves its file to a trash folder, removes its line from MEMORY.md\nand keeps its text, so `pondwiki memory restore <id>` can bring it back. reason says why it is wrong or no longer\nneeded. Pass the sha you read as expect_sha to make sure you remove the text you read.",
   "inputSchema": {
    "properties": {
     "id": {"title": "Id", "type": "string", "description": "claude:memory/<folder>/<stem>, or the file's path"},
@@ -268,14 +268,14 @@
  },
  {
   "name": "record_state",
-  "description": "Record what the evidence of your work cannot show: the next step, a blocker, or who or what the work waits on.\nmemopool shows the state of a piece of work from its evidence first (prompts, replies, PRs, tickets); this line is\nadded after it, with its date, and is flagged when newer work exists. Call it when you stop or hand off work. Do\nnot record what a PR or ticket shows. status: active, waiting, blocked, done or dropped (default: blocked when\nblocked is given, waiting when waiting_on is given, else active). thought: the thought id (th_...) when memopool\ncannot tell your session.",
+  "description": "Record what the evidence of your work cannot show: the next step, a blocker, or who or what the work waits on.\npond shows the state of a piece of work from its evidence first (prompts, replies, PRs, tickets); this line is\nadded after it, with its date, and is flagged when newer work exists. Call it when you stop or hand off work. Do\nnot record what a PR or ticket shows. status: active, waiting, blocked, done or dropped (default: blocked when\nblocked is given, waiting when waiting_on is given, else active). thought: the thought id (th_...) when pond\ncannot tell your session.",
   "inputSchema": {
    "properties": {
     "status": {"title": "Status", "type": "string", "enum": ["active", "waiting", "blocked", "done", "dropped"]},
     "next": {"title": "Next", "type": "string", "maxLength": 300, "description": "the next step"},
     "blocked": {"title": "Blocked", "type": "string", "maxLength": 300, "description": "what stops the work"},
     "waiting_on": {"title": "Waiting On", "type": "string", "maxLength": 300, "description": "who or what the work waits for"},
-    "thought": {"title": "Thought", "type": "string", "description": "th_... or a memopool://thought/ link"},
+    "thought": {"title": "Thought", "type": "string", "description": "th_... or a pondwiki://thought/ link"},
     "session": {"title": "Session", "type": "string", "description": "your Claude session id, when you know it"}
    },
    "title": "record_stateArguments",

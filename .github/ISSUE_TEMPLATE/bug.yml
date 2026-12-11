@@ -1,5 +1,5 @@
 name: Bug
-description: Something in memopool does not work, or gives a wrong result.
+description: Something in pond does not work, or gives a wrong result.
 labels: [bug]
 body:
   - type: textarea
@@ -12,10 +12,10 @@ body:
   - type: input
     id: version
     attributes:
-      label: memopool version
+      label: pond version
       description: In the menu bar icon, or Settings → General.
   - type: textarea
     id: more
     attributes:
       label: Anything else
-      description: Your Mac (chip, macOS version), the agent, and lines from ~/.memopool/serve.log if there was an error. Leave out private code.
+      description: Your Mac (chip, macOS version), the agent, and lines from ~/.pondwiki/serve.log if there was an error. Leave out private code.

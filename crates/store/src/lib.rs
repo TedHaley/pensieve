@@ -1,4 +1,4 @@
-//! The parts that every crate of memopool shares: the data folder, the time, and SQLite files in WAL mode. Each crate
+//! The parts that every crate of pond shares: the data folder, the time, and SQLite files in WAL mode. Each crate
 //! owns its own tables: it passes its schema to `Db::open` with a version, and the schema runs again when the version
 //! goes up. A schema must be idempotent (`CREATE TABLE IF NOT EXISTS`).
 
@@ -12,14 +12,14 @@ use rusqlite::{Connection, OpenFlags};
 const BUSY: Duration = Duration::from_secs(10);
 
 /// The data folder in the home folder.
-pub const DATA_DIR: &str = ".memopool";
-/// The data folder before the rename to memopool. Install and the daemon move it to DATA_DIR and leave a link here
+pub const DATA_DIR: &str = ".pondwiki";
+/// The data folder before the rename to pond. Install and the daemon move it to DATA_DIR and leave a link here
 /// for one release.
 pub const LEGACY_DATA_DIR: &str = ".pensieve";
 
-/// The value of `MEMOPOOL_<name>`, else of `PENSIEVE_<name>` (the name before the rename, read for one release).
+/// The value of `PONDWIKI_<name>`, else of `PENSIEVE_<name>` (the name before the rename, read for one release).
 pub fn env(name: &str) -> Option<std::ffi::OsString> {
-    std::env::var_os(format!("MEMOPOOL_{name}")).or_else(|| std::env::var_os(format!("PENSIEVE_{name}")))
+    std::env::var_os(format!("PONDWIKI_{name}")).or_else(|| std::env::var_os(format!("PENSIEVE_{name}")))
 }
 
 /// `env` as text; None when it is not set or not UTF-8.
@@ -32,13 +32,13 @@ fn is_real_dir(p: &Path) -> bool {
     std::fs::symlink_metadata(p).is_ok_and(|m| m.is_dir())
 }
 
-/// `<home>/.memopool`; `<home>/.pensieve` while it is a real folder and `.memopool` does not exist (not migrated).
+/// `<home>/.pondwiki`; `<home>/.pensieve` while it is a real folder and `.pondwiki` does not exist (not migrated).
 pub fn default_data_dir(home: &Path) -> PathBuf {
     let (new, old) = (home.join(DATA_DIR), home.join(LEGACY_DATA_DIR));
     if !new.exists() && !new.is_symlink() && is_real_dir(&old) { old } else { new }
 }
 
-/// `~/.memopool`, or `$MEMOPOOL_DATA` (`$PENSIEVE_DATA`) when it is set (tests and benchmarks use a copy).
+/// `~/.pondwiki`, or `$PONDWIKI_DATA` (`$PENSIEVE_DATA`) when it is set (tests and benchmarks use a copy).
 pub fn data_dir() -> PathBuf {
     let d = env("DATA").map(PathBuf::from).unwrap_or_else(|| default_data_dir(&home()));
     let _ = std::fs::create_dir_all(&d);
@@ -56,7 +56,7 @@ pub enum Migration {
     BothExist,
 }
 
-/// Move `<home>/.pensieve` to `<home>/.memopool` (a rename, not a copy) and put a link `.pensieve` -> `.memopool` at
+/// Move `<home>/.pensieve` to `<home>/.pondwiki` (a rename, not a copy) and put a link `.pensieve` -> `.pondwiki` at
 /// the old path. Only when the old path is a real folder and the new path does not exist. It never deletes data.
 /// The caller stops the old daemon first.
 pub fn migrate_data_dir(home: &Path) -> Result<Migration, String> {
@@ -73,7 +73,7 @@ pub fn migrate_data_dir(home: &Path) -> Result<Migration, String> {
     Ok(Migration::Moved)
 }
 
-/// `migrate_data_dir` for the home folder, unless `MEMOPOOL_DATA` or `PENSIEVE_DATA` names another data folder.
+/// `migrate_data_dir` for the home folder, unless `PONDWIKI_DATA` or `PENSIEVE_DATA` names another data folder.
 pub fn migrate_default_data_dir() -> Result<Migration, String> {
     if env("DATA").is_some() {
         return Ok(Migration::NotNeeded);
@@ -173,9 +173,9 @@ mod tests {
         let _ = std::fs::remove_dir_all(dir);
     }
 
-    /// A scratch home folder for one test. MEMOPOOL_TEST_HOME names the parent folder (default: the temp folder).
+    /// A scratch home folder for one test. PONDWIKI_TEST_HOME names the parent folder (default: the temp folder).
     fn scratch_home(name: &str) -> PathBuf {
-        let base = std::env::var_os("MEMOPOOL_TEST_HOME").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
+        let base = std::env::var_os("PONDWIKI_TEST_HOME").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
         let h = base.join(format!("store-home-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&h);
         std::fs::create_dir_all(&h).unwrap();

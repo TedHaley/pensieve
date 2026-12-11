@@ -1,6 +1,6 @@
 # Baseline
 
-This file gives the energy and time numbers that each change of memopool must beat.
+This file gives the energy and time numbers that each change of pond must beat.
 
 All numbers come from one Mac: Apple M4 Max, 64 GB, on AC power, on 2026-11-12. Each number comes from one run.
 
@@ -14,7 +14,7 @@ All numbers come from one Mac: Apple M4 Max, 64 GB, on AC power, on 2026-11-12. 
 - `powermetrics` was not used, because it needs root. Thus there is no number in mWh yet.
 - The idle-wakeup column of `top` gave values that did not change for minutes. These values are not used.
 
-## memopool 0.21 in normal use
+## pond 0.21 in normal use
 
 One hour of the installed 0.21 on a Mac in daily use. The server indexed repos in 75% of the samples.
 
@@ -30,7 +30,7 @@ Over 34.9 hours since the last start, the server used 257 CPU minutes and the te
 
 ## First index of a fixed repo: 0.21 and 0.22
 
-The memopool repo at commit `45b55f6` (238 tracked files) is the only content of a scratch home folder. Each daemon
+The pond repo at commit `45b55f6` (238 tracked files) is the only content of a scratch home folder. Each daemon
 indexes it into an empty data folder. Both daemons made 2,821 code chunks. The installed 0.21 ran on the same Mac
 during both runs.
 

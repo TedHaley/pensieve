@@ -9,7 +9,7 @@ serde_json = { version = "1.0.154", features = ["preserve_order"] }
 regex = "1.13.1"
 
 [package]
-name = "memopool"
+name = "pondwiki"
 version = "0.22.0"
 edition = "2024"
 

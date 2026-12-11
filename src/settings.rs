@@ -1,4 +1,4 @@
-//! Settings in `~/.memopool/settings.json`, over the defaults of memopool 0.21. The file holds only the keys
+//! Settings in `~/.pondwiki/settings.json`, over the defaults of pensieve 0.21. The file holds only the keys
 //! that differ from the defaults.
 
 use std::sync::Mutex;

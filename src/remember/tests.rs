@@ -45,7 +45,7 @@ impl Drop for Fixture {
 impl Fixture {
     fn new(name: &str, floor: Option<f32>) -> Fixture {
         // /tmp, so that a project folder's name decodes back to its path (no `_` in it)
-        let dir = PathBuf::from("/tmp").canonicalize().unwrap().join(format!("memopool-remember-{name}-{}", std::process::id()));
+        let dir = PathBuf::from("/tmp").canonicalize().unwrap().join(format!("pondwiki-remember-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let home = dir.join("home");
         let app = home.join("work/app");
@@ -592,7 +592,7 @@ fn an_outside_write_between_read_and_rename_is_not_lost() {
     let r = remember(&w, &f.ask("tabs rule", "Use tabs", "Tabs.\n\n**Why:** gofmt.")).unwrap();
     let id = r["id"].as_str().unwrap().to_string();
     let p = f.mem_dir().join("tabs-rule.md");
-    // a topic file written by auto memory between memopool's read and its rename: a conflict, nothing written
+    // a topic file written by auto memory between pond's read and its rename: a conflict, nothing written
     let theirs = read(&p).replace("Tabs.", "Tabs, said auto memory.");
     let t2 = theirs.clone();
     BEFORE_CHECK.with(|b| *b.borrow_mut() = Some(Box::new(move |at: &Path| {
@@ -604,7 +604,7 @@ fn an_outside_write_between_read_and_rename_is_not_lost() {
     u.id = Some(id.clone());
     let err = remember(&w, &u).unwrap_err();
     BEFORE_CHECK.with(|b| *b.borrow_mut() = None);
-    assert!(err.starts_with("conflict") && err.contains("outside memopool"), "{err}");
+    assert!(err.starts_with("conflict") && err.contains("outside pond"), "{err}");
     assert_eq!(read(&p), theirs);
     // a MEMORY.md line appended by auto memory in that window: the edit starts over and keeps it
     let once = Arc::new(std::sync::atomic::AtomicBool::new(false));
@@ -664,7 +664,7 @@ fn restore_refuses_an_id_renamed_to_a_live_file() {
     let w = f.w();
     let r = remember(&w, &f.ask("tabs rule", "Use tabs", "Tabs.\n\n**Why:** gofmt.")).unwrap();
     let old = r["id"].as_str().unwrap().to_string();
-    // a rename outside memopool, seen by the watch
+    // a rename outside pond, seen by the watch
     let (a, b) = (f.mem_dir().join("tabs-rule.md"), f.mem_dir().join("tabs.md"));
     std::fs::rename(&a, &b).unwrap();
     let opts = memstore::Opts::default();
@@ -680,7 +680,7 @@ fn restore_refuses_an_id_renamed_to_a_live_file() {
 
 #[test]
 fn temp_files_of_both_names_are_ours() {
-    assert!(is_our_tmp(".style.memopool-12-0.tmp"));
+    assert!(is_our_tmp(".style.pondwiki-12-0.tmp"));
     assert!(is_our_tmp(".style.pensieve-12-0.tmp"));
     assert!(!is_our_tmp("style.pensieve-12-0.tmp"));
     assert!(!is_our_tmp(".style.other-12-0.tmp"));

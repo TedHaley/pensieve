@@ -1,12 +1,12 @@
 {
-  "name": "memopool",
-  "description": "memopool: local search across your files, git repositories and AI agent sessions.",
+  "name": "pondwiki",
+  "description": "pond: local search across your files, git repositories and AI agent sessions.",
   "owner": {
     "name": "Ted Haley"
   },
   "plugins": [
     {
-      "name": "memopool",
+      "name": "pondwiki",
       "source": "./",
       "description": "Semantic search over your repos, documents and past agent sessions, for Claude Code."
     }

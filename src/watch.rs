@@ -33,7 +33,7 @@ impl Screen {
         let mut saved: libc::termios = unsafe { std::mem::zeroed() };
         // SAFETY: fd 0 and a valid pointer
         if unsafe { libc::tcgetattr(0, &mut saved) } != 0 {
-            return Err("`memopool watch` needs a terminal".into());
+            return Err("`pondwiki watch` needs a terminal".into());
         }
         let mut raw = saved;
         raw.c_lflag &= !(libc::ICANON | libc::ECHO | libc::ISIG | libc::IEXTEN);
@@ -211,8 +211,8 @@ impl View {
             *row += 1;
             *row - 1
         }
-        let title = if self.query.is_empty() { "memopool · your newest thoughts".to_string() }
-                    else { format!("memopool · thoughts about \"{}\"", self.query) };
+        let title = if self.query.is_empty() { "pond · your newest thoughts".to_string() }
+                    else { format!("pond · thoughts about \"{}\"", self.query) };
         let age = match self.fetched {
             Some(t) => format!("refreshed {}s ago", t.elapsed().as_secs()),
             None => "loading…".into(),
@@ -300,7 +300,7 @@ impl View {
         };
     }
 
-    /// Open a thought as `memopool open` does: resume its newest session, or with `fork`, start a new session that
+    /// Open a thought as `pondwiki open` does: resume its newest session, or with `fork`, start a new session that
     /// reads the thought.
     fn open(&mut self, i: usize, fork: bool) {
         let Some(c) = self.cards.get(i) else { return };

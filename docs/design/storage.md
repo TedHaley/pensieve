@@ -1,6 +1,6 @@
 # Storage v2
 
-Storage v2 keeps all of memopool's data in two SQLite files with typed tables, so that cards, people and search read
+Storage v2 keeps all of pond's data in two SQLite files with typed tables, so that cards, people and search read
 rows by key instead of scanning files. The main parts are the data store (`store.db`), the derived index (`index.db`),
 the vector index (`vectors/*.tv`), the typed models (`pensieve/models.py`) and the store layer (`pensieve/store/`).
 
@@ -40,7 +40,7 @@ query (vectors, a word and a JSON filter) is SQLite for the filter and turbovec 
   settings.json          configuration (unchanged)
   server.log, *.log      logs (unchanged)
   v2/
-    store.db             data that memopool collected or that the user decided; a reset keeps it
+    store.db             data that pond collected or that the user decided; a reset keeps it
     index.db             data derived from disk and from store.db; a reset deletes it
     vectors/             turbovec indexes: code.tv, files.tv, sessions.tv, docs.tv; derived from vectors in index.db
     git/                 shadow git repos for blame (derived)
@@ -58,7 +58,7 @@ query (vectors, a word and a JSON filter) is SQLite for the filter and turbovec 
 - Booleans are `INTEGER` with `CHECK (x IN (0, 1))`.
 - A closed set of values (a kind, a state, a role) has a `CHECK (x IN (...))` and a Python `StrEnum` of the same values.
 - JSON is `TEXT` with `CHECK (json_valid(x))`, and only for open data from an outside service (`raw`), never for data
-  that memopool reads by field. A field that memopool reads gets its own column.
+  that pond reads by field. A field that pond reads gets its own column.
 - Every table has a primary key. Foreign keys are on (`PRAGMA foreign_keys = ON`).
 - Each row type has a frozen dataclass in `pensieve/models.py` with the same fields and types.
 - Only `pensieve/store/` runs SQL. Other modules call its typed functions.
@@ -80,7 +80,7 @@ query (vectors, a word and a JSON filter) is SQLite for the filter and turbovec 
 ### Sources and documents
 
 ```sql
-CREATE TABLE sources (            -- a place that memopool collects documents from
+CREATE TABLE sources (            -- a place that pond collects documents from
   id            TEXT PRIMARY KEY,                 -- SourceId
   kind          TEXT NOT NULL CHECK (kind IN ('mcp', 'agent_sessions', 'gh_cli', 'apps')),
   connector     TEXT,                             -- slack, jira, github, linear, notion, hubspot, granola, drive
@@ -343,17 +343,17 @@ CREATE TABLE thread_snapshot_reasons (
 
 Three exceptions to the rules above, and why:
 
-- `cards.view` is JSON that memopool writes. The view holds the card's folders, PR checks, events and sessions. Its
-  shape changes often, and memopool reads it only whole: the page, the MCP process and the history read it without a
+- `cards.view` is JSON that pond writes. The view holds the card's folders, PR checks, events and sessions. Its
+  shape changes often, and pond reads it only whole: the page, the MCP process and the history read it without a
   build. The fields that SQL filters or joins on are columns (`state`, `updated_at`) or rows (`card_members`).
-- `card_notes.extra` is the rest of the model's answer (evidence, other goals) and the goals that memopool split from
+- `card_notes.extra` is the rest of the model's answer (evidence, other goals) and the goals that pond split from
   it. It is outside data: what the model wrote.
 - `card_notes` has no foreign key to `cards`. A note outlives its card's row: a card leaves the 30-day window and
   comes back, and a split goal's note is written before its card.
 
 The state `complete` is the stored name of the Closed state (`task_states.stored`).
 
-Threads no longer use some of these tables. memopool writes no AI note, no done check and no thread history, and the
+Threads no longer use some of these tables. pond writes no AI note, no done check and no thread history, and the
 linker (`pensieve/threads.py`) is removed. So nothing writes `card_notes`, `card_done`, `card_done_checks`,
 `threads`, `thread_members`, `thread_repos`, `thread_cards`, `thread_events`, `thread_snapshots` or
 `thread_snapshot_reasons`. The tables stay in the schema. Threads use `cards`, `card_members` and `card_states`.
@@ -609,7 +609,7 @@ Each phase is one or more commits on the branch `storage-v2`, with its own measu
 
 ## Migration
 
-memopool is early, so v2 starts clean in `~/.pensieve/v2/` and indexes again. It keeps only what cannot be made
+pond is early, so v2 starts clean in `~/.pensieve/v2/` and indexes again. It keeps only what cannot be made
 again, and what costs time or money to make again.
 
 On the first start of v2:

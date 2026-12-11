@@ -71,7 +71,7 @@ CREATE INDEX IF NOT EXISTS work_state_thought ON work_state(thought_id, at);";
 /// A file that is gone, and a new file with the same bytes in the same folder, within this many seconds of each
 /// other are one rename.
 const RENAME_SECONDS: i64 = 10;
-/// A write of memopool's own is not stored again when the watch sees it this soon after.
+/// A write of pond's own is not stored again when the watch sees it this soon after.
 const RECENT: Duration = Duration::from_secs(10);
 
 /// True while the first import runs: the versions it stores are `import`, not `outside_create`.
@@ -114,7 +114,8 @@ fn recent_writes() -> &'static Mutex<HashMap<PathBuf, (String, Instant)>> {
     R.get_or_init(Default::default)
 }
 
-/// memopool wrote `sha` to `path` and stored its version: the watch event that follows is not a new version.
+/// Notes that this process wrote `sha` to `path` and stored its version: the watch event that follows is not a
+/// new version.
 pub fn note_write(path: &Path, sha: &str) {
     let mut r = lock(recent_writes());
     r.retain(|_, (_, t)| t.elapsed() < RECENT);
@@ -128,7 +129,7 @@ fn just_written(path: &Path, sha: &str) -> bool {
 /// What `observe` found.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Seen {
-    /// The store already holds these bytes (or memopool just wrote them).
+    /// The store already holds these bytes (or pond just wrote them).
     Same,
     /// A file the store did not know (or knew as gone); `alias_of`: the id it was renamed from.
     Created { alias_of: Option<String> },
@@ -683,7 +684,7 @@ mod tests {
     }
 
     fn fixture(name: &str) -> Fixture {
-        let dir = std::env::temp_dir().join(format!("memopool-memstore-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pondwiki-memstore-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let home = dir.join("home");
         let mem = home.join(".claude/projects/-work-app/memory");
@@ -755,7 +756,7 @@ mod tests {
         assert_eq!(observe_in(&f.db, &f.ix, &p, opts), Ok(Seen::Edited));
         assert_eq!(observe_in(&f.db, &f.ix, &p, opts), Ok(Seen::Same));
 
-        // a write of memopool's own that it noted is not stored again
+        // a write of pond's own that it noted is not stored again
         let mine = file("the shortest answers", Some("s-origin"));
         std::fs::write(&p, &mine).unwrap();
         note_write(&p, &memory::sha256_hex(mine.as_bytes()));

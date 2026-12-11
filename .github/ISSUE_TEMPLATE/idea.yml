@@ -1,5 +1,5 @@
 name: Idea
-description: Something that would make memopool better for you or your agents.
+description: Something that would make pond better for you or your agents.
 labels: [enhancement]
 body:
   - type: textarea

@@ -1,12 +1,12 @@
 {
-  "name": "memopool",
+  "name": "pondwiki",
   "version": "0.22.0",
-  "description": "memopool for Claude Code: search across your repos, documents and agent sessions, and your work across sessions as thoughts (MCP server), with the skills for search and thoughts. Needs the `memopool` command on this Mac.",
+  "description": "pond for Claude Code: search across your repos, documents and agent sessions, and your work across sessions as thoughts (MCP server), with the skills for search and thoughts. Needs the `pondwiki` command on this Mac.",
   "author": {
     "name": "Ted Haley"
   },
-  "homepage": "https://github.com/TedHaley/memopool",
-  "repository": "https://github.com/TedHaley/memopool",
+  "homepage": "https://github.com/TedHaley/pondwiki",
+  "repository": "https://github.com/TedHaley/pondwiki",
   "license": "MIT",
   "keywords": [
     "search",
@@ -17,8 +17,8 @@
   ],
   "skills": "./static/integrations/skills/",
   "mcpServers": {
-    "memopool": {
-      "command": "${HOME}/.local/bin/memopool",
+    "pondwiki": {
+      "command": "${HOME}/.local/bin/pondwiki",
       "args": [
         "mcp"
       ]

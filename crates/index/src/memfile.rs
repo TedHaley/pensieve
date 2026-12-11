@@ -657,13 +657,13 @@ mod tests {
 
     #[test]
     fn new_file_has_claude_code_bytes() {
-        let f = Fields { name: "memopool-is-the-memory".into(), description: "Decided 2026-12-08: say \"x\"\nnow".into(),
+        let f = Fields { name: "pondwiki-is-the-memory".into(), description: "Decided 2026-12-08: say \"x\"\nnow".into(),
                          mtype: Type::Project, modified: "2026-12-08T21:07:09.520Z".into(), body: "\n  On 2026-12-08 the user decided.\n\n".into() };
         let text = new_file(&f, Some("6b889daf-403d-4c36-af80-d5cb211d1155")).unwrap();
-        assert_eq!(text, "---\nname: memopool-is-the-memory\ndescription: \"Decided 2026-12-08: say \\\"x\\\" now\"\nmetadata:\n  node_type: memory\n  type: project\n  originSessionId: 6b889daf-403d-4c36-af80-d5cb211d1155\n  modified: 2026-12-08T21:07:09.520Z\n---\n\nOn 2026-12-08 the user decided.\n");
+        assert_eq!(text, "---\nname: pondwiki-is-the-memory\ndescription: \"Decided 2026-12-08: say \\\"x\\\" now\"\nmetadata:\n  node_type: memory\n  type: project\n  originSessionId: 6b889daf-403d-4c36-af80-d5cb211d1155\n  modified: 2026-12-08T21:07:09.520Z\n---\n\nOn 2026-12-08 the user decided.\n");
         let m = parse(&text);
         assert_eq!((m.name.as_deref(), m.description.as_deref(), m.mtype, m.origin.as_deref(), m.layout),
-                   (Some("memopool-is-the-memory"), Some("Decided 2026-12-08: say \"x\" now"), Some(Type::Project),
+                   (Some("pondwiki-is-the-memory"), Some("Decided 2026-12-08: say \"x\" now"), Some(Type::Project),
                     Some("6b889daf-403d-4c36-af80-d5cb211d1155"), Layout::Nested));
         // no session: no originSessionId line
         let text = new_file(&f, None).unwrap();

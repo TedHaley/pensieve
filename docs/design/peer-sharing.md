@@ -4,7 +4,7 @@ Status: **proposal, not started.** Parked to come back to later.
 
 ## Goal
 
-memopool only sees your own agent sessions. Git blame shows who *committed* code, but not who is working
+pond only sees your own agent sessions. Git blame shows who *committed* code, but not who is working
 in an area right now. Sharing sessions across a team would surface in-progress work ("Yuhong had three
 sessions in `src/pipeline/utils` this week") before a PR exists, and make "who should I talk to" much
 better. All of this without a central server.
@@ -13,7 +13,7 @@ better. All of this without a central server.
 
 Raw transcripts stay on the owner's machine. They contain pasted secrets, customer data, half-formed
 thoughts, and file contents from repos a teammate might not be able to read. Each session is instead
-published as a small **card** built from data memopool already produces:
+published as a small **card** built from data pond already produces:
 
 | Field | Source | Why |
 |---|---|---|
@@ -33,7 +33,7 @@ and nobody sees sessions about repos they can't access.
 
 ## Transport options
 
-1. **Shared folder** (Syncthing, Dropbox, network drive). Each person's memopool writes
+1. **Shared folder** (Syncthing, Dropbox, network drive). Each person's pond writes
    `cards/<email>.jsonl` and reads everyone else's. No networking code, and genuinely P2P with
    Syncthing. A card can be taken back because rewriting the file replaces it.
 2. **Live federation over Tailscale or the LAN.** Each instance exposes a read-only

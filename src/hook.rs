@@ -1,4 +1,4 @@
-//! The Claude Code prompt hook (spec 8): `memopool hook prompt --port P` runs on each UserPromptSubmit and asks the
+//! The Claude Code prompt hook (spec 8): `pondwiki hook prompt --port P` runs on each UserPromptSubmit and asks the
 //! daemon's `POST /hook/prompt` for memory cards that may apply to the prompt.
 //!
 //! The client must never slow or break a prompt: it has a hard deadline (CLIENT_DEADLINE_MS from its start), it
@@ -48,7 +48,7 @@ const SHADOW_TOP: usize = 3;
 const OUT_MAX: usize = 10_000;
 /// Tags that open the text of prompts Claude Code writes itself (notifications, reminders, slash command output).
 const OWN_TAGS: [&str; 3] = ["task-notification", "system-reminder", "command-"];
-const HEADER: &str = "memopool memories that may apply (saved notes, may be stale; Read the file before relying on details):";
+const HEADER: &str = "pond memories that may apply (saved notes, may be stale; Read the file before relying on details):";
 
 /// Why the hook's query vector is missing.
 #[derive(Debug, Clone, PartialEq)]
@@ -118,7 +118,7 @@ pub fn skip_reason(v: &Value) -> Option<&'static str> {
     None
 }
 
-/// `memopool hook <event> …`, dispatched by `main` before anything else. Never returns; exits 0.
+/// `pondwiki hook <event> …`, dispatched by `main` before anything else. Never returns; exits 0.
 pub fn client() -> ! {
     let start = Instant::now();
     let debug = store::env_str("HOOK_DEBUG").is_some_and(|v| v == "1");
@@ -132,7 +132,7 @@ pub fn client() -> ! {
             let mut so = std::io::stdout().lock();
             let _ = so.write_all(body.as_bytes()).and_then(|_| so.flush());
         }
-        Err(why) if debug => eprintln!("memopool hook: {why} ({} ms)", start.elapsed().as_millis()),
+        Err(why) if debug => eprintln!("pondwiki hook: {why} ({} ms)", start.elapsed().as_millis()),
         Err(_) => {}
     }
     std::process::exit(0)
@@ -160,7 +160,7 @@ fn prompt_client(args: &[String], start: Instant) -> Result<String, String> {
         return Err("not the prompt event".into());
     }
     if store::env_str("HOOK").is_some_and(|v| v == "0") {
-        return Err("MEMOPOOL_HOOK=0".into());
+        return Err("PONDWIKI_HOOK=0".into());
     }
     let port: u16 = args.iter().position(|a| a == "--port").and_then(|i| args.get(i + 1)).cloned()
         .or_else(|| store::env_str("PORT")).and_then(|p| p.parse().ok()).unwrap_or(8790);

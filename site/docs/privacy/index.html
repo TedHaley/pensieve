@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>memopool privacy: a local index, and what goes over the network</title>
-<meta name="description" content="memopool indexes and searches on your Mac. This page lists where memopool keeps data, what it changes, and each time it uses the network: the app download and the model download.">
+<title>pond privacy: a local index, and what goes over the network</title>
+<meta name="description" content="pond indexes and searches on your Mac. This page lists where pond keeps data, what it changes, and each time it uses the network: the app download and the model download.">
 <link rel="canonical" href="https://pensieve.tools/docs/privacy/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="memopool">
-<meta property="og:title" content="memopool privacy: a local index, and what goes over the network">
-<meta property="og:description" content="memopool indexes and searches on your Mac. This page lists where memopool keeps data, what it changes, and each time it uses the network: the app download and the model download.">
+<meta property="og:site_name" content="pond.wiki">
+<meta property="og:title" content="pond privacy: a local index, and what goes over the network">
+<meta property="og:description" content="pond indexes and searches on your Mac. This page lists where pond keeps data, what it changes, and each time it uses the network: the app download and the model download.">
 <meta property="og:url" content="https://pensieve.tools/docs/privacy/">
 <meta property="og:image" content="https://pensieve.tools/og.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/docs/docs.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Privacy and data","description":"memopool indexes and searches on your Mac. This page lists where memopool keeps data, what it changes, and each time it uses the network: the app download and the model download.","url":"https://pensieve.tools/docs/privacy/","isPartOf":{"@type":"WebSite","name":"memopool","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"memopool","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Privacy and data","description":"pond indexes and searches on your Mac. This page lists where pond keeps data, what it changes, and each time it uses the network: the app download and the model download.","url":"https://pensieve.tools/docs/privacy/","isPartOf":{"@type":"WebSite","name":"pond.wiki","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"pond.wiki","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -29,9 +29,9 @@
   <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
 </svg>
 <header class="top">
-  <a class="brand" href="/" aria-label="memopool home"><svg aria-hidden="true"><use href="#mark"/></svg>memopool <span>Docs</span></a>
+  <a class="brand" href="/" aria-label="pond.wiki home"><svg aria-hidden="true"><use href="#mark"/></svg>pond.wiki <span>Docs</span></a>
   <nav aria-label="Site">
-    <a class="chip gh" href="https://github.com/TedHaley/memopool"><svg aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a>
+    <a class="chip gh" href="https://github.com/TedHaley/pondwiki"><svg aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a>
     <a class="chip solid" href="/docs/install/">Install</a>
   </nav>
 </header>
@@ -40,32 +40,32 @@
 <main>
 <p class="crumb">Docs</p>
 <h1>Privacy and data</h1>
-<p class="lede">This page tells you where memopool keeps your data, and each time that memopool or your agent uses the network.</p>
+<p class="lede">This page tells you where pond keeps your data, and each time that pond or your agent uses the network.</p>
 <h2 id="local">What stays on your Mac</h2>
 <ul>
   <li>Indexing and search run on your Mac. The model runs on the GPU of your Mac.</li>
   <li>The daemon listens on <code>127.0.0.1</code> only, port 8790 by default. Other computers cannot connect to it.</li>
-  <li>memopool has no analytics and no account.</li>
-  <li>memopool never indexes files that look like secrets: keys, <code>.env</code> files, password exports and recovery codes. The Privacy tab of the settings window lists the patterns.</li>
-  <li>memopool does not write to your repos.</li>
+  <li>pond has no analytics and no account.</li>
+  <li>pond never indexes files that look like secrets: keys, <code>.env</code> files, password exports and recovery codes. The Privacy tab of the settings window lists the patterns.</li>
+  <li>pond does not write to your repos.</li>
 </ul>
 
-<h2 id="where">Where memopool keeps data</h2>
-<div class="tbl"><table><thead><tr><th>Path</th><th>What it holds</th></tr></thead><tbody><tr><td><code>~/.memopool</code></td><td>The index, the settings (<code>settings.json</code>), the program, the log of MCP calls, the versions of your memory files, the memory trash, and the backups of the files that install changed. <code>memopool uninstall --purge</code> removes it.</td></tr><tr><td><code>~/.cache/huggingface/hub</code></td><td>The model files.</td></tr><tr><td><code>~/.claude/projects/*/memory</code></td><td>The memory files that <code>remember</code> writes (see <a href="/docs/memory/">Memory</a>).</td></tr></tbody></table></div>
-<p>memopool logs each MCP call: the tool, its arguments, the time and the size of the answer. The query stats come
+<h2 id="where">Where pond keeps data</h2>
+<div class="tbl"><table><thead><tr><th>Path</th><th>What it holds</th></tr></thead><tbody><tr><td><code>~/.pondwiki</code></td><td>The index, the settings (<code>settings.json</code>), the program, the log of MCP calls, the versions of your memory files, the memory trash, and the backups of the files that install changed. <code>pondwiki uninstall --purge</code> removes it.</td></tr><tr><td><code>~/.cache/huggingface/hub</code></td><td>The model files.</td></tr><tr><td><code>~/.claude/projects/*/memory</code></td><td>The memory files that <code>remember</code> writes (see <a href="/docs/memory/">Memory</a>).</td></tr></tbody></table></div>
+<p>pond logs each MCP call: the tool, its arguments, the time and the size of the answer. The query stats come
 from this log. For the prompt hook, the log keeps the length of the prompt, not its text.</p>
 <p>Install also changes the files of Claude Code and Codex. See
 <a href="/docs/install/#what-install-does">What install changes</a>.</p>
 
-<h2 id="network">When memopool uses the network</h2>
-<div class="tbl"><table><thead><tr><th>When</th><th>What goes over the network</th><th>To</th></tr></thead><tbody><tr><td>You run the install script</td><td>The download of <code>Memopool.dmg</code></td><td>GitHub Releases</td></tr><tr><td>The first start of the daemon</td><td>The download of the config, the tokenizer and the text part of EmbeddingGemma 2</td><td>Hugging Face (<code>huggingface.co</code>)</td></tr><tr><td>The first image, video or audio file in use</td><td>The download of the image part (about 340 MB) or the sound part (about 610 MB) of the model</td><td>Hugging Face</td></tr></tbody></table></div>
+<h2 id="network">When pond uses the network</h2>
+<div class="tbl"><table><thead><tr><th>When</th><th>What goes over the network</th><th>To</th></tr></thead><tbody><tr><td>You run the install script</td><td>The download of <code>Pond.dmg</code></td><td>GitHub Releases</td></tr><tr><td>The first start of the daemon</td><td>The download of the config, the tokenizer and the text part of EmbeddingGemma 2</td><td>Hugging Face (<code>huggingface.co</code>)</td></tr><tr><td>The first image, video or audio file in use</td><td>The download of the image part (about 340 MB) or the sound part (about 610 MB) of the model</td><td>Hugging Face</td></tr></tbody></table></div>
 <p>If <code>HF_TOKEN</code> is set, or a Hugging Face token file exists, the model download sends that token.
-memopool makes no other network calls. It does not look for updates, and it does not call GitHub or your git
+pond makes no other network calls. It does not look for updates, and it does not call GitHub or your git
 remotes.</p>
 
 <h2 id="agents">Your agent</h2>
-<p>memopool is a tool that your agent calls. If you use a cloud agent, such as Claude Code or Codex, what the agent
-reads from memopool goes to its provider. This is the same as a file that the agent reads with grep. memopool sends
+<p>pond is a tool that your agent calls. If you use a cloud agent, such as Claude Code or Codex, what the agent
+reads from pond goes to its provider. This is the same as a file that the agent reads with grep. pond sends
 nothing to the agent until the agent calls a tool.</p>
 <p>The prompt hook is the exception. When it is on and a floor is measured, it adds memory cards to a prompt. In
 shadow mode, which install sets, it adds nothing.</p>
@@ -74,13 +74,13 @@ shadow mode, which install sets, it adds nothing.</p>
 <p>pensieve.tools counts page views with <a href="https://www.goatcounter.com/">GoatCounter</a>, which sets no
 cookies. The app does not use it.</p>
 <nav class="pager" aria-label="Pages"><a class="prev" href="/docs/benchmark/"><small>Previous</small>Benchmark</a><a class="next" href="/docs/faq/"><small>Next</small>FAQ</a></nav>
-<p class="edit">Something wrong or missing? <a href="https://github.com/TedHaley/memopool/issues/new/choose">Tell us on GitHub</a>.</p>
+<p class="edit">Something wrong or missing? <a href="https://github.com/TedHaley/pondwiki/issues/new/choose">Tell us on GitHub</a>.</p>
 </main>
 </div>
 <footer>
   <div class="in">
-    <span>memopool · made by <a href="https://tedhaley.ca">Ted Haley</a> · MIT license</span>
-    <nav><a href="/">Home</a><a href="/docs/">Docs</a><a href="https://github.com/TedHaley/memopool">GitHub</a><a href="https://github.com/TedHaley/memopool/releases">Releases</a><a href="https://github.com/TedHaley/memopool/issues/new/choose">Feedback</a></nav>
+    <span>pond.wiki · made by <a href="https://tedhaley.ca">Ted Haley</a> · MIT license</span>
+    <nav><a href="/">Home</a><a href="/docs/">Docs</a><a href="https://github.com/TedHaley/pondwiki">GitHub</a><a href="https://github.com/TedHaley/pondwiki/releases">Releases</a><a href="https://github.com/TedHaley/pondwiki/issues/new/choose">Feedback</a></nav>
   </div>
 </footer>
 <script>

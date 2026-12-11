@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Thoughts: your work joined across agent sessions | memopool</title>
-<meta name="description" content="A memopool thought joins one piece of work across your Claude Code and Codex sessions, with its pull requests, tickets and files. Continue it with a memopool://thought link or the memopool command.">
+<title>Thoughts: your work joined across agent sessions | pond.wiki</title>
+<meta name="description" content="A pond thought joins one piece of work across your Claude Code and Codex sessions, with its pull requests, tickets and files. Continue it with a pondwiki://thought link or the pondwiki command.">
 <link rel="canonical" href="https://pensieve.tools/docs/thoughts/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="memopool">
-<meta property="og:title" content="Thoughts: your work joined across agent sessions | memopool">
-<meta property="og:description" content="A memopool thought joins one piece of work across your Claude Code and Codex sessions, with its pull requests, tickets and files. Continue it with a memopool://thought link or the memopool command.">
+<meta property="og:site_name" content="pond.wiki">
+<meta property="og:title" content="Thoughts: your work joined across agent sessions | pond.wiki">
+<meta property="og:description" content="A pond thought joins one piece of work across your Claude Code and Codex sessions, with its pull requests, tickets and files. Continue it with a pondwiki://thought link or the pondwiki command.">
 <meta property="og:url" content="https://pensieve.tools/docs/thoughts/">
 <meta property="og:image" content="https://pensieve.tools/og.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/docs/docs.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Thoughts","description":"A memopool thought joins one piece of work across your Claude Code and Codex sessions, with its pull requests, tickets and files. Continue it with a memopool://thought link or the memopool command.","url":"https://pensieve.tools/docs/thoughts/","isPartOf":{"@type":"WebSite","name":"memopool","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"memopool","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Thoughts","description":"A pond thought joins one piece of work across your Claude Code and Codex sessions, with its pull requests, tickets and files. Continue it with a pondwiki://thought link or the pondwiki command.","url":"https://pensieve.tools/docs/thoughts/","isPartOf":{"@type":"WebSite","name":"pond.wiki","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"pond.wiki","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -29,9 +29,9 @@
   <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
 </svg>
 <header class="top">
-  <a class="brand" href="/" aria-label="memopool home"><svg aria-hidden="true"><use href="#mark"/></svg>memopool <span>Docs</span></a>
+  <a class="brand" href="/" aria-label="pond.wiki home"><svg aria-hidden="true"><use href="#mark"/></svg>pond.wiki <span>Docs</span></a>
   <nav aria-label="Site">
-    <a class="chip gh" href="https://github.com/TedHaley/memopool"><svg aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a>
+    <a class="chip gh" href="https://github.com/TedHaley/pondwiki"><svg aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a>
     <a class="chip solid" href="/docs/install/">Install</a>
   </nav>
 </header>
@@ -40,38 +40,38 @@
 <main>
 <p class="crumb">Docs</p>
 <h1>Thoughts</h1>
-<p class="lede">This page tells you what a thought is, how memopool builds it, and how you and your agents use it.</p>
+<p class="lede">This page tells you what a thought is, how pond builds it, and how you and your agents use it.</p>
 <h2 id="what-a-thought-is">What a thought is</h2>
-<p>A thought is one piece of work that memopool joins across your agent sessions. It holds the pull requests,
+<p>A thought is one piece of work that pond joins across your agent sessions. It holds the pull requests,
 tickets and files that the sessions name. One session can hold parts of several thoughts. One thought can hold
 parts of many sessions.</p>
-<p>memopool builds thoughts from your Claude Code and Codex sessions. After it indexes new session text, it builds
+<p>pond builds thoughts from your Claude Code and Codex sessions. After it indexes new session text, it builds
 the thoughts again.</p>
 
-<h2 id="how">How memopool builds thoughts</h2>
+<h2 id="how">How pond builds thoughts</h2>
 <ol>
   <li>Each exchange gets one vector. An exchange is one prompt, the reply of the agent and the files that it touched.</li>
-  <li>memopool cuts each session into parts. Each part is a run of exchanges about one topic.</li>
-  <li>memopool joins the parts that are about the same work. Meaning, shared files, and a pull request or ticket that both parts name make a join more likely. Another project, another branch and a long time between them make it less likely.</li>
+  <li>pond cuts each session into parts. Each part is a run of exchanges about one topic.</li>
+  <li>pond joins the parts that are about the same work. Meaning, shared files, and a pull request or ticket that both parts name make a join more likely. Another project, another branch and a long time between them make it less likely.</li>
 </ol>
 <p>Meaning alone thus joins only work that is near in time. Shared evidence joins work at any distance in time.</p>
 <p>A thought takes the title of its main session, when the thought is the main work of that session. If not, it
 takes the start of your first full prompt. A name from you or from an agent always wins.</p>
 
 <h2 id="card">What a thought shows</h2>
-<div class="tbl"><table><thead><tr><th>Field</th><th>What it is</th></tr></thead><tbody><tr><td>Name</td><td>The name of the work.</td></tr><tr><td>Asked</td><td>Your own words at the start of the work.</td></tr><tr><td>Left off</td><td>Your own words at the end of the work.</td></tr><tr><td>Ended</td><td>How the last reply ended.</td></tr><tr><td>PRs, tickets, files</td><td>The pull requests, tickets and files that the sessions name.</td></tr><tr><td>State</td><td>The next step, the blocker or who the work waits on, from <code>record_state</code> (see <a href="/docs/memory/#record-state">Record state</a>).</td></tr><tr><td>Link</td><td><code>memopool://thought/th_…</code>: paste it into an agent session to continue the thought.</td></tr><tr><td>Session link</td><td><code>memopool://session/…</code>: the newest session of the thought.</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th>Field</th><th>What it is</th></tr></thead><tbody><tr><td>Name</td><td>The name of the work.</td></tr><tr><td>Asked</td><td>Your own words at the start of the work.</td></tr><tr><td>Left off</td><td>Your own words at the end of the work.</td></tr><tr><td>Ended</td><td>How the last reply ended.</td></tr><tr><td>PRs, tickets, files</td><td>The pull requests, tickets and files that the sessions name.</td></tr><tr><td>State</td><td>The next step, the blocker or who the work waits on, from <code>record_state</code> (see <a href="/docs/memory/#record-state">Record state</a>).</td></tr><tr><td>Link</td><td><code>pondwiki://thought/th_…</code>: paste it into an agent session to continue the thought.</td></tr><tr><td>Session link</td><td><code>pondwiki://session/…</code>: the newest session of the thought.</td></tr></tbody></table></div>
 
 <h2 id="cli">Thoughts from the terminal</h2>
-<pre><code>memopool thoughts            <span class="c"># a numbered list of your work</span>
-memopool thoughts webhooks   <span class="c"># the thoughts that match these words</span>
-memopool open 2              <span class="c"># continue thought 2 in a new tab</span>
-memopool open 2 --new        <span class="c"># start a new session that reads thought 2</span>
-memopool open 2 --print      <span class="c"># only print the command</span>
-memopool recall 2            <span class="c"># print the full context of thought 2</span>
-memopool name 2 &quot;retry logic for webhooks&quot;
-memopool watch               <span class="c"># the newest thoughts, refreshed every 15 s</span></code></pre>
+<pre><code>pondwiki thoughts            <span class="c"># a numbered list of your work</span>
+pondwiki thoughts webhooks   <span class="c"># the thoughts that match these words</span>
+pondwiki open 2              <span class="c"># continue thought 2 in a new tab</span>
+pondwiki open 2 --new        <span class="c"># start a new session that reads thought 2</span>
+pondwiki open 2 --print      <span class="c"># only print the command</span>
+pondwiki recall 2            <span class="c"># print the full context of thought 2</span>
+pondwiki name 2 &quot;retry logic for webhooks&quot;
+pondwiki watch               <span class="c"># the newest thoughts, refreshed every 15 s</span></code></pre>
 <ul>
-  <li>A thought can be a number of the last list, an id (<code>th_…</code>), a <code>memopool://</code> link, or words that describe the work. <code>name</code> takes a number or an id.</li>
+  <li>A thought can be a number of the last list, an id (<code>th_…</code>), a <code>pondwiki://</code> link, or words that describe the work. <code>name</code> takes a number or an id.</li>
   <li><code>open</code> resumes the newest session of the thought. It opens a new tab in Terminal, iTerm, Orca or tmux. In another terminal app, it prints the command.</li>
   <li><code>open</code> works only for thoughts with Claude Code or Codex sessions.</li>
   <li><code>thoughts --json</code> prints the cards as JSON.</li>
@@ -81,17 +81,17 @@ memopool watch               <span class="c"># the newest thoughts, refreshed ev
 
 <h2 id="agents">Thoughts for your agents</h2>
 <p>Ask your agent “what did I work on this week?” or “where did I leave off on the webhook retries?”. The agent
-calls <code>thoughts</code> and shows the cards as the <code>memopool-thoughts</code> skill tells it. When you paste
-a <code>memopool://</code> link, the agent calls <code>recall</code> and continues that work. When you give a thought
+calls <code>thoughts</code> and shows the cards as the <code>pondwiki-thoughts</code> skill tells it. When you paste
+a <code>pondwiki://</code> link, the agent calls <code>recall</code> and continues that work. When you give a thought
 a name, the agent calls <code>name_thought</code>. See the <a href="/docs/mcp-tools/#work">MCP tools</a>.</p>
 <nav class="pager" aria-label="Pages"><a class="prev" href="/docs/mcp-tools/"><small>Previous</small>MCP tools</a><a class="next" href="/docs/memory/"><small>Next</small>Memory</a></nav>
-<p class="edit">Something wrong or missing? <a href="https://github.com/TedHaley/memopool/issues/new/choose">Tell us on GitHub</a>.</p>
+<p class="edit">Something wrong or missing? <a href="https://github.com/TedHaley/pondwiki/issues/new/choose">Tell us on GitHub</a>.</p>
 </main>
 </div>
 <footer>
   <div class="in">
-    <span>memopool · made by <a href="https://tedhaley.ca">Ted Haley</a> · MIT license</span>
-    <nav><a href="/">Home</a><a href="/docs/">Docs</a><a href="https://github.com/TedHaley/memopool">GitHub</a><a href="https://github.com/TedHaley/memopool/releases">Releases</a><a href="https://github.com/TedHaley/memopool/issues/new/choose">Feedback</a></nav>
+    <span>pond.wiki · made by <a href="https://tedhaley.ca">Ted Haley</a> · MIT license</span>
+    <nav><a href="/">Home</a><a href="/docs/">Docs</a><a href="https://github.com/TedHaley/pondwiki">GitHub</a><a href="https://github.com/TedHaley/pondwiki/releases">Releases</a><a href="https://github.com/TedHaley/pondwiki/issues/new/choose">Feedback</a></nav>
   </div>
 </footer>
 <script>

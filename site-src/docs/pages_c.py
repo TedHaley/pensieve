@@ -16,7 +16,7 @@ SEARCH = [
     ("read", "<code>id</code> (one id, or several ids separated by spaces), <code>max_chars</code> = 12000, <code>ref</code>",
      "The full text of a result: code with its owners and recent commits, a document, or a session. Several ids share "
      "<code>max_chars</code>. With <code>max_chars</code>, a code hit continues into the code after it in its file. "
-     "With <code>ref</code> (a git ref such as <code>origin/main</code>), memopool reads the same definition as it is at "
+     "With <code>ref</code> (a git ref such as <code>origin/main</code>), pond reads the same definition as it is at "
      "that ref."),
     ("similar", "<code>id</code>, <code>limit</code> = 8",
      "The items most similar in meaning to a result, for example other code that does the same thing."),
@@ -36,20 +36,20 @@ WORK = [
      "(<code>left_off</code>), how the last reply ended, the session titles, the pull requests, tickets and files, a "
      "command that resumes the newest session (<code>resume</code>), a command that starts a new session on the "
      "thought (<code>start</code>), and two links (<code>link</code>, <code>session_link</code>). <code>query</code>: "
-     "words that describe the work, a thought id or a <code>memopool://</code> link. With no query, the newest "
+     "words that describe the work, a thought id or a <code>pondwiki://</code> link. With no query, the newest "
      "thoughts come first."),
     ("recall", "<code>thought</code>",
      "The context of one thought: the part of each session in time order, with your prompts, the files, and where the "
-     "last reply ended. <code>thought</code>: a thought id (<code>th_…</code>), a <code>memopool://thought/</code> or "
-     "<code>memopool://session/</code> link, a session id from <code>search</code>, or words that describe the work. A "
+     "last reply ended. <code>thought</code>: a thought id (<code>th_…</code>), a <code>pondwiki://thought/</code> or "
+     "<code>pondwiki://session/</code> link, a session id from <code>search</code>, or words that describe the work. A "
      "session id of a Claude memory file gives the text of that file."),
     ("name_thought", "<code>id</code>, <code>name</code>",
-     "Saves a name for a thought. The name stays when memopool builds the thoughts again. An empty name gives back the "
+     "Saves a name for a thought. The name stays when pond builds the thoughts again. An empty name gives back the "
      "automatic name."),
     ("decisions", "<code>query</code>, <code>limit</code> = 8, <code>since</code>, <code>project</code>, "
      "<code>exclude_session</code>",
      "Earlier decisions about a topic from your other agent sessions and Claude memory files, newest first, grouped by "
-     "thought. Each row has the date, the <code>memopool://session/</code> link, what you asked and the part of the "
+     "thought. Each row has the date, the <code>pondwiki://session/</code> link, what you asked and the part of the "
      "reply about the topic. “No earlier decisions” means that no session or memory file is about the topic. The "
      "session that calls the tool is left out."),
 ]
@@ -63,8 +63,8 @@ MEMORY = [
      "similar memory exists, it tells the agent to update that one. <code>force_new</code> saves a new memory anyway. "
      "<code>scope=global</code> saves a rule for every repo."),
     ("forget", "<code>id</code>, <code>reason</code>, <code>expect_sha</code>, <code>session</code>",
-     "Moves a wrong or obsolete memory file to the trash, and removes its line from <code>MEMORY.md</code>. memopool "
-     "keeps the text, so <code>memopool memory restore</code> can write it back."),
+     "Moves a wrong or obsolete memory file to the trash, and removes its line from <code>MEMORY.md</code>. pond "
+     "keeps the text, so <code>pondwiki memory restore</code> can write it back."),
     ("memory", "<code>query</code> or <code>id</code>; also <code>project</code>, <code>scope</code> = <code>all</code> | "
      "<code>project</code>, <code>type</code>, <code>limit</code> = 5, <code>history</code>, <code>session</code>",
      "With <code>query</code>: the memories that rank for the topic, one line each, and the start of the best one. With "
@@ -74,16 +74,16 @@ MEMORY = [
     ("record_state", "<code>status</code> = <code>active</code> | <code>waiting</code> | <code>blocked</code> | "
      "<code>done</code> | <code>dropped</code>, <code>next</code>, <code>blocked</code>, <code>waiting_on</code>, "
      "<code>thought</code>, <code>session</code>",
-     "Records what the evidence of the work cannot show: the next step, a blocker, or who the work waits on. memopool "
+     "Records what the evidence of the work cannot show: the next step, a blocker, or who the work waits on. pond "
      "shows this line with its date after the evidence of the thought, and marks it when newer work exists."),
 ]
 
 page("mcp-tools", "MCP tools",
-     "memopool MCP tools reference: search, thoughts, decisions and memory",
-     "Reference for the 13 tools of the memopool MCP server: search, read, similar, list_repos, repo, thoughts, "
+     "pond MCP tools reference: search, thoughts, decisions and memory",
+     "Reference for the 13 tools of the pond MCP server: search, read, similar, list_repos, repo, thoughts, "
      "recall, name_thought, decisions, remember, forget, memory and record_state, with their arguments.",
      "MCP tools reference",
-     "This page lists the 13 tools of the memopool MCP server, their arguments and what they return.",
+     "This page lists the 13 tools of the pond MCP server, their arguments and what they return.",
      f"""
 <p>Every connection gets all 13 tools. Each tool obeys the <a href="/docs/agents/#scope">scope</a> of the
 connection. A default value follows <code>=</code>.</p>
@@ -99,16 +99,16 @@ connection. A default value follows <code>=</code>.</p>
 <h3 id="search-output">What a search returns</h3>
 <p>The result is short, because the agent reads it again on every later turn. One hit looks like this:</p>
 {pre('src/billing/retry.rs:42  fn schedule_retry ▸ if decline.hard { return None; }  [code:1832]')}
-<p>memopool adds a note to some hits:</p>
+<p>pond adds a note to some hits:</p>
 <ul>
-  <li><strong>(edited since indexed):</strong> the file changed after memopool indexed it.</li>
+  <li><strong>(edited since indexed):</strong> the file changed after pond indexed it.</li>
   <li><strong>(main checkout; differs in your worktree):</strong> the agent works in a linked worktree, and its copy of the file is different.</li>
 </ul>
 <p>To see what an agent gets, run the same search in a terminal in the repo:</p>
-{pre('memopool search "retry failed webhook delivery" --kind code')}
+{pre('pondwiki search "retry failed webhook delivery" --kind code')}
 
 <h2 id="work">Tools for work across sessions</h2>
-<p>See <a href="/docs/thoughts/">Thoughts</a> for how memopool builds thoughts.</p>
+<p>See <a href="/docs/thoughts/">Thoughts</a> for how pond builds thoughts.</p>
 {tools(WORK)}
 
 <h2 id="memory">Memory tools</h2>
@@ -117,29 +117,29 @@ the memory file. See <a href="/docs/memory/">Memory</a>.</p>
 {tools(MEMORY)}
 
 <h2 id="errors">Errors and the log</h2>
-<p>A bad argument, an unknown id or an item outside the scope comes back to the agent as a readable error. memopool
+<p>A bad argument, an unknown id or an item outside the scope comes back to the agent as a readable error. pond
 logs each call on your Mac. The <a href="/docs/#query-stats">query stats</a> in the menu come from this log.</p>
 """)
 
 page("thoughts", "Thoughts",
-     "Thoughts: your work joined across agent sessions | memopool",
-     "A memopool thought joins one piece of work across your Claude Code and Codex sessions, with its pull requests, "
-     "tickets and files. Continue it with a memopool://thought link or the memopool command.",
+     "Thoughts: your work joined across agent sessions | pond.wiki",
+     "A pond thought joins one piece of work across your Claude Code and Codex sessions, with its pull requests, "
+     "tickets and files. Continue it with a pondwiki://thought link or the pondwiki command.",
      "Thoughts",
-     "This page tells you what a thought is, how memopool builds it, and how you and your agents use it.",
+     "This page tells you what a thought is, how pond builds it, and how you and your agents use it.",
      f"""
 <h2 id="what-a-thought-is">What a thought is</h2>
-<p>A thought is one piece of work that memopool joins across your agent sessions. It holds the pull requests,
+<p>A thought is one piece of work that pond joins across your agent sessions. It holds the pull requests,
 tickets and files that the sessions name. One session can hold parts of several thoughts. One thought can hold
 parts of many sessions.</p>
-<p>memopool builds thoughts from your Claude Code and Codex sessions. After it indexes new session text, it builds
+<p>pond builds thoughts from your Claude Code and Codex sessions. After it indexes new session text, it builds
 the thoughts again.</p>
 
-<h2 id="how">How memopool builds thoughts</h2>
+<h2 id="how">How pond builds thoughts</h2>
 <ol>
   <li>Each exchange gets one vector. An exchange is one prompt, the reply of the agent and the files that it touched.</li>
-  <li>memopool cuts each session into parts. Each part is a run of exchanges about one topic.</li>
-  <li>memopool joins the parts that are about the same work. Meaning, shared files, and a pull request or ticket that both parts name make a join more likely. Another project, another branch and a long time between them make it less likely.</li>
+  <li>pond cuts each session into parts. Each part is a run of exchanges about one topic.</li>
+  <li>pond joins the parts that are about the same work. Meaning, shared files, and a pull request or ticket that both parts name make a join more likely. Another project, another branch and a long time between them make it less likely.</li>
 </ol>
 <p>Meaning alone thus joins only work that is near in time. Shared evidence joins work at any distance in time.</p>
 <p>A thought takes the title of its main session, when the thought is the main work of that session. If not, it
@@ -153,21 +153,21 @@ takes the start of your first full prompt. A name from you or from an agent alwa
     ["Ended", "How the last reply ended."],
     ["PRs, tickets, files", "The pull requests, tickets and files that the sessions name."],
     ["State", 'The next step, the blocker or who the work waits on, from <code>record_state</code> (see <a href="/docs/memory/#record-state">Record state</a>).'],
-    ["Link", "<code>memopool://thought/th_…</code>: paste it into an agent session to continue the thought."],
-    ["Session link", "<code>memopool://session/…</code>: the newest session of the thought."],
+    ["Link", "<code>pondwiki://thought/th_…</code>: paste it into an agent session to continue the thought."],
+    ["Session link", "<code>pondwiki://session/…</code>: the newest session of the thought."],
 ])}
 
 <h2 id="cli">Thoughts from the terminal</h2>
-{pre('''memopool thoughts            # a numbered list of your work
-memopool thoughts webhooks   # the thoughts that match these words
-memopool open 2              # continue thought 2 in a new tab
-memopool open 2 --new        # start a new session that reads thought 2
-memopool open 2 --print      # only print the command
-memopool recall 2            # print the full context of thought 2
-memopool name 2 "retry logic for webhooks"
-memopool watch               # the newest thoughts, refreshed every 15 s''')}
+{pre('''pondwiki thoughts            # a numbered list of your work
+pondwiki thoughts webhooks   # the thoughts that match these words
+pondwiki open 2              # continue thought 2 in a new tab
+pondwiki open 2 --new        # start a new session that reads thought 2
+pondwiki open 2 --print      # only print the command
+pondwiki recall 2            # print the full context of thought 2
+pondwiki name 2 "retry logic for webhooks"
+pondwiki watch               # the newest thoughts, refreshed every 15 s''')}
 <ul>
-  <li>A thought can be a number of the last list, an id (<code>th_…</code>), a <code>memopool://</code> link, or words that describe the work. <code>name</code> takes a number or an id.</li>
+  <li>A thought can be a number of the last list, an id (<code>th_…</code>), a <code>pondwiki://</code> link, or words that describe the work. <code>name</code> takes a number or an id.</li>
   <li><code>open</code> resumes the newest session of the thought. It opens a new tab in Terminal, iTerm, Orca or tmux. In another terminal app, it prints the command.</li>
   <li><code>open</code> works only for thoughts with Claude Code or Codex sessions.</li>
   <li><code>thoughts --json</code> prints the cards as JSON.</li>
@@ -184,27 +184,27 @@ memopool watch               # the newest thoughts, refreshed every 15 s''')}
 
 <h2 id="agents">Thoughts for your agents</h2>
 <p>Ask your agent “what did I work on this week?” or “where did I leave off on the webhook retries?”. The agent
-calls <code>thoughts</code> and shows the cards as the <code>memopool-thoughts</code> skill tells it. When you paste
-a <code>memopool://</code> link, the agent calls <code>recall</code> and continues that work. When you give a thought
+calls <code>thoughts</code> and shows the cards as the <code>pondwiki-thoughts</code> skill tells it. When you paste
+a <code>pondwiki://</code> link, the agent calls <code>recall</code> and continues that work. When you give a thought
 a name, the agent calls <code>name_thought</code>. See the <a href="/docs/mcp-tools/#work">MCP tools</a>.</p>
 """)
 
 page("memory", "Memory",
-     "memopool memory: Claude Code memory files, saved and found over MCP",
-     "memopool indexes the Claude Code memory files, writes them with remember, finds them with memory, and keeps "
+     "pond memory: Claude Code memory files, saved and found over MCP",
+     "pond indexes the Claude Code memory files, writes them with remember, finds them with memory, and keeps "
      "every version. The prompt hook, auto memory and record_state.",
      "Memory",
-     "This page tells you how memopool saves, finds and forgets the memories of your agents.",
+     "This page tells you how pond saves, finds and forgets the memories of your agents.",
      f"""
 <h2 id="files">Where memories are</h2>
-<p>memopool keeps memories as Claude Code memory files, in <code>~/.claude/projects/*/memory</code>. These are the
+<p>pond keeps memories as Claude Code memory files, in <code>~/.claude/projects/*/memory</code>. These are the
 folders of Claude Code auto memory. Each folder has a <code>MEMORY.md</code> file with one line for each memory.</p>
-<p>memopool indexes these files. It keeps each version of each file. Each memory links to the sessions that read or
+<p>pond indexes these files. It keeps each version of each file. Each memory links to the sessions that read or
 changed it, and to its pull requests, tickets and files.</p>
 <p>Agents find memories when a memory applies, not at the start of each session.</p>
 
 <h2 id="remember">Save a memory</h2>
-<p>Agents save a memory with <code>remember</code>. The <code>memopool-memory</code> skill and the memory block in
+<p>Agents save a memory with <code>remember</code>. The <code>pondwiki-memory</code> skill and the memory block in
 <code>~/.claude/CLAUDE.md</code> tell them when:</p>
 <ul>
   <li>The user corrects the agent, or states a preference.</li>
@@ -219,10 +219,10 @@ changed it, and to its pull requests, tickets and files.</p>
     ["<code>reference</code>", "A pointer to a document, a ticket or another source."],
 ])}
 <ul>
-  <li>memopool writes the file and its line in <code>MEMORY.md</code>. Two writes to one folder never mix.</li>
+  <li>pond writes the file and its line in <code>MEMORY.md</code>. Two writes to one folder never mix.</li>
   <li>If a similar memory exists, <code>remember</code> tells the agent to update that memory.</li>
-  <li>To update a memory, the agent gives its id and the sha of the text that it read. If the file changed after the agent read it, memopool refuses the write.</li>
-  <li>Before its first write, memopool copies every memory folder into one archive in <code>~/.memopool</code>.</li>
+  <li>To update a memory, the agent gives its id and the sha of the text that it read. If the file changed after the agent read it, pond refuses the write.</li>
+  <li>Before its first write, pond copies every memory folder into one archive in <code>~/.pondwiki</code>.</li>
 </ul>
 
 <h2 id="find">Find a memory</h2>
@@ -236,15 +236,15 @@ changed it, and to its pull requests, tickets and files.</p>
 check the state of a pull request or a ticket with <code>gh</code>.</p>
 
 <h2 id="forget">Forget and restore</h2>
-<p><code>forget</code> moves a memory file to <code>~/.memopool/memory/trash</code>, and removes its line from
-<code>MEMORY.md</code>. The agent must give a reason. memopool keeps the text. To write the file back, run:</p>
-{pre('''memopool memory restore claude:memory/<folder>/<stem>
-memopool memory restore claude:memory/<folder>/<stem> --version 2   # an earlier version''')}
+<p><code>forget</code> moves a memory file to <code>~/.pondwiki/memory/trash</code>, and removes its line from
+<code>MEMORY.md</code>. The agent must give a reason. pond keeps the text. To write the file back, run:</p>
+{pre('''pondwiki memory restore claude:memory/<folder>/<stem>
+pondwiki memory restore claude:memory/<folder>/<stem> --version 2   # an earlier version''')}
 
 <h2 id="record-state">Record state</h2>
 <p>When an agent stops or hands off work, it calls <code>record_state</code>. The state holds what the evidence
 cannot show: the next step, a blocker, or who or what the work waits on. The status is <code>active</code>,
-<code>waiting</code>, <code>blocked</code>, <code>done</code> or <code>dropped</code>. memopool shows the state on
+<code>waiting</code>, <code>blocked</code>, <code>done</code> or <code>dropped</code>. pond shows the state on
 the <a href="/docs/thoughts/">thought</a>, with its date. It marks the state when newer work exists.</p>
 
 <h2 id="decisions">Earlier decisions</h2>
@@ -252,19 +252,19 @@ the <a href="/docs/thoughts/">thought</a>, with its date. It marks the state whe
 server tells agents to call it before they recommend a design, a threshold, a rule or an approach. If an earlier
 decision conflicts with the plan, the agent names it with its date and link, and asks you. You can run it in a
 terminal:</p>
-{pre('memopool decisions "retry policy for webhooks" --since 2w')}
+{pre('pondwiki decisions "retry policy for webhooks" --since 2w')}
 
 <h2 id="prompt-hook">The prompt hook</h2>
 <p>The prompt hook runs in Claude Code on each prompt. It finds memories that can apply to the prompt, and adds
 them as cards. It adds a card only when its score is more than a measured floor. The setting
-<code>memory_hook</code> in <code>~/.memopool/settings.json</code> has three values:</p>
+<code>memory_hook</code> in <code>~/.pondwiki/settings.json</code> has three values:</p>
 {table(["Value", "What the hook does"], [
     ["<code>off</code>", "Nothing."],
     ["<code>shadow</code>", "Finds the memories and logs them. It shows nothing. Install sets this value."],
     ["<code>on</code>", "Shows up to 2 cards (<code>memory_hook_cards</code>), but only with a floor measured for the model."],
 ])}
 <ul>
-  <li>No floor is measured yet. Thus the hook shows no cards, also with <code>on</code>. <code>memopool status</code> shows the mode and the floor.</li>
+  <li>No floor is measured yet. Thus the hook shows no cards, also with <code>on</code>. <code>pondwiki status</code> shows the mode and the floor.</li>
   <li>The hook skips slash commands, prompts of subagents, and prompts with fewer than 4 words or 24 characters.</li>
   <li>The hook has a limit of 120 ms. If the daemon does not answer in time, the prompt continues with no card.</li>
   <li>The log keeps the length of the prompt, not its text.</li>
@@ -272,7 +272,7 @@ them as cards. It adds a card only when its score is more than a measured floor.
 
 <h2 id="auto-memory">Auto memory</h2>
 <p>Claude Code auto memory writes the same memory files, and it loads <code>MEMORY.md</code> at the start of each
-session. Install leaves auto memory on. <code>memopool install --memory</code> sets <code>autoMemoryEnabled</code>
+session. Install leaves auto memory on. <code>pondwiki install --memory</code> sets <code>autoMemoryEnabled</code>
 to false in <code>~/.claude/settings.json</code>, but only when all these checks pass:</p>
 <ul>
   <li>The prompt hook is in Claude Code.</li>
@@ -281,5 +281,5 @@ to false in <code>~/.claude/settings.json</code>, but only when all these checks
   <li>The daemon imported the memory files.</li>
 </ul>
 <p>If a check fails, auto memory stays on, and install names the check. No floor is measured yet, so auto memory
-stays on for now. <code>memopool uninstall</code> puts back the earlier value.</p>
+stays on for now. <code>pondwiki uninstall</code> puts back the earlier value.</p>
 """)

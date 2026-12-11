@@ -38,7 +38,7 @@ pub const SHOWN_EXCERPTS: usize = 3;
 const FETCH_MORE: usize = 6;
 /// Follows the description of an unindexed repo's scope. Sources in the settings is the only way to add a repo:
 /// the CLI has no command for it.
-pub const UNINDEXED_HINT: &str = "Adding it in memopool's Sources indexes it. Sessions and docs are still searched \
+pub const UNINDEXED_HINT: &str = "Adding it in pond's Sources indexes it. Sessions and docs are still searched \
                                   (kind:session, kind:doc).";
 
 /// A session that an agent is writing now.
@@ -1174,7 +1174,7 @@ impl Index {
             if !shown && !self.has_extension(roots, exts) {
                 let names: Vec<String> = roots.iter().map(|r| r.rsplit('/').next().unwrap_or(r).to_string()).collect();
                 found = format!("No {lang} files (.{}) in {}: these hits are in other languages, and the {lang} code may be \
-                                 in a repo that memopool does not index.\n{found}", exts.join(", ."), names.join(", "));
+                                 in a repo that pond does not index.\n{found}", exts.join(", ."), names.join(", "));
             }
         }
         if in_repo && matches!(kind.as_deref(), None | Some("code")) {
@@ -1300,7 +1300,7 @@ mod tests {
 
     #[test]
     fn a_new_checkout_is_found_from_a_folder_inside_it() {
-        let dir = std::env::temp_dir().join(format!("memopool-ck-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pondwiki-ck-{}", std::process::id()));
         std::fs::create_dir_all(dir.join("a/b")).expect("dir");
         std::fs::write(dir.join(".git"), "gitdir: /x/.git/worktrees/w\n").expect("git file");
         std::fs::write(dir.join("a/m.py"), "import os\n\nEMAIL_STATUS_ACTIVE = \"active\"\nx = EMAIL_STATUS_ACTIVE\n").expect("file");
@@ -1384,7 +1384,7 @@ mod tests {
     }
 
     fn git_repo(name: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("memopool-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pondwiki-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("dir");
         for args in [&["init", "-q", "-b", "main"][..], &["config", "user.email", "t@example.com"], &["config", "user.name", "t"]] {

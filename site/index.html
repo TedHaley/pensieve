@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>memopool: search, thoughts and memory for coding agents · MCP server for Mac</title>
-<meta name="description" content="memopool is a local MCP server for Claude Code and Codex on a Mac. Agents find code in one search, continue earlier work and recall memories. Free and open source.">
+<title>pond.wiki: search, thoughts and memory for coding agents · MCP server for Mac</title>
+<meta name="description" content="pond is a local MCP server for Claude Code and Codex on a Mac. Agents find code in one search, continue earlier work and recall memories. Free and open source.">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="keywords" content="memopool, memopool MCP, memopool MCP server, MCP server, Claude Code, Codex, AI coding agents, semantic code search, agent memory, Claude Code memory, thoughts, Mac, Apple silicon">
+<meta name="keywords" content="pond.wiki, pond, pondwiki, pondwiki MCP server, MCP server, Claude Code, Codex, AI coding agents, semantic code search, agent memory, Claude Code memory, thoughts, Mac, Apple silicon">
 <link rel="canonical" href="https://pensieve.tools/">
 <meta name="theme-color" content="#121211">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="memopool">
-<meta property="og:title" content="memopool: search, thoughts and memory for coding agents · MCP server for Mac">
+<meta property="og:site_name" content="pond.wiki">
+<meta property="og:title" content="pond.wiki: search, thoughts and memory for coding agents · MCP server for Mac">
 <meta property="og:description" content="A local MCP server for Claude Code and Codex. Agents search code, documents and agent sessions in one call, continue earlier work as thoughts and recall memories. Free and open source, for Mac.">
 <meta property="og:url" content="https://pensieve.tools/">
 <meta property="og:image" content="https://pensieve.tools/og.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="memopool: less grep, more memory. A thought that joins three agent sessions with a pull request, a ticket and a file.">
-<meta name="twitter:image:alt" content="memopool: less grep, more memory. A thought that joins three agent sessions with a pull request, a ticket and a file.">
+<meta property="og:image:alt" content="pond: less grep, more memory. A thought that joins three agent sessions with a pull request, a ticket and a file.">
+<meta name="twitter:image:alt" content="pond: less grep, more memory. A thought that joins three agent sessions with a pull request, a ticket and a file.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="memopool: search, thoughts and memory for coding agents · MCP server for Mac">
+<meta name="twitter:title" content="pond.wiki: search, thoughts and memory for coding agents · MCP server for Mac">
 <meta name="twitter:description" content="A local MCP server for Claude Code and Codex. Agents search code, documents and agent sessions in one call, continue earlier work as thoughts and recall memories. Free and open source, for Mac.">
 <meta name="twitter:image" content="https://pensieve.tools/og.png?v=3">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23121211'/%3E%3Cpath fill='%23f4f3ee' fill-rule='evenodd' d='M6.39 6.5a2.42 2.42 0 1 0 4.84 0a2.42 2.42 0 1 0-4.84 0ZM6.39 17.5a2.42 2.42 0 1 0 4.84 0a2.42 2.42 0 1 0-4.84 0ZM7.93 8.92a4.84 4.84 0 1 0 9.68 0a4.84 4.84 0 1 0-9.68 0Z'/%3E%3C/svg%3E">
@@ -35,38 +35,38 @@
    "@type": "WebSite",
    "@id": "https://pensieve.tools/#website",
    "url": "https://pensieve.tools/",
-   "name": "memopool",
-   "alternateName": ["memopool MCP", "memopool for developers"],
-   "description": "memopool: a local MCP server and menu bar app that makes coding agents faster, makes them use fewer tokens, and keeps work together across agent sessions.",
+   "name": "pond.wiki",
+   "alternateName": ["pond", "pond.wiki MCP"],
+   "description": "pond: a local MCP server and menu bar app that makes coding agents faster, makes them use fewer tokens, and keeps work together across agent sessions.",
    "inLanguage": "en"
   },
   {
    "@type": "SoftwareApplication",
    "@id": "https://pensieve.tools/#app",
-   "name": "memopool",
-   "alternateName": ["memopool MCP", "memopool MCP server", "memopool for developers"],
+   "name": "pond.wiki",
+   "alternateName": ["pond", "pondwiki", "pondwiki MCP server"],
    "slogan": "Less grep. More memory.",
    "applicationCategory": "DeveloperApplication",
    "applicationSubCategory": "MCP server",
    "operatingSystem": "macOS 26 or later (Apple Silicon)",
    "softwareVersion": "0.22.0",
-   "description": "memopool is a local MCP server and menu bar app for Claude Code and Codex on a Mac with Apple silicon. It indexes code, documents and agent sessions. Agents find code in one search instead of chains of grep. memopool joins the agent sessions of one piece of work into a thought, with its pull requests, tickets and files. It indexes and writes Claude Code memory files, and agents get a memory when it applies. Its one model is EmbeddingGemma, for embeddings. It has no text model. Everything stays on the Mac. Free and open source.",
+   "description": "pond is a local MCP server and menu bar app for Claude Code and Codex on a Mac with Apple silicon. It indexes code, documents and agent sessions. Agents find code in one search instead of chains of grep. pond joins the agent sessions of one piece of work into a thought, with its pull requests, tickets and files. It indexes and writes Claude Code memory files, and agents get a memory when it applies. Its one model is EmbeddingGemma, for embeddings. It has no text model. Everything stays on the Mac. Free and open source.",
    "keywords": "MCP server, Claude Code, Codex, AI coding agents, semantic code search, agent memory, Claude Code memory, thoughts, local, open source",
    "featureList": [
     "Search for agents: code, documents and past agent sessions in one MCP call, by meaning, keywords and exact names",
-    "Thoughts: the agent sessions of one piece of work, joined with the pull requests, tickets and files that they name, with a memopool://thought/ link",
+    "Thoughts: the agent sessions of one piece of work, joined with the pull requests, tickets and files that they name, with a pondwiki://thought/ link",
     "Memory: indexes and writes Claude Code memory files; agents find a memory when it applies, not at the start of each session",
     "Decisions: earlier decisions about a topic from other agent sessions and memory files",
-    "13 MCP tools and three skills for Claude Code and Codex, set up by memopool install",
+    "13 MCP tools and three skills for Claude Code and Codex, set up by pondwiki install",
     "Menu bar item: status, query stats (estimated tokens and time saved and spent per day, week and month) and settings",
     "One local model (EmbeddingGemma) for embeddings, and no text model",
     "Runs at background priority and starts work only on file events; everything stays on your Mac"
    ],
    "url": "https://pensieve.tools/",
    "installUrl": "https://pensieve.tools/install.sh",
-   "downloadUrl": "https://github.com/TedHaley/memopool/releases/latest/download/Memopool.dmg",
-   "codeRepository": "https://github.com/TedHaley/memopool",
-   "sameAs": ["https://github.com/TedHaley/memopool"],
+   "downloadUrl": "https://github.com/TedHaley/pondwiki/releases/latest/download/Pond.dmg",
+   "codeRepository": "https://github.com/TedHaley/pondwiki",
+   "sameAs": ["https://github.com/TedHaley/pondwiki"],
    "isAccessibleForFree": true,
    "license": "https://opensource.org/licenses/MIT",
    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
@@ -524,10 +524,10 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
 </svg>
 
 <header class="top">
-  <a class="brand" href="/" aria-label="memopool home"><svg aria-hidden="true"><use href="#mark"/></svg>memopool</a>
+  <a class="brand" href="/" aria-label="pond.wiki home"><svg aria-hidden="true"><use href="#mark"/></svg>pond.wiki</a>
   <nav style="gap:5px">
     <a class="chip-btn" href="/docs/" style="padding:0 13px">Docs</a>
-    <a class="chip-btn" href="https://github.com/TedHaley/memopool" aria-label="GitHub" title="GitHub" style="padding:0 10px"><svg aria-hidden="true"><use href="#gh"/></svg></a>
+    <a class="chip-btn" href="https://github.com/TedHaley/pondwiki" aria-label="GitHub" title="GitHub" style="padding:0 10px"><svg aria-hidden="true"><use href="#gh"/></svg></a>
     <a class="chip-btn solid" href="#get" style="padding:0 13px">Install</a>
   </nav>
 </header>
@@ -549,10 +549,10 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
   <div class="hero-in">
     <div class="head">
       <h1><span>Less grep.</span><span>More memory.</span></h1>
-      <p class="what">memopool is a local MCP server for Claude Code and Codex. Your agents find code in one search, continue earlier work and recall what other sessions decided.</p>
+      <p class="what">pond is a local MCP server for Claude Code and Codex. Your agents find code in one search, continue earlier work and recall what other sessions decided.</p>
     </div>
     <div class="side">
-      <p><b>memopool indexes your code, documents and agent sessions on your Mac.</b> Your agents use fewer tokens, and your work stays together across sessions.</p>
+      <p><b>pond indexes your code, documents and agent sessions on your Mac.</b> Your agents use fewer tokens, and your work stays together across sessions.</p>
       <div class="ctas">
         <a class="btn light" href="#get">Install for Mac</a>
         <a class="btn ghost" href="#search">See how</a>
@@ -563,7 +563,7 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
 </section>
 
 <!-- THE PROBLEM, THEN ONE THOUGHT: agent sessions, PRs, tickets and files pile up; the related ones join into one thought -->
-<section class="pile" aria-label="Your work is in many agent sessions. memopool joins one piece of work into one thought.">
+<section class="pile" aria-label="Your work is in many agent sessions. pond joins one piece of work into one thought.">
   <div class="stick">
     <div class="say">
       <div class="a">
@@ -572,7 +572,7 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
       </div>
       <div class="b">
         <h2>One piece of work.<br><span class="soft">One thought.</span></h2>
-        <p class="sub">memopool joins the sessions of one piece of work into a thought, with the pull requests, tickets and files that they name.</p>
+        <p class="sub">pond joins the sessions of one piece of work into a thought, with the pull requests, tickets and files that they name.</p>
       </div>
     </div>
     <div class="notes" aria-hidden="true"></div>
@@ -594,14 +594,14 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
         <li><span class="ap" style="background:#8d8b84"><svg><use href="#g-code"/></svg></span><span><b>payments/retry.py</b><small>file</small></span><span class="lk">edited in 2 sessions</span></li>
       </ol>
       <div class="bar">
-        <span class="bt pri">memopool open 2</span><span class="bt">memopool recall 2</span><span class="bt">memopool://thought/th_4f2a91…</span>
+        <span class="bt pri">pondwiki open 2</span><span class="bt">pondwiki recall 2</span><span class="bt">pondwiki://thought/th_4f2a91…</span>
       </div>
     </article>
   </div>
 </section>
 
 <!-- WORD STACK -->
-<section class="words" aria-label="What memopool does">
+<section class="words" aria-label="What pond does">
   <a class="rv" href="#search" style="--c:var(--c-agents)"><span class="ico"><svg><use href="#i-bolt"/></svg></span>Search</a>
   <a class="rv d1" href="#thoughts" style="--c:var(--c-context)"><span class="ico"><svg><use href="#i-card"/></svg></span>Thoughts</a>
   <a class="rv d2" href="#memory" style="--c:var(--c-share)"><span class="ico"><svg><use href="#g-doc"/></svg></span>Memory</a>
@@ -613,10 +613,10 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
   <div class="wrap">
     <div class="num rv"><b>01</b>Search</div>
     <h2 class="rv">Your agent starts <em>on the right code.</em></h2>
-    <p class="lede rv d1">Your agent asks memopool one question over MCP. memopool ranks code, documents and past agent sessions by meaning, keywords and exact names. It returns the passages, with file and line. <b>Fewer grep calls, fewer tokens.</b></p>
+    <p class="lede rv d1">Your agent asks pond one question over MCP. pond ranks code, documents and past agent sessions by meaning, keywords and exact names. It returns the passages, with file and line. <b>Fewer grep calls, fewer tokens.</b></p>
     <div class="stage term-pair" id="terms">
       <div class="term rv">
-        <div class="lbl">Without memopool <span>grep and read</span></div>
+        <div class="lbl">Without pond <span>grep and read</span></div>
         <div class="line q">› Why do card retries stop after a decline?</div>
         <div class="line bul">● Grep "retry" <span class="dim">212 matches</span></div>
         <div class="line bul">● Read payments/retry.py</div>
@@ -627,9 +627,9 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
         <div class="foot"><span>Tool calls</span><b>6 and counting</b></div>
       </div>
       <div class="term good rv d1">
-        <div class="lbl">With memopool <span>one search</span></div>
+        <div class="lbl">With pond <span>one search</span></div>
         <div class="line q">› Why do card retries stop after a decline?</div>
-        <div class="line bul">● memopool · search "card retry after decline"</div>
+        <div class="line bul">● pondwiki · search "card retry after decline"</div>
         <div class="line hit">&nbsp;&nbsp;<u>payments/retry.py:42</u> stop on hard_decline</div>
         <div class="line hit">&nbsp;&nbsp;<u>Incident review.md</u> why we changed it</div>
         <div class="line bul">● Read payments/retry.py:42</div>
@@ -637,13 +637,13 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
         <div class="foot"><span>Tool calls</span><b>2</b></div>
       </div>
     </div>
-    <p class="fine">The terminals above are illustrative. There is no benchmark of agent tokens and time for version 0.22 yet. The search tools are <code>search</code>, <code>read</code>, <code>similar</code>, <code>repo</code> and <code>list_repos</code>. The <code>memopool-search</code> skill tells your agent when a search is better than grep.</p>
-    <p class="agents-lbl rv"><code>memopool install</code> sets up</p>
+    <p class="fine">The terminals above are illustrative. There is no benchmark of agent tokens and time for version 0.22 yet. The search tools are <code>search</code>, <code>read</code>, <code>similar</code>, <code>repo</code> and <code>list_repos</code>. The <code>pondwiki-search</code> skill tells your agent when a search is better than grep.</p>
+    <p class="agents-lbl rv"><code>pondwiki install</code> sets up</p>
     <div class="agents static rv" role="list">
       <div class="track">
         <span role="listitem"><svg viewBox="0 0 24 24"><use href="#l-claude"/></svg>Claude Code</span>
         <span role="listitem"><svg viewBox="0 0 24 24"><use href="#l-codex"/></svg>Codex</span>
-        <span role="listitem"><svg viewBox="0 0 24 24"><use href="#l-mcp"/></svg>other MCP clients: <code>memopool mcp</code></span>
+        <span role="listitem"><svg viewBox="0 0 24 24"><use href="#l-mcp"/></svg>other MCP clients: <code>pondwiki mcp</code></span>
       </div>
     </div>
   </div>
@@ -656,12 +656,12 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
       <div>
         <div class="num rv"><b>02</b>Thoughts</div>
         <h2 class="rv">Pick up <em>where you left off.</em></h2>
-        <p class="lede rv d1">Ask your agent “where did I leave off?” memopool shows your thoughts: <b>your work, joined across agent sessions</b>. Each thought shows what you asked first, where you left off, and the pull requests, tickets and files of the work.</p>
+        <p class="lede rv d1">Ask your agent “where did I leave off?” pond shows your thoughts: <b>your work, joined across agent sessions</b>. Each thought shows what you asked first, where you left off, and the pull requests, tickets and files of the work.</p>
       </div>
       <div class="stage" data-scroll data-scroll-end=".55">
-        <article class="ccard cl" aria-label="Example: the output of memopool thoughts">
+        <article class="ccard cl" aria-label="Example: the output of pondwiki thoughts">
           <div class="cl-h">
-            <div class="cl-t"><code>memopool thoughts</code></div>
+            <div class="cl-t"><code>pondwiki thoughts</code></div>
             <div class="where">a numbered list of your work, newest first</div>
           </div>
           <div class="cc" style="--sc:var(--c-context)">
@@ -679,9 +679,9 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
               <p><span class="pill">files</span><code>payments/retry.py</code>, <code>tests/test_retry.py</code></p>
             </div>
             <div class="sec"><h5>Link</h5>
-              <p><code>memopool://thought/th_4f2a91…</code></p>
+              <p><code>pondwiki://thought/th_4f2a91…</code></p>
             </div>
-            <div class="bar"><span class="bt pri">memopool open 1</span><span class="bt">memopool open 1 --new</span></div>
+            <div class="bar"><span class="bt pri">pondwiki open 1</span><span class="bt">pondwiki open 1 --new</span></div>
           </div>
           <div class="cc" style="--sc:var(--c-context)">
             <div class="cc-hd">
@@ -694,8 +694,8 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
     </div>
     <div class="points">
       <div class="rv"><h3>Joined across sessions</h3><p>A thought joins the Claude Code and Codex sessions of one piece of work. It shows the pull requests, tickets and files that the sessions name.</p></div>
-      <div class="rv d1"><h3>Continue in one command</h3><p><code>memopool open 2</code> resumes the newest session of thought 2 in a new tab. With <code>--new</code>, it starts a new session that reads the thought.</p></div>
-      <div class="rv d2"><h3>A link for each thought</h3><p>Paste a <code>memopool://thought/</code> link into an agent session. The agent calls <code>recall</code> and gets the full context of the work.</p></div>
+      <div class="rv d1"><h3>Continue in one command</h3><p><code>pondwiki open 2</code> resumes the newest session of thought 2 in a new tab. With <code>--new</code>, it starts a new session that reads the thought.</p></div>
+      <div class="rv d2"><h3>A link for each thought</h3><p>Paste a <code>pondwiki://thought/</code> link into an agent session. The agent calls <code>recall</code> and gets the full context of the work.</p></div>
     </div>
   </div>
 </section>
@@ -708,7 +708,7 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
         <div class="num rv"><b>03</b>Memory</div>
         <h2 class="rv">Remember more,<br><em>load less.</em></h2>
       </div>
-      <p class="lede rv d1">memopool indexes and writes your Claude Code memory files. <b>Your agent gets a memory when it applies</b>, not every memory at the start of each session. Each memory links to the sessions that read or changed it.</p>
+      <p class="lede rv d1">pond indexes and writes your Claude Code memory files. <b>Your agent gets a memory when it applies</b>, not every memory at the start of each session. Each memory links to the sessions that read or changed it.</p>
     </div>
     <div class="trio">
       <div class="share rv" aria-label="Example: remember writes a memory file">
@@ -719,7 +719,7 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
           <div><dt>Why</dt><dd>PAY-142: retries stopped after the first decline.</dd></div>
           <div><dt>Index</dt><dd>One line in MEMORY.md</dd></div>
         </dl>
-        <p class="tip">To change a memory, the agent gives its id. <code>forget</code> moves a wrong memory to a trash folder, and <code>memopool memory restore</code> brings it back.</p>
+        <p class="tip">To change a memory, the agent gives its id. <code>forget</code> moves a wrong memory to a trash folder, and <code>pondwiki memory restore</code> brings it back.</p>
       </div>
       <div class="share rv d1" aria-label="Example: memory finds the memories for a topic">
         <div class="sh-t"><code>memory</code> <span class="state" style="--sc:var(--c-share)">MCP tool</span></div>
@@ -736,7 +736,7 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
         <dl>
           <div><dt>Topic</dt><dd>retry policy for webhooks</dd></div>
           <div><dt>Found</dt><dd>2026-11-20 · what you asked, and the part of the reply about the topic</dd></div>
-          <div><dt>Link</dt><dd><code>memopool://session/…</code></dd></div>
+          <div><dt>Link</dt><dd><code>pondwiki://session/…</code></dd></div>
         </dl>
         <p class="tip">The agent calls <code>decisions</code> before it chooses a design, a threshold or a library. Then it does not decide the same thing again.</p>
       </div>
@@ -744,7 +744,7 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
     <div class="points">
       <div class="rv"><h3>State that evidence cannot show</h3><p><code>record_state</code> keeps the next step and the blocker of a piece of work. The next session reads it with the thought.</p></div>
       <div class="rv d1"><h3>A prompt hook with a floor</h3><p>The hook adds a memory to a prompt only when its score is more than a measured floor. It starts in shadow mode: it logs the memories that it selects, and it shows nothing.</p></div>
-      <div class="rv d2"><h3>Three skills</h3><p><code>memopool-search</code>, <code>memopool-thoughts</code> and <code>memopool-memory</code> tell your agent when to call each tool.</p></div>
+      <div class="rv d2"><h3>Three skills</h3><p><code>pondwiki-search</code>, <code>pondwiki-thoughts</code> and <code>pondwiki-memory</code> tell your agent when to call each tool.</p></div>
     </div>
   </div>
 </section>
@@ -758,7 +758,7 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
         <h2 class="rv">Quiet,<br><em>and measured.</em></h2>
       </div>
       <div>
-        <p class="lede rv d1">The menu bar item shows the status, the query stats and the settings. <b>memopool shows no notifications.</b> The query stats give the queries of the last day, week and month, with the tokens and time that they saved and spent.</p>
+        <p class="lede rv d1">The menu bar item shows the status, the query stats and the settings. <b>pond shows no notifications.</b> The query stats give the queries of the last day, week and month, with the tokens and time that they saved and spent.</p>
         <p class="devnote rv d1">The savings are estimates, from a model of grep hunts in agent transcripts.</p>
       </div>
     </div>
@@ -803,8 +803,8 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
   <div class="wrap">
     <h2 class="rv">And it stays out of your way.</h2>
     <div class="tiles">
-      <div class="tile rv"><div class="g"><span class="pulse"></span></div><h3>Works on events</h3><p>File events and new lines in agent transcripts start the work. memopool runs at background priority. One safety sweep runs every 6 hours.</p></div>
-      <div class="tile rv d1"><div class="g"><svg width="40" height="40" style="color:var(--ink)"><use href="#mark"/></svg></div><h3>Stays on your Mac</h3><p>No account, no cloud. One local model, EmbeddingGemma, makes the embeddings. memopool has no text model.</p></div>
+      <div class="tile rv"><div class="g"><span class="pulse"></span></div><h3>Works on events</h3><p>File events and new lines in agent transcripts start the work. pond runs at background priority. One safety sweep runs every 6 hours.</p></div>
+      <div class="tile rv d1"><div class="g"><svg width="40" height="40" style="color:var(--ink)"><use href="#mark"/></svg></div><h3>Stays on your Mac</h3><p>No account, no cloud. One local model, EmbeddingGemma, makes the embeddings. pond has no text model.</p></div>
     </div>
   </div>
 </section>
@@ -813,8 +813,8 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
 <section class="get" id="get">
   <svg class="ghost-mark" aria-hidden="true"><use href="#mark"/></svg>
   <div class="wrap">
-    <h2 class="rv">Get<br>memopool.</h2>
-    <p class="lede rv d1">Free and open source. One command installs the app and runs <code>memopool install</code>. It adds the MCP server and the three skills to Claude Code and Codex. It also adds a memory block to <code>~/.claude/CLAUDE.md</code> and the prompt hook in shadow mode.</p>
+    <h2 class="rv">Get<br>pond.</h2>
+    <p class="lede rv d1">Free and open source. One command installs the app and runs <code>pondwiki install</code>. It adds the MCP server and the three skills to Claude Code and Codex. It also adds a memory block to <code>~/.claude/CLAUDE.md</code> and the prompt hook in shadow mode.</p>
     <div class="steps">
       <div class="step rv">
         <h3>1. Install the app <span>in Terminal</span></h3>
@@ -827,7 +827,7 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
         <button class="copy" data-copy-from="prompt">Copy prompt</button>
       </div>
     </div>
-    <p class="meta"><span id="relver"></span>Apple silicon · macOS 26 or later · <a href="https://github.com/TedHaley/memopool/releases/latest">Download the app instead</a> · <code>memopool status</code> shows the progress of the first index</p>
+    <p class="meta"><span id="relver"></span>Apple silicon · macOS 26 or later · <a href="https://github.com/TedHaley/pondwiki/releases/latest">Download the app instead</a> · <code>pondwiki status</code> shows the progress of the first index</p>
   </div>
 </section>
 
@@ -835,24 +835,24 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
 <section class="faq">
   <div class="wrap">
     <h2>Questions.</h2>
-    <details><summary>What does memopool index?</summary><p>Your code, your documents and your Claude Code and Codex sessions, on your Mac. In Settings → Sources, you choose the document folders, the repos, where to find git repos, and other folders of agent sessions. A large repo is indexed only when an agent works in it, or when you add it. Settings → File Types sets which types memopool reads by content and which by name only. memopool reads images, video and audio by content only for the files that you use.</p></details>
-    <details><summary>Does anything leave my Mac?</summary><p>Your files, code and sessions do not. Indexing and search run on your Mac. memopool downloads the parts of its model from Hugging Face. memopool is a tool that your own agent uses. If you use a cloud agent with memopool, what that agent reads goes to its provider.</p></details>
-    <details><summary>Do I need an AI model?</summary><p>You do not need a text model. memopool has one model, EmbeddingGemma, for the embeddings, and it runs on your Mac. The agent that you already use reads the results and writes the answers.</p></details>
-    <details><summary>How do I get my agent to use it instead of grep?</summary><p><code>memopool install</code> adds the MCP server and three skills to Claude Code and Codex. The <code>memopool-search</code> skill tells the agent when a search is better than grep. The memory block in <code>~/.claude/CLAUDE.md</code> tells Claude Code to call <code>memory</code> at the start of a task and to save with <code>remember</code>.</p></details>
-    <details><summary>Which agents does it work with?</summary><p><code>memopool install</code> sets up Claude Code and Codex, and memopool indexes the sessions of both. Another MCP client can run <code>memopool mcp</code>, which serves the same tools over stdio.</p></details>
+    <details><summary>What does pond index?</summary><p>Your code, your documents and your Claude Code and Codex sessions, on your Mac. In Settings → Sources, you choose the document folders, the repos, where to find git repos, and other folders of agent sessions. A large repo is indexed only when an agent works in it, or when you add it. Settings → File Types sets which types pond reads by content and which by name only. pond reads images, video and audio by content only for the files that you use.</p></details>
+    <details><summary>Does anything leave my Mac?</summary><p>Your files, code and sessions do not. Indexing and search run on your Mac. pond downloads the parts of its model from Hugging Face. pond is a tool that your own agent uses. If you use a cloud agent with pond, what that agent reads goes to its provider.</p></details>
+    <details><summary>Do I need an AI model?</summary><p>You do not need a text model. pond has one model, EmbeddingGemma, for the embeddings, and it runs on your Mac. The agent that you already use reads the results and writes the answers.</p></details>
+    <details><summary>How do I get my agent to use it instead of grep?</summary><p><code>pondwiki install</code> adds the MCP server and three skills to Claude Code and Codex. The <code>pondwiki-search</code> skill tells the agent when a search is better than grep. The memory block in <code>~/.claude/CLAUDE.md</code> tells Claude Code to call <code>memory</code> at the start of a task and to save with <code>remember</code>.</p></details>
+    <details><summary>Which agents does it work with?</summary><p><code>pondwiki install</code> sets up Claude Code and Codex, and pond indexes the sessions of both. Another MCP client can run <code>pondwiki mcp</code>, which serves the same tools over stdio.</p></details>
     <details><summary>Which Macs does it run on?</summary><p>A Mac with Apple silicon and macOS 26 or later.</p></details>
-    <details><summary>I installed from Memopool.dmg. How do I set up my agents?</summary><p>Open Settings → General in the menu bar item, and click “Install for Claude Code and Codex…”. This does the same as <code>memopool install</code>.</p></details>
-    <details><summary>What changed from version 0.21?</summary><p>Version 0.22 is a new app in Rust. It keeps search, thoughts and memory. It removes the other parts of 0.21, its text model and its app window. For the same first index of one repo, 0.22 used about 1/7 of the Energy Impact of 0.21, and almost none when idle. These numbers come from one run on one Mac, and they are not verified energy numbers. The method is in <a href="https://github.com/TedHaley/memopool/blob/main/BASELINE.md">BASELINE.md</a>.</p></details>
-    <details><summary>How do I remove it?</summary><p><code>memopool uninstall</code> removes what <code>memopool install</code> added. <code>memopool uninstall --purge</code> also removes the index.</p></details>
-    <details><summary>Is it free?</summary><p>Yes. memopool is free and open source under the MIT license. The code is on <a href="https://github.com/TedHaley/memopool">GitHub</a>.</p></details>
+    <details><summary>I installed from Pond.dmg. How do I set up my agents?</summary><p>Open Settings → General in the menu bar item, and click “Install for Claude Code and Codex…”. This does the same as <code>pondwiki install</code>.</p></details>
+    <details><summary>What changed from version 0.21?</summary><p>Version 0.22 is a new app in Rust. It keeps search, thoughts and memory. It removes the other parts of 0.21, its text model and its app window. For the same first index of one repo, 0.22 used about 1/7 of the Energy Impact of 0.21, and almost none when idle. These numbers come from one run on one Mac, and they are not verified energy numbers. The method is in <a href="https://github.com/TedHaley/pondwiki/blob/main/BASELINE.md">BASELINE.md</a>.</p></details>
+    <details><summary>How do I remove it?</summary><p><code>pondwiki uninstall</code> removes what <code>pondwiki install</code> added. <code>pondwiki uninstall --purge</code> also removes the index.</p></details>
+    <details><summary>Is it free?</summary><p>Yes. pond is free and open source under the MIT license. The code is on <a href="https://github.com/TedHaley/pondwiki">GitHub</a>.</p></details>
   </div>
 </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>memopool · made by <a href="https://tedhaley.ca">Ted Haley</a> · MIT license</span>
-    <nav><a href="https://github.com/TedHaley/memopool">GitHub</a><a href="https://github.com/TedHaley/memopool/releases">Releases</a><a href="/docs/">Docs</a><a href="https://github.com/TedHaley/memopool/issues/new/choose">Feedback</a></nav>
+    <span>pond.wiki · made by <a href="https://tedhaley.ca">Ted Haley</a> · MIT license</span>
+    <nav><a href="https://github.com/TedHaley/pondwiki">GitHub</a><a href="https://github.com/TedHaley/pondwiki/releases">Releases</a><a href="/docs/">Docs</a><a href="https://github.com/TedHaley/pondwiki/issues/new/choose">Feedback</a></nav>
   </div>
 </footer>
 
@@ -1118,7 +1118,7 @@ document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', asyn
 }));
 
 // the version of the latest release, from GitHub
-fetch('https://api.github.com/repos/TedHaley/memopool/releases/latest').then(r => r.ok ? r.json() : null).then(j => {
+fetch('https://api.github.com/repos/TedHaley/pondwiki/releases/latest').then(r => r.ok ? r.json() : null).then(j => {
   if (j && j.tag_name) document.getElementById('relver').textContent = 'Version ' + j.tag_name.replace(/^v/, '') + ' · ';
 }).catch(() => {});
 </script>

@@ -1,7 +1,7 @@
 //! The measured eval of the memory ranker (spec 13.2, evals A, B, D, E): a dump of every memory's raw scores for
 //! each query of a labelled set, which a script then sweeps offline. Runs only by hand, on a copy of the data:
 //!
-//! MEMOPOOL_DATA=<copy of ~/.memopool> MEMOPOOL_EVAL_IN=<queries.jsonl> MEMOPOOL_EVAL_OUT=<scores.jsonl> \
+//! PONDWIKI_DATA=<copy of ~/.pondwiki> PONDWIKI_EVAL_IN=<queries.jsonl> PONDWIKI_EVAL_OUT=<scores.jsonl> \
 //!   cargo test --release -- --ignored memeval::dump --nocapture
 //!
 //! Each input line: `{"qid", "kind": "hook"|"tool"|"dup", "cwd"?, "folder"?, "text"}`. A hook query is embedded as
@@ -22,9 +22,9 @@ use serde_json::{Value, json};
 #[ignore]
 fn dump() {
     let (Some(inp), Some(out)) = (store::env_str("EVAL_IN"), store::env_str("EVAL_OUT")) else {
-        panic!("set MEMOPOOL_DATA, MEMOPOOL_EVAL_IN and MEMOPOOL_EVAL_OUT");
+        panic!("set PONDWIKI_DATA, PONDWIKI_EVAL_IN and PONDWIKI_EVAL_OUT");
     };
-    assert!(store::env("DATA").is_some(), "MEMOPOOL_DATA must name a copy of the data");
+    assert!(store::env("DATA").is_some(), "PONDWIKI_DATA must name a copy of the data");
     let e = crate::engine::Engine::open().expect("engine");
     e.gemma.model().expect("model");
     let ix = &e.ix;

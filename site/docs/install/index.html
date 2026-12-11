@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Install memopool on a Mac: the MCP server for Claude Code and Codex</title>
-<meta name="description" content="Install memopool with one command on a Mac with Apple silicon and macOS 26. What memopool install changes, how to update, and how to uninstall.">
+<title>Install pond on a Mac: the MCP server for Claude Code and Codex</title>
+<meta name="description" content="Install pond with one command on a Mac with Apple silicon and macOS 26. What pondwiki install changes, how to update, and how to uninstall.">
 <link rel="canonical" href="https://pensieve.tools/docs/install/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="memopool">
-<meta property="og:title" content="Install memopool on a Mac: the MCP server for Claude Code and Codex">
-<meta property="og:description" content="Install memopool with one command on a Mac with Apple silicon and macOS 26. What memopool install changes, how to update, and how to uninstall.">
+<meta property="og:site_name" content="pond.wiki">
+<meta property="og:title" content="Install pond on a Mac: the MCP server for Claude Code and Codex">
+<meta property="og:description" content="Install pond with one command on a Mac with Apple silicon and macOS 26. What pondwiki install changes, how to update, and how to uninstall.">
 <meta property="og:url" content="https://pensieve.tools/docs/install/">
 <meta property="og:image" content="https://pensieve.tools/og.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/docs/docs.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Install memopool","description":"Install memopool with one command on a Mac with Apple silicon and macOS 26. What memopool install changes, how to update, and how to uninstall.","url":"https://pensieve.tools/docs/install/","isPartOf":{"@type":"WebSite","name":"memopool","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"memopool","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Install pond","description":"Install pond with one command on a Mac with Apple silicon and macOS 26. What pondwiki install changes, how to update, and how to uninstall.","url":"https://pensieve.tools/docs/install/","isPartOf":{"@type":"WebSite","name":"pond.wiki","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"pond.wiki","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -29,9 +29,9 @@
   <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
 </svg>
 <header class="top">
-  <a class="brand" href="/" aria-label="memopool home"><svg aria-hidden="true"><use href="#mark"/></svg>memopool <span>Docs</span></a>
+  <a class="brand" href="/" aria-label="pond.wiki home"><svg aria-hidden="true"><use href="#mark"/></svg>pond.wiki <span>Docs</span></a>
   <nav aria-label="Site">
-    <a class="chip gh" href="https://github.com/TedHaley/memopool"><svg aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a>
+    <a class="chip gh" href="https://github.com/TedHaley/pondwiki"><svg aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a>
     <a class="chip solid" href="/docs/install/">Install</a>
   </nav>
 </header>
@@ -39,8 +39,8 @@
 <details class="side" open id="docnav"><summary>Docs menu</summary><nav aria-label="Docs"><h2>Start</h2><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/install/" aria-current="page">Install</a></li><li><a href="/docs/faq/">FAQ</a></li></ul><h2>Agents</h2><ul><li><a href="/docs/agents/">Agents</a></li></ul><h2>Reference</h2><ul><li><a href="/docs/mcp-tools/">MCP tools</a></li><li><a href="/docs/thoughts/">Thoughts</a></li><li><a href="/docs/memory/">Memory</a></li></ul><h2>Evidence</h2><ul><li><a href="/docs/benchmark/">Benchmark</a></li><li><a href="/docs/privacy/">Privacy and data</a></li></ul></nav></details>
 <main>
 <p class="crumb">Docs</p>
-<h1>Install memopool</h1>
-<p class="lede">This page tells you how to install, update and uninstall memopool, and what install changes on your Mac.</p>
+<h1>Install pond</h1>
+<p class="lede">This page tells you how to install, update and uninstall pond, and what install changes on your Mac.</p>
 <h2 id="requirements">Requirements</h2>
 <ul>
   <li>A Mac with Apple silicon.</li>
@@ -56,15 +56,15 @@
 <pre><code>curl -fsSL https://pensieve.tools/install.sh | sh</code></pre></li>
   <li>Restart each Claude Code or Codex session that is open. An agent loads its MCP servers when it starts.</li>
 </ol>
-<p>The script downloads the latest <code>Memopool.dmg</code> from GitHub Releases. It copies the app to
-<code>~/Applications</code>, then runs <code>memopool install</code> from the app. At the end, it opens the app.</p>
-<div class="tbl"><table><thead><tr><th>Variable</th><th>What it does</th></tr></thead><tbody><tr><td><code>MEMOPOOL_REF=v0.22.0</code></td><td>Installs that release, not the latest.</td></tr><tr><td><code>MEMOPOOL_APP=/path/Memopool.app</code></td><td>Puts the app at that path.</td></tr><tr><td><code>MEMOPOOL_NO_START=1</code></td><td>Does not open the app at the end.</td></tr></tbody></table></div>
+<p>The script downloads the latest <code>Pond.dmg</code> from GitHub Releases. It copies the app to
+<code>~/Applications</code>, then runs <code>pondwiki install</code> from the app. At the end, it opens the app.</p>
+<div class="tbl"><table><thead><tr><th>Variable</th><th>What it does</th></tr></thead><tbody><tr><td><code>PONDWIKI_REF=v0.22.0</code></td><td>Installs that release, not the latest.</td></tr><tr><td><code>PONDWIKI_APP=/path/Pond.app</code></td><td>Puts the app at that path.</td></tr><tr><td><code>PONDWIKI_NO_START=1</code></td><td>Does not open the app at the end.</td></tr></tbody></table></div>
 
 <h3 id="dmg">With the disk image</h3>
 <ol>
-  <li>Download <code>Memopool.dmg</code> from <a href="https://github.com/TedHaley/memopool/releases/latest">GitHub Releases</a>.</li>
-  <li>Open it, and drag Memopool.app to Applications.</li>
-  <li>Open Memopool.app. Its item shows in the menu bar.</li>
+  <li>Download <code>Pond.dmg</code> from <a href="https://github.com/TedHaley/pondwiki/releases/latest">GitHub Releases</a>.</li>
+  <li>Open it, and drag Pond.app to Applications.</li>
+  <li>Open Pond.app. Its item shows in the menu bar.</li>
   <li>Click the menu bar item, then click <strong>Settings…</strong>.</li>
   <li>On the General tab, click <strong>Install for Claude Code and Codex…</strong>, then click <strong>Continue</strong>.</li>
 </ol>
@@ -72,57 +72,57 @@
 <h3 id="source">From source</h3>
 <p>You need Rust and the Swift command-line tools. Xcode is not necessary.</p>
 <pre><code>cargo build --release
-sh mac/build.sh                    <span class="c"># builds mac/build/Memopool.app</span>
-target/release/memopool install</code></pre>
+sh mac/build.sh                    <span class="c"># builds mac/build/Pond.app</span>
+target/release/pondwiki install</code></pre>
 
-<h2 id="what-install-does">What <code>memopool install</code> changes</h2>
-<div class="tbl"><table><thead><tr><th>Change</th><th>Where</th></tr></thead><tbody><tr><td>Copies the program</td><td><code>~/.memopool/bin/memopool</code>. The LaunchAgent and the agents run this copy.</td></tr><tr><td>Adds a LaunchAgent that starts the daemon at login</td><td><code>~/Library/LaunchAgents/ai.memopool.plist</code></td></tr><tr><td>Adds the MCP server for Claude Code</td><td><code>~/.claude.json</code>, through <code>claude mcp add --scope user</code></td></tr><tr><td>Adds the MCP server for Codex</td><td><code>~/.codex/config.toml</code>, between <code># memopool:start</code> and <code># memopool:end</code></td></tr><tr><td>Adds the three skills</td><td><code>~/.agents/skills</code>, with links in <code>~/.claude/skills</code> and <code>~/.codex/skills</code></td></tr><tr><td>Adds a memory block</td><td><code>~/.claude/CLAUDE.md</code>, between <code>&lt;!-- memopool:memory:start --&gt;</code> markers</td></tr><tr><td>Adds the prompt hook in shadow mode</td><td><code>UserPromptSubmit</code> in <code>~/.claude/settings.json</code></td></tr></tbody></table></div>
+<h2 id="what-install-does">What <code>pondwiki install</code> changes</h2>
+<div class="tbl"><table><thead><tr><th>Change</th><th>Where</th></tr></thead><tbody><tr><td>Copies the program</td><td><code>~/.pondwiki/bin/pondwiki</code>. The LaunchAgent and the agents run this copy.</td></tr><tr><td>Adds a LaunchAgent that starts the daemon at login</td><td><code>~/Library/LaunchAgents/wiki.pond.plist</code></td></tr><tr><td>Adds the MCP server for Claude Code</td><td><code>~/.claude.json</code>, through <code>claude mcp add --scope user</code></td></tr><tr><td>Adds the MCP server for Codex</td><td><code>~/.codex/config.toml</code>, between <code># pondwiki:start</code> and <code># pondwiki:end</code></td></tr><tr><td>Adds the three skills</td><td><code>~/.agents/skills</code>, with links in <code>~/.claude/skills</code> and <code>~/.codex/skills</code></td></tr><tr><td>Adds a memory block</td><td><code>~/.claude/CLAUDE.md</code>, between <code>&lt;!-- pondwiki:memory:start --&gt;</code> markers</td></tr><tr><td>Adds the prompt hook in shadow mode</td><td><code>UserPromptSubmit</code> in <code>~/.claude/settings.json</code></td></tr></tbody></table></div>
 <ul>
   <li>Install skips an agent that is not installed.</li>
-  <li>Install does not change an MCP server or a skill named <code>memopool</code> that it did not add. It stops with an error that tells you what to remove.</li>
-  <li>Before install changes a file in <code>~/.claude</code>, it keeps a copy in <code>~/.memopool/backup</code>. It keeps the 5 newest copies of each file.</li>
+  <li>Install does not change an MCP server or a skill named <code>pondwiki</code> that it did not add. It stops with an error that tells you what to remove.</li>
+  <li>Before install changes a file in <code>~/.claude</code>, it keeps a copy in <code>~/.pondwiki/backup</code>. It keeps the 5 newest copies of each file.</li>
   <li>Install does not change <code>settings.json</code> if the file is not in the 2-space JSON layout that Claude Code writes.</li>
   <li>The prompt hook starts in shadow mode. It finds memories and logs them, but it shows nothing. See <a href="/docs/memory/#prompt-hook">The prompt hook</a>.</li>
-  <li>Install leaves Claude Code auto memory (<code>autoMemoryEnabled</code>) on. <code>memopool install --memory</code> turns it off, but only after all its checks pass. See <a href="/docs/memory/#auto-memory">Auto memory</a>.</li>
+  <li>Install leaves Claude Code auto memory (<code>autoMemoryEnabled</code>) on. <code>pondwiki install --memory</code> turns it off, but only after all its checks pass. See <a href="/docs/memory/#auto-memory">Auto memory</a>.</li>
 </ul>
 <p>Indexing starts at once. The daemon first downloads the text part of the model. To see the progress, run:</p>
-<pre><code>memopool status</code></pre>
-<div class="note"><p>Install does not add <code>~/.memopool/bin</code> to your <code>PATH</code>. To type
-<code>memopool</code> in a terminal, add the line <code>export PATH="$HOME/.memopool/bin:$PATH"</code> to
-<code>~/.zshrc</code>. Otherwise, type the full path <code>~/.memopool/bin/memopool</code>.</p></div>
+<pre><code>pondwiki status</code></pre>
+<div class="note"><p>Install does not add <code>~/.pondwiki/bin</code> to your <code>PATH</code>. To type
+<code>pondwiki</code> in a terminal, add the line <code>export PATH="$HOME/.pondwiki/bin:$PATH"</code> to
+<code>~/.zshrc</code>. Otherwise, type the full path <code>~/.pondwiki/bin/pondwiki</code>.</p></div>
 
 <h2 id="commands">Commands</h2>
-<div class="tbl"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>memopool install [--memory]</code></td><td>Adds the parts in the table above.</td></tr><tr><td><code>memopool status</code></td><td>Shows the daemon, the index, the model download, the prompt hook and auto memory.</td></tr><tr><td><code>memopool uninstall [--purge]</code></td><td>Removes what install added. <code>--purge</code> also removes the index.</td></tr><tr><td><code>memopool search &lt;query&gt;</code></td><td>Searches the index, as an agent does. Options: <code>--kind code|doc|session</code>, <code>--limit 8</code>.</td></tr><tr><td><code>memopool thoughts</code>, <code>open</code>, <code>recall</code>, <code>watch</code>, <code>name</code></td><td>Your work across sessions (see <a href="/docs/thoughts/#cli">Thoughts</a>).</td></tr><tr><td><code>memopool decisions &lt;topic&gt;</code></td><td>Earlier decisions about a topic. Options: <code>--limit 8</code>, <code>--since 2w</code>, <code>--project name</code>.</td></tr><tr><td><code>memopool memory restore &lt;id&gt;</code></td><td>Writes a forgotten memory file back (see <a href="/docs/memory/#forget">Forget and restore</a>).</td></tr><tr><td><code>memopool serve</code></td><td>Runs the daemon in this terminal. After install, launchd runs it.</td></tr><tr><td><code>memopool mcp</code></td><td>MCP over stdio, connected to the daemon. Agents run this command.</td></tr></tbody></table></div>
-<p>Each command takes <code>--port N</code> (or <code>MEMOPOOL_PORT</code>, default 8790) and <code>--data DIR</code>
-(or <code>MEMOPOOL_DATA</code>, default <code>~/.memopool</code>).</p>
+<div class="tbl"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>pondwiki install [--memory]</code></td><td>Adds the parts in the table above.</td></tr><tr><td><code>pondwiki status</code></td><td>Shows the daemon, the index, the model download, the prompt hook and auto memory.</td></tr><tr><td><code>pondwiki uninstall [--purge]</code></td><td>Removes what install added. <code>--purge</code> also removes the index.</td></tr><tr><td><code>pondwiki search &lt;query&gt;</code></td><td>Searches the index, as an agent does. Options: <code>--kind code|doc|session</code>, <code>--limit 8</code>.</td></tr><tr><td><code>pondwiki thoughts</code>, <code>open</code>, <code>recall</code>, <code>watch</code>, <code>name</code></td><td>Your work across sessions (see <a href="/docs/thoughts/#cli">Thoughts</a>).</td></tr><tr><td><code>pondwiki decisions &lt;topic&gt;</code></td><td>Earlier decisions about a topic. Options: <code>--limit 8</code>, <code>--since 2w</code>, <code>--project name</code>.</td></tr><tr><td><code>pondwiki memory restore &lt;id&gt;</code></td><td>Writes a forgotten memory file back (see <a href="/docs/memory/#forget">Forget and restore</a>).</td></tr><tr><td><code>pondwiki serve</code></td><td>Runs the daemon in this terminal. After install, launchd runs it.</td></tr><tr><td><code>pondwiki mcp</code></td><td>MCP over stdio, connected to the daemon. Agents run this command.</td></tr></tbody></table></div>
+<p>Each command takes <code>--port N</code> (or <code>PONDWIKI_PORT</code>, default 8790) and <code>--data DIR</code>
+(or <code>PONDWIKI_DATA</code>, default <code>~/.pondwiki</code>).</p>
 
 <h2 id="update">Update</h2>
-<p>memopool does not look for updates. To update, run the install script again:</p>
+<p>pond does not look for updates. To update, run the install script again:</p>
 <pre><code>curl -fsSL https://pensieve.tools/install.sh | sh</code></pre>
-<p>The script quits the app, replaces it, and runs <code>memopool install</code> again. Install copies the new
+<p>The script quits the app, replaces it, and runs <code>pondwiki install</code> again. Install copies the new
 program and starts the daemon again. If you use the disk image, drag the new app to Applications. Then click
 <strong>Install for Claude Code and Codex…</strong> again.</p>
 
 <h3 id="from-pensieve">Update from pensieve</h3>
-<p>memopool was named pensieve before. When <code>memopool install</code> finds the old install, it:</p>
+<p>pond was named pensieve before. When <code>pondwiki install</code> finds the old install, it:</p>
 <ul>
   <li>Stops the old daemon and removes its LaunchAgent (<code>tools.pensieve</code>).</li>
-  <li>Moves <code>~/.pensieve</code> to <code>~/.memopool</code>. It does not copy or delete data. A link
-  <code>~/.pensieve</code> → <code>~/.memopool</code> stays until the next release.</li>
+  <li>Moves <code>~/.pensieve</code> to <code>~/.pondwiki</code>. It does not copy or delete data. A link
+  <code>~/.pensieve</code> → <code>~/.pondwiki</code> stays until the next release.</li>
   <li>Replaces the <code>pensieve</code> MCP server, skills, memory block and prompt hook with the
-  <code>memopool</code> ones. It removes only what the old install added.</li>
-  <li>Puts a <code>pensieve</code> link to the new program in <code>~/.memopool/bin</code> until the next
+  <code>pondwiki</code> ones. It removes only what the old install added.</li>
+  <li>Puts a <code>pensieve</code> link to the new program in <code>~/.pondwiki/bin</code> until the next
   release.</li>
 </ul>
 <p><code>pensieve://</code> links and the <code>PENSIEVE_*</code> variables still work. Restart each agent session
-that is open, so that it loads the <code>memopool</code> MCP server.</p>
+that is open, so that it loads the <code>pondwiki</code> MCP server.</p>
 
 <h2 id="uninstall">Uninstall</h2>
 <ol>
   <li>Remove what install added:
-<pre><code>memopool uninstall           <span class="c"># the index stays in ~/.memopool</span>
-memopool uninstall --purge   <span class="c"># also removes ~/.memopool</span></code></pre></li>
-  <li>Remove <code>Memopool.app</code> from <code>~/Applications</code> or <code>/Applications</code>.</li>
+<pre><code>pondwiki uninstall           <span class="c"># the index stays in ~/.pondwiki</span>
+pondwiki uninstall --purge   <span class="c"># also removes ~/.pondwiki</span></code></pre></li>
+  <li>Remove <code>Pond.app</code> from <code>~/Applications</code> or <code>/Applications</code>.</li>
 </ol>
 <p>Uninstall removes the prompt hook, the memory block, the skills, the MCP servers and the LaunchAgent. If
 <code>install --memory</code> turned auto memory off, uninstall puts back the earlier value. Uninstall does not
@@ -131,13 +131,13 @@ remove your memory files. It does not remove the model, which is in the Hugging 
 <p>You can also click <strong>Uninstall…</strong> on the General tab of the settings window. This keeps the
 index.</p>
 <nav class="pager" aria-label="Pages"><a class="prev" href="/docs/"><small>Previous</small>Overview</a><a class="next" href="/docs/agents/"><small>Next</small>Agents</a></nav>
-<p class="edit">Something wrong or missing? <a href="https://github.com/TedHaley/memopool/issues/new/choose">Tell us on GitHub</a>.</p>
+<p class="edit">Something wrong or missing? <a href="https://github.com/TedHaley/pondwiki/issues/new/choose">Tell us on GitHub</a>.</p>
 </main>
 </div>
 <footer>
   <div class="in">
-    <span>memopool · made by <a href="https://tedhaley.ca">Ted Haley</a> · MIT license</span>
-    <nav><a href="/">Home</a><a href="/docs/">Docs</a><a href="https://github.com/TedHaley/memopool">GitHub</a><a href="https://github.com/TedHaley/memopool/releases">Releases</a><a href="https://github.com/TedHaley/memopool/issues/new/choose">Feedback</a></nav>
+    <span>pond.wiki · made by <a href="https://tedhaley.ca">Ted Haley</a> · MIT license</span>
+    <nav><a href="/">Home</a><a href="/docs/">Docs</a><a href="https://github.com/TedHaley/pondwiki">GitHub</a><a href="https://github.com/TedHaley/pondwiki/releases">Releases</a><a href="https://github.com/TedHaley/pondwiki/issues/new/choose">Feedback</a></nav>
   </div>
 </footer>
 <script>

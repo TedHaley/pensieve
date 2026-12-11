@@ -1381,20 +1381,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "memopool"
-version = "0.22.0"
-dependencies = [
- "chrono",
- "embed",
- "index",
- "libc",
- "regex",
- "serde",
- "serde_json",
- "store",
-]
-
-[[package]]
 name = "minimal-lexical"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1785,6 +1771,20 @@ name = "pom"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "60f6ce597ecdcc9a098e7fddacb1065093a3d66446fa16c675e7e71d1b5c28e6"
+
+[[package]]
+name = "pondwiki"
+version = "0.22.0"
+dependencies = [
+ "chrono",
+ "embed",
+ "index",
+ "libc",
+ "regex",
+ "serde",
+ "serde_json",
+ "store",
+]
 
 [[package]]
 name = "postscript"

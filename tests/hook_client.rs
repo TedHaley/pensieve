@@ -1,4 +1,4 @@
-//! Spec test 12: `memopool hook prompt` against servers that fail in each way. It must exit 0 every time, print
+//! Spec test 12: `pondwiki hook prompt` against servers that fail in each way. It must exit 0 every time, print
 //! nothing except for a valid answer, stay under 130 ms of wall time, and send no request for a prompt it skips.
 
 use std::io::{Read, Write};
@@ -8,7 +8,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
-const VALID: &str = r#"{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"memopool memories that may apply:\n- x (feedback, 2026-12-01): rule ~/.claude/projects/-a/memory/x.md"}}"#;
+const VALID: &str = r#"{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"pond memories that may apply:\n- x (feedback, 2026-12-01): rule ~/.claude/projects/-a/memory/x.md"}}"#;
 
 #[derive(Clone, Copy)]
 enum Answer {
@@ -77,10 +77,10 @@ fn closed_port() -> u16 {
 /// Run the hook with `stdin` against `port`: (exit code, stdout, wall time).
 fn hook(port: u16, stdin: &[u8]) -> (Option<i32>, String, Duration) {
     let t = Instant::now();
-    let mut child = Command::new(env!("CARGO_BIN_EXE_memopool"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_pondwiki"))
         .args(["hook", "prompt", "--port", &port.to_string()])
-        .env_remove("MEMOPOOL_HOOK")
-        .env_remove("MEMOPOOL_HOOK_DEBUG")
+        .env_remove("PONDWIKI_HOOK")
+        .env_remove("PONDWIKI_HOOK_DEBUG")
         .env_remove("PENSIEVE_HOOK")
         .env_remove("PENSIEVE_HOOK_DEBUG")
         .stdin(Stdio::piped())
@@ -157,10 +157,10 @@ fn the_hook_client_is_silent_fast_and_exits_0_on_every_failure() {
     assert_eq!((code, out.as_str()), (Some(0), VALID));
     assert_eq!(counting.prompt_chars.load(Ordering::SeqCst), 2000);
 
-    // MEMOPOOL_HOOK=0: nothing, no request
+    // PONDWIKI_HOOK=0: nothing, no request
     let before = counting.requests.load(Ordering::SeqCst);
-    let mut child = Command::new(env!("CARGO_BIN_EXE_memopool")).args(["hook", "prompt", "--port", &counting.port.to_string()])
-        .env("MEMOPOOL_HOOK", "0").stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    let mut child = Command::new(env!("CARGO_BIN_EXE_pondwiki")).args(["hook", "prompt", "--port", &counting.port.to_string()])
+        .env("PONDWIKI_HOOK", "0").stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
     child.stdin.take().unwrap().write_all(&input(PROMPT)).unwrap();
     let out = child.wait_with_output().unwrap();
     assert!(out.status.success() && out.stdout.is_empty());
@@ -168,7 +168,7 @@ fn the_hook_client_is_silent_fast_and_exits_0_on_every_failure() {
 
     // another hook event, or none: exit 0, nothing
     for args in [&["hook"][..], &["hook", "session-start"]] {
-        let out = Command::new(env!("CARGO_BIN_EXE_memopool")).args(args).stdin(Stdio::null()).output().unwrap();
+        let out = Command::new(env!("CARGO_BIN_EXE_pondwiki")).args(args).stdin(Stdio::null()).output().unwrap();
         assert!(out.status.success() && out.stdout.is_empty(), "{args:?}");
     }
 }

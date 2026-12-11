@@ -116,7 +116,7 @@ impl Gemma {
         if let Some(m) = self.loaded() {
             m.set_bulk_call_tokens(bulk_call_tokens_for(mode));
         }
-        // the model on disk only (no download here); MEMOPOOL_NO_WARMUP: eval C (3) measures a start without it
+        // the model on disk only (no download here); PONDWIKI_NO_WARMUP: eval C (3) measures a start without it
         if mode != crate::hook::HookMode::Off && embed::files::part_here(MODEL, Part::Text)
             && store::env("NO_WARMUP").is_none() && !self.warmed.swap(true, Ordering::SeqCst) {
             let g = self.clone();
@@ -132,7 +132,7 @@ impl Gemma {
         if self.model().is_err() {
             return;
         }
-        let words = "memopool memory hook warm up query about code reviews and repos ";
+        let words = "pond memory hook warm up query about code reviews and repos ";
         for (text, cap) in [(words.repeat(2), 64), (words.repeat(12), crate::hook::HOOK_QUERY_TOKENS)] {
             let _ = self.embed_query_capped(&text, cap, Duration::from_secs(30));
         }
@@ -287,7 +287,7 @@ pub fn config() -> Config {
     Config::new(Value::Object(settings::load()), store::home())
 }
 
-/// Background indexing is on unless MEMOPOOL_NO_INDEX is set (route diffs against a copy of an index).
+/// Background indexing is on unless PONDWIKI_NO_INDEX is set (route diffs against a copy of an index).
 fn indexing_allowed() -> bool {
     store::env("NO_INDEX").is_none()
 }
