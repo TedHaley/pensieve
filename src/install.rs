@@ -7,25 +7,25 @@ use std::process::Command;
 use regex::Regex;
 use serde_json::{Value, json};
 
-const LABEL: &str = "ai.memowees";
-const SERVER: &str = "memowees";
+const LABEL: &str = "ai.memopool";
+const SERVER: &str = "memopool";
 const SKILLS: [(&str, &str); 3] = [
-    ("memowees-search", include_str!("../static/integrations/skills/memowees-search/SKILL.md")),
-    ("memowees-thoughts", include_str!("../static/integrations/skills/memowees-thoughts/SKILL.md")),
-    ("memowees-memory", include_str!("../static/integrations/skills/memowees-memory/SKILL.md")),
+    ("memopool-search", include_str!("../static/integrations/skills/memopool-search/SKILL.md")),
+    ("memopool-thoughts", include_str!("../static/integrations/skills/memopool-thoughts/SKILL.md")),
+    ("memopool-memory", include_str!("../static/integrations/skills/memopool-memory/SKILL.md")),
 ];
-const MD_START: &str = "<!-- memowees:memory:start -->";
-const MD_END: &str = "<!-- memowees:memory:end -->";
+const MD_START: &str = "<!-- memopool:memory:start -->";
+const MD_END: &str = "<!-- memopool:memory:end -->";
 /// Backups of each file that install changes in ~/.claude, kept per file name.
 const BACKUPS_KEPT: usize = 5;
 /// The hook's timeout in Claude Code's settings, in seconds: a backstop only, the client's own deadline is 120 ms.
 const HOOK_TIMEOUT_S: u64 = 1;
-/// A file in each folder that memowees made, so that uninstall removes only its own folders.
-const MARK: &str = ".memowees";
-const TOML_START: &str = "# memowees:start";
-const TOML_END: &str = "# memowees:end";
+/// A file in each folder that memopool made, so that uninstall removes only its own folders.
+const MARK: &str = ".memopool";
+const TOML_START: &str = "# memopool:start";
+const TOML_END: &str = "# memopool:end";
 
-// The names before the rename to memowees. Install and uninstall find and replace what install made under them.
+// The names before the rename to memopool. Install and uninstall find and replace what install made under them.
 const LEGACY_LABEL: &str = "tools.pensieve";
 const LEGACY_SERVER: &str = "pensieve";
 const LEGACY_SKILLS: [&str; 3] = ["pensieve-search", "pensieve-thoughts", "pensieve-memory"];
@@ -52,16 +52,16 @@ fn legacy_plist_path() -> PathBuf {
 /// Install keeps its own copy of the program, so that `cargo clean` or a moved download does not break the
 /// LaunchAgent or the agents' MCP entries.
 fn installed_exe() -> PathBuf {
-    store::data_dir().join("bin/memowees")
+    store::data_dir().join("bin/memopool")
 }
 
 fn legacy_installed_exe() -> PathBuf {
     home().join(store::LEGACY_DATA_DIR).join("bin").join(LEGACY_EXE_NAME)
 }
 
-/// The old program path for an installed program path `<home>/.memowees/bin/memowees`, else None.
+/// The old program path for an installed program path `<home>/.memopool/bin/memopool`, else None.
 fn legacy_exe_of(exe: &str) -> Option<String> {
-    exe.strip_suffix(&format!("{}/bin/memowees", store::DATA_DIR))
+    exe.strip_suffix(&format!("{}/bin/memopool", store::DATA_DIR))
         .map(|home| format!("{home}{}/bin/{LEGACY_EXE_NAME}", store::LEGACY_DATA_DIR))
 }
 
@@ -70,7 +70,7 @@ fn exe() -> String {
     if p.is_file() {
         return p.to_string_lossy().to_string();
     }
-    std::env::current_exe().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|_| "memowees".into())
+    std::env::current_exe().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|_| "memopool".into())
 }
 
 /// Copy through a temporary name, so that a daemon that runs the old copy never sees a half-written file.
@@ -87,9 +87,9 @@ fn copy_exe() -> Result<String, String> {
     Ok(format!("{}{alias}", to.display()))
 }
 
-/// A link `pensieve` -> `memowees` next to the program, for one release after the rename, so that a PATH or a
+/// A link `pensieve` -> `memopool` next to the program, for one release after the rename, so that a PATH or a
 /// script that names the old program keeps working. It replaces the old program file of before the rename, and the
-/// old media helper goes too (install writes memowees-media).
+/// old media helper goes too (install writes memopool-media).
 fn old_name_link(exe: &Path) -> Result<String, String> {
     let dir = exe.parent().ok_or("no folder")?;
     let link = dir.join(LEGACY_EXE_NAME);
@@ -112,7 +112,7 @@ fn launchd_allowed() -> bool {
     store::env("NO_LAUNCHD").is_none()
 }
 
-/// Stop and remove the LaunchAgent of before the rename (tools.pensieve), then move ~/.pensieve to ~/.memowees and
+/// Stop and remove the LaunchAgent of before the rename (tools.pensieve), then move ~/.pensieve to ~/.memopool and
 /// leave a link at the old path. The old daemon must stop first: it holds the index open.
 fn migrate() -> Result<String, String> {
     let mut done = Vec::new();
@@ -190,7 +190,7 @@ fn write(f: &Path, text: &str) -> Result<(), String> {
     if let Some(d) = f.parent() {
         std::fs::create_dir_all(d).map_err(|e| e.to_string())?;
     }
-    let tmp = f.with_extension("memowees-tmp");
+    let tmp = f.with_extension("memopool-tmp");
     std::fs::write(&tmp, text).map_err(|e| e.to_string())?;
     std::fs::rename(&tmp, f).map_err(|e| e.to_string())
 }
@@ -225,8 +225,8 @@ fn launch_agent(port: u16, on: bool) -> Result<(), String> {
     Ok(())
 }
 
-/// Claude Code, through its CLI, which owns ~/.claude.json. A server named memowees that runs another program
-/// stays: memowees does not change what it did not add.
+/// Claude Code, through its CLI, which owns ~/.claude.json. A server named memopool that runs another program
+/// stays: memopool does not change what it did not add.
 fn claude_mcp(on: bool) -> Result<String, String> {
     let Some(claude) = which("claude") else { return Ok("Claude Code is not installed".into()) };
     let old = claude_mcp_legacy(&claude);
@@ -251,7 +251,7 @@ fn claude_mcp_server(claude: &str, on: bool) -> Result<&'static str, String> {
     let have = run(&claude, &["mcp", "get", SERVER]).ok();
     let ours = have.as_deref().is_some_and(|t| t.contains(&exe()));
     if have.is_some() && !ours {
-        return Err(format!("Claude Code has an MCP server named {SERVER} that memowees did not add; remove it with `claude mcp remove --scope user {SERVER}` and run install again"));
+        return Err(format!("Claude Code has an MCP server named {SERVER} that memopool did not add; remove it with `claude mcp remove --scope user {SERVER}` and run install again"));
     }
     if on && !ours {
         run(&claude, &["mcp", "add", "--scope", "user", SERVER, "--", &exe(), "mcp"])?;
@@ -261,7 +261,7 @@ fn claude_mcp_server(claude: &str, on: bool) -> Result<&'static str, String> {
     Ok(if on { "added to Claude Code" } else { "removed from Claude Code" })
 }
 
-/// Codex reads ~/.codex/config.toml. memowees's block sits between two marker lines.
+/// Codex reads ~/.codex/config.toml. memopool's block sits between two marker lines.
 fn codex_mcp(on: bool) -> Result<&'static str, String> {
     let dir = home().join(".codex");
     if !dir.is_dir() {
@@ -287,7 +287,7 @@ fn codex_edit(text: &str, exe: &str, on: bool) -> Result<String, String> {
     let rest = rest.trim_matches('\n').to_string();
     let theirs = Regex::new(&format!(r"(?m)^\s*\[mcp_servers\.{SERVER}\]")).map_err(|e| e.to_string())?.is_match(&rest);
     if theirs {
-        return Err(format!("it has an MCP server named {SERVER} that memowees did not add"));
+        return Err(format!("it has an MCP server named {SERVER} that memopool did not add"));
     }
     let block = format!("{TOML_START}\n[mcp_servers.{SERVER}]\ncommand = {}\nargs = [\"mcp\"]\n{TOML_END}\n", json!(exe));
     Ok(if on { format!("{}{block}", if rest.is_empty() { String::new() } else { format!("{rest}\n\n") }) }
@@ -343,7 +343,7 @@ fn remove_legacy_skills(skills: &Path, link_dirs: &[PathBuf]) -> Vec<String> {
 fn skill(name: &str, text: &str, on: bool) -> Result<(), String> {
     let d = skills_dir().join(name);
     if d.exists() && !d.join(MARK).exists() {
-        return Err(format!("{} exists and memowees did not make it; leaving it alone", d.display()));
+        return Err(format!("{} exists and memopool did not make it; leaving it alone", d.display()));
     }
     for link in skill_links(name) {
         if link.is_symlink() {
@@ -360,7 +360,7 @@ fn skill(name: &str, text: &str, on: bool) -> Result<(), String> {
     }
     std::fs::create_dir_all(&d).map_err(|e| e.to_string())?;
     std::fs::write(d.join("SKILL.md"), text).map_err(|e| e.to_string())?;
-    std::fs::write(d.join(MARK), "memowees made this folder. `memowees uninstall` removes it.\n").map_err(|e| e.to_string())?;
+    std::fs::write(d.join(MARK), "memopool made this folder. `memopool uninstall` removes it.\n").map_err(|e| e.to_string())?;
     for link in skill_links(name) {
         if link.exists() {
             continue; // someone else's skill of the same name
@@ -424,7 +424,7 @@ fn write_checked(f: &Path, text: &str, before: Option<std::time::SystemTime>) ->
     if let Some(d) = f.parent() {
         std::fs::create_dir_all(d).map_err(|e| e.to_string())?;
     }
-    let tmp = f.with_extension("memowees-tmp");
+    let tmp = f.with_extension("memopool-tmp");
     let mut file = std::fs::File::create(&tmp).map_err(|e| e.to_string())?;
     file.write_all(text.as_bytes()).and_then(|_| file.sync_all()).map_err(|e| e.to_string())?;
     if let Ok(m) = std::fs::metadata(f) {
@@ -438,9 +438,9 @@ fn hook_handler(exe: &str, port: u16) -> Value {
     json!({"type": "command", "command": exe, "args": ["hook", "prompt", "--port", port.to_string()], "timeout": HOOK_TIMEOUT_S})
 }
 
-/// A handler that memowees added: it runs this exact program with `hook prompt`, in exec form or as the fallback
+/// A handler that memopool added: it runs this exact program with `hook prompt`, in exec form or as the fallback
 /// shell string that starts with the quoted program, or the same program at its path before the rename
-/// (~/.pensieve/bin/pensieve). A handler of another program named memowees is not ours.
+/// (~/.pensieve/bin/pensieve). A handler of another program named memopool is not ours.
 fn is_ours(h: &Value, exe: &str) -> bool {
     is_ours_exact(h, exe) || legacy_exe_of(exe).is_some_and(|old| is_ours_exact(h, &old))
 }
@@ -488,13 +488,13 @@ fn parse_settings(text: &str) -> Result<Value, String> {
     if text.trim().is_empty() {
         return Ok(json!({}));
     }
-    let v: Value = serde_json::from_str(text).map_err(|e| format!("settings.json is not valid JSON ({e}); memowees does not change it"))?;
+    let v: Value = serde_json::from_str(text).map_err(|e| format!("settings.json is not valid JSON ({e}); memopool does not change it"))?;
     if !v.is_object() {
-        return Err("settings.json is not a JSON object; memowees does not change it".into());
+        return Err("settings.json is not a JSON object; memopool does not change it".into());
     }
     if json_text(&v, text.ends_with('\n'))? != text {
         return Err("settings.json is not in the layout that Claude Code writes (2-space JSON), so a change would rewrite \
-                    lines that are not memowees's; memowees does not change it".into());
+                    lines that are not memopool's; memopool does not change it".into());
     }
     Ok(v)
 }
@@ -504,7 +504,7 @@ fn parse_settings(text: &str) -> Result<Value, String> {
 fn hook_edit(text: &str, exe: &str, port: u16, on: bool) -> Result<Option<String>, String> {
     let mut v = parse_settings(text)?;
     if v.get("hooks").is_some_and(|h| !h.is_object()) {
-        return Err("settings.json has a `hooks` value that is not an object; memowees does not change it".into());
+        return Err("settings.json has a `hooks` value that is not an object; memopool does not change it".into());
     }
     let mut removed_any = false;
     if let Some(events) = v.get_mut("hooks").and_then(Value::as_object_mut) {
@@ -540,7 +540,7 @@ fn hook_edit(text: &str, exe: &str, port: u16, on: bool) -> Result<Option<String
 }
 
 /// The hook entry's state in the settings text: on (ours, this port), stale (ours with another port, or a
-/// `memowees hook prompt` handler of another program), off.
+/// `memopool hook prompt` handler of another program), off.
 fn hook_state(text: &str, exe: &str, port: u16) -> &'static str {
     let Ok(v) = serde_json::from_str::<Value>(if text.trim().is_empty() { "{}" } else { text }) else { return "unreadable" };
     let hs = handlers(&v);
@@ -549,7 +549,7 @@ fn hook_state(text: &str, exe: &str, port: u16) -> &'static str {
     }
     let other = |h: &Value| {
         let args: Vec<&str> = h["args"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
-        h["command"].as_str().is_some_and(|c| ["memowees", LEGACY_EXE_NAME].iter()
+        h["command"].as_str().is_some_and(|c| ["memopool", LEGACY_EXE_NAME].iter()
             .any(|n| c.ends_with(&format!("/{n}")) || c.contains(&format!("/{n}' hook prompt"))))
             && (args.starts_with(&["hook", "prompt"]) || h["command"].as_str().is_some_and(|c| c.contains(" hook prompt ")))
     };
@@ -562,7 +562,7 @@ fn claude_hook_at(settings: &Path, backups: &Path, exe: &str, port: u16, on: boo
     }
     let before = mtime(settings);
     let text = match std::fs::read(settings) {
-        Ok(b) => String::from_utf8(b).map_err(|_| "settings.json is not UTF-8; memowees does not change it".to_string())?,
+        Ok(b) => String::from_utf8(b).map_err(|_| "settings.json is not UTF-8; memopool does not change it".to_string())?,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
         Err(e) => return Err(e.to_string()),
     };
@@ -601,38 +601,38 @@ fn claude_hook(on: bool, port: u16) -> Result<String, String> {
 /// The CLAUDE.md block (spec 12.1). Its first line says what is true now: auto memory on or off.
 fn md_block(auto_memory_off: bool) -> String {
     let first = if auto_memory_off {
-        "Claude auto memory is off. memowees keeps memories in ~/.claude/projects/*/memory."
+        "Claude auto memory is off. memopool keeps memories in ~/.claude/projects/*/memory."
     } else {
-        "memowees keeps memories in ~/.claude/projects/*/memory, the folders of Claude auto memory."
+        "memopool keeps memories in ~/.claude/projects/*/memory, the folders of Claude auto memory."
     };
     format!("{MD_START}
-## Memory (memowees)
+## Memory (memopool)
 {first}
-- At the start of a task in a repo, call the memowees `memory` tool with the topic (or with no arguments for this repo's list).
-- Cards titled \"memowees memories that may apply\" can come with a prompt. They are saved notes and can be stale. Read the file before you rely on details. Check PR and ticket state with gh.
+- At the start of a task in a repo, call the memopool `memory` tool with the topic (or with no arguments for this repo's list).
+- Cards titled \"memopool memories that may apply\" can come with a prompt. They are saved notes and can be stale. Read the file before you rely on details. Check PR and ticket state with gh.
 - Save with `remember`, not with Write, Edit or Bash. Save when the user corrects you or states a preference, confirms an approach, makes a decision, or gives a project fact or reference you will need again. Use absolute dates.
 - Do not save what the code or git history shows, details of only this conversation, or secrets.
 - If `remember` says a similar memory exists, update that one (pass its id). Use `forget` with a reason for a wrong memory.
 - When you stop or hand off work, call `record_state` with status, next step and blocker.
-- Details: skill memowees-memory.
+- Details: skill memopool-memory.
 {MD_END}")
 }
 
 /// The CLAUDE.md text with our block put in or replaced (Some) or taken out (None). Only the text between the
 /// markers changes; unbalanced or repeated markers are an error.
 fn md_edit(text: &str, block: Option<&str>) -> Result<String, String> {
-    // A block that install wrote before the rename to memowees has pensieve markers.
+    // A block that install wrote before the rename to memopool has pensieve markers.
     let renamed = text.replace(LEGACY_MD_START, MD_START).replace(LEGACY_MD_END, MD_END);
     let text = renamed.as_str();
     let (starts, ends) = (text.matches(MD_START).count(), text.matches(MD_END).count());
     if starts > 1 || ends > 1 || starts != ends {
-        return Err(format!("CLAUDE.md has {starts} `{MD_START}` and {ends} `{MD_END}` lines; fix them by hand, memowees does not change it"));
+        return Err(format!("CLAUDE.md has {starts} `{MD_START}` and {ends} `{MD_END}` lines; fix them by hand, memopool does not change it"));
     }
     if starts == 1 {
         let s = text.find(MD_START).expect("found");
         let e = text.find(MD_END).expect("found") + MD_END.len();
         if e < s + MD_START.len() {
-            return Err("CLAUDE.md has memowees's end marker before its start marker; memowees does not change it".into());
+            return Err("CLAUDE.md has memopool's end marker before its start marker; memopool does not change it".into());
         }
         return Ok(match block {
             Some(b) => format!("{}{b}{}", &text[..s], &text[e..]),
@@ -705,7 +705,7 @@ fn auto_memory_edit(text: &str, to: Option<bool>) -> Result<String, String> {
 }
 
 /// `install --memory` turns Claude auto memory off and records the value it had; uninstall puts that value back,
-/// only when memowees set it and it is still off.
+/// only when memopool set it and it is still off.
 fn auto_memory_at(settings: &Path, record: &Path, backups: &Path, on: bool) -> Result<String, String> {
     let rec: Value = std::fs::read_to_string(record).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_else(|| json!({}));
     let before = mtime(settings);
@@ -785,10 +785,10 @@ fn report(step: &str, r: Result<impl std::fmt::Display, String>) -> bool {
     }
 }
 
-/// `memory` (`install --memory`): memowees takes over memory, so `autoMemoryEnabled` is set false; refused unless
+/// `memory` (`install --memory`): memopool takes over memory, so `autoMemoryEnabled` is set false; refused unless
 /// the hook is calibrated and on (spec 11).
 pub fn install(port: u16, memory: bool) -> bool {
-    println!("Installing memowees");
+    println!("Installing memopool");
     if !report("data folder", migrate()) {
         return false;
     }
@@ -806,12 +806,12 @@ pub fn install(port: u16, memory: bool) -> bool {
     }
     ok &= report("CLAUDE.md", claude_md(true));
     ok &= report("prompt hook", claude_hook(true, port));
-    println!("Indexing starts now in the background. `memowees status` shows the progress.");
+    println!("Indexing starts now in the background. `memopool status` shows the progress.");
     ok
 }
 
 pub fn uninstall(purge: bool) -> bool {
-    println!("Removing memowees");
+    println!("Removing memopool");
     // the hook entry goes before the program that it runs
     let mut ok = report("auto memory", auto_memory(false));
     ok &= report("prompt hook", claude_hook(false, 0));
@@ -824,7 +824,7 @@ pub fn uninstall(purge: bool) -> bool {
         let d = store::data_dir();
         ok &= report("index", std::fs::remove_dir_all(&d).map(|_| format!("removed {}", d.display())).map_err(|e| e.to_string()));
     } else {
-        println!("  The index stays in {}. `memowees uninstall --purge` removes it.", store::data_dir().display());
+        println!("  The index stays in {}. `memopool uninstall --purge` removes it.", store::data_dir().display());
     }
     ok
 }
@@ -859,11 +859,11 @@ pub fn status(port: u16) -> bool {
     println!("CLAUDE.md memory block: {}", if md.contains(MD_START) { "present" } else if md.contains(LEGACY_MD_START) {
         "present with the old pensieve markers; install replaces it" } else { "absent" });
     if legacy_plist_path().exists() {
-        println!("old LaunchAgent {LEGACY_LABEL} is installed; `memowees install` replaces it");
+        println!("old LaunchAgent {LEGACY_LABEL} is installed; `memopool install` replaces it");
     }
     println!("backups: {}", backup_dir().display());
     if home().join(".claude/hooks/pensieve-gate.sh").exists() {
-        println!("0.21 leftover ~/.claude/hooks/pensieve-gate.sh exists, unused; memowees does not remove it");
+        println!("0.21 leftover ~/.claude/hooks/pensieve-gate.sh exists, unused; memopool does not remove it");
     }
     true
 }
@@ -874,16 +874,16 @@ mod tests {
 
     #[test]
     fn plist_runs_serve_at_standard_priority() {
-        let p = plist_text(EXE, Path::new("/Users/u/.memowees/serve.log"), 8790);
+        let p = plist_text(EXE, Path::new("/Users/u/.memopool/serve.log"), 8790);
         assert!(p.contains("<string>serve</string>"));
         assert!(p.contains("<key>ProcessType</key><string>Standard</string>"));
         assert!(!p.contains("LowPriorityIO"));
     }
 
-    const EXE: &str = "/Users/u/.memowees/bin/memowees";
+    const EXE: &str = "/Users/u/.memopool/bin/memopool";
 
     /// A settings.json as Claude Code writes it: three foreign UserPromptSubmit groups, plugin entries, a
-    /// foreign `memowees hook prompt` of another program, and non-ASCII text.
+    /// foreign `memopool hook prompt` of another program, and non-ASCII text.
     fn fixture() -> String {
         let v = json!({
             "env": {"NOTE": "café ✓ — naïve"},
@@ -893,7 +893,7 @@ mod tests {
                 "UserPromptSubmit": [
                     {"hooks": [{"type": "command", "command": "[ -n \"$X\" ] && notify.sh || true"}]},
                     {"hooks": [{"type": "command", "command": "/Users/u/.config/iterm2/cc-status"}]},
-                    {"matcher": "*", "hooks": [{"type": "command", "command": "/opt/other/memowees", "args": ["hook", "prompt", "--port", "8790"]}]}
+                    {"matcher": "*", "hooks": [{"type": "command", "command": "/opt/other/memopool", "args": ["hook", "prompt", "--port", "8790"]}]}
                 ],
                 "Stop": [{"hooks": [{"type": "command", "command": "echo stop", "timeout": 10}]}]
             },
@@ -926,14 +926,14 @@ mod tests {
     }
 
     #[test]
-    fn hook_other_port_is_replaced_and_foreign_memowees_is_kept() {
+    fn hook_other_port_is_replaced_and_foreign_memopool_is_kept() {
         let on = hook_edit(&fixture(), EXE, 8790, true).unwrap().unwrap();
         assert_eq!(hook_state(&on, EXE, 9000), "stale");
         let moved = hook_edit(&on, EXE, 9000, true).unwrap().unwrap();
         let groups = ups(&moved);
         assert_eq!(groups.len(), 4);
         assert_eq!(groups[3]["hooks"][0]["args"][3], "9000");
-        assert_eq!(groups[2]["hooks"][0]["command"], "/opt/other/memowees");
+        assert_eq!(groups[2]["hooks"][0]["command"], "/opt/other/memopool");
         assert_eq!(hook_state(&moved, EXE, 9000), "on");
         let shell = json!({"hooks": {"UserPromptSubmit": [{"hooks": [{"type": "command", "command": format!("'{EXE}' hook prompt --port 8790 2>/dev/null || true")}]}]}});
         let text = format!("{}\n", serde_json::to_string_pretty(&shell).unwrap());
@@ -953,7 +953,7 @@ mod tests {
     }
 
     fn temp(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("memowees-install-{name}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("memopool-install-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         d
@@ -971,7 +971,7 @@ mod tests {
         assert_eq!(std::fs::read_dir(&backups).unwrap().count(), BACKUPS_KEPT);
         claude_hook_at(&f, &backups, EXE, 8790, false).unwrap();
         assert_eq!(std::fs::read_to_string(&f).unwrap(), fixture());
-        assert!(!d.join("settings.memowees-tmp").exists());
+        assert!(!d.join("settings.memopool-tmp").exists());
         let text = std::fs::read_to_string(&f).unwrap();
         let old = mtime(&f);
         std::thread::sleep(std::time::Duration::from_millis(20));
@@ -1052,7 +1052,7 @@ mod tests {
     #[test]
     fn legacy_exe_is_the_old_path_of_the_installed_program() {
         assert_eq!(legacy_exe_of(EXE).as_deref(), Some(OLD_EXE));
-        assert_eq!(legacy_exe_of("/opt/other/memowees"), None);
+        assert_eq!(legacy_exe_of("/opt/other/memopool"), None);
     }
 
     #[test]
@@ -1079,12 +1079,12 @@ mod tests {
         let old = format!("{user}\n{LEGACY_TOML_START}\n[mcp_servers.pensieve]\ncommand = \"{OLD_EXE}\"\nargs = [\"mcp\"]\n{LEGACY_TOML_END}\n");
         let on = codex_edit(&old, EXE, true).unwrap();
         assert!(!on.contains("pensieve"), "{on}");
-        assert!(on.starts_with(user) && on.contains(&format!("{TOML_START}\n[mcp_servers.memowees]\ncommand = \"{EXE}\"")));
+        assert!(on.starts_with(user) && on.contains(&format!("{TOML_START}\n[mcp_servers.memopool]\ncommand = \"{EXE}\"")));
         assert_eq!(codex_edit(&on, EXE, true).unwrap(), on);
         assert_eq!(codex_edit(&old, EXE, false).unwrap(), user);
         assert_eq!(codex_edit(&on, EXE, false).unwrap(), user);
-        // a server named memowees that install did not write is refused
-        assert!(codex_edit("[mcp_servers.memowees]\ncommand = \"y\"\n", EXE, true).is_err());
+        // a server named memopool that install did not write is refused
+        assert!(codex_edit("[mcp_servers.memopool]\ncommand = \"y\"\n", EXE, true).is_err());
     }
 
     #[test]
@@ -1123,16 +1123,16 @@ mod tests {
     #[test]
     fn old_program_name_is_a_link_to_the_program() {
         let d = temp("old-name");
-        let exe = d.join("memowees");
+        let exe = d.join("memopool");
         std::fs::write(&exe, "new").unwrap();
         std::fs::write(d.join("pensieve"), "old program").unwrap();
         std::fs::write(d.join("pensieve-media"), "old helper").unwrap();
         old_name_link(&exe).unwrap();
-        assert_eq!(std::fs::read_link(d.join("pensieve")).unwrap(), Path::new("memowees"));
+        assert_eq!(std::fs::read_link(d.join("pensieve")).unwrap(), Path::new("memopool"));
         assert_eq!(std::fs::read_to_string(d.join("pensieve")).unwrap(), "new");
         assert!(!d.join("pensieve-media").exists());
         old_name_link(&exe).unwrap();
-        assert_eq!(std::fs::read_link(d.join("pensieve")).unwrap(), Path::new("memowees"));
+        assert_eq!(std::fs::read_link(d.join("pensieve")).unwrap(), Path::new("memopool"));
         std::fs::remove_dir_all(&d).unwrap();
     }
 }

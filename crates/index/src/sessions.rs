@@ -27,9 +27,9 @@ pub const ACTIVE_SECONDS: f64 = 1.5;
 const PARSED_KEEP: usize = 16;
 pub const MEMORY_GLOB: &str = "*/memory/*.md";
 /// The folder a text-engine command runs in, and the first line of each of its prompts: never the user's sessions.
-pub const ENGINE_TEMP_PREFIX: &str = "memowees-ai-";
-pub const ENGINE_MARK: &str = "[memowees text job]";
-/// The folder prefix and the mark before the rename to memowees: sessions of that time carry them.
+pub const ENGINE_TEMP_PREFIX: &str = "memopool-ai-";
+pub const ENGINE_MARK: &str = "[memopool text job]";
+/// The folder prefix and the mark before the rename to memopool: sessions of that time carry them.
 const LEGACY_ENGINE_TEMP_PREFIX: &str = "pensieve-ai-";
 const LEGACY_ENGINE_MARK: &str = "[pensieve text job]";
 /// The connection that MCP results found in transcripts belong to.
@@ -139,7 +139,7 @@ pub fn in_temp(path: &str, cfg: &Config) -> bool {
         || (TEMP.is_match(path) && cfg.flag("skip_temp_sessions")))
 }
 
-/// A session that the text engine ran: memowees's own notes must never come back as the user's sessions.
+/// A session that the text engine ran: memopool's own notes must never come back as the user's sessions.
 pub fn engine_session(s: &Session, cfg: &Config) -> bool {
     in_temp(&s.project, cfg)
         || s.turns.iter().take(2).any(|(r, t)| r == "user" && {
@@ -335,7 +335,7 @@ fn file_stat(p: &Path) -> Option<(f64, i64)> {
     Some((t.as_secs() as f64 + t.subsec_nanos() as f64 * 1e-9, m.len() as i64))
 }
 
-/// The top 5 TF-IDF terms of each document (sklearn's TfidfVectorizer: English stop words and memowees's own,
+/// The top 5 TF-IDF terms of each document (sklearn's TfidfVectorizer: English stop words and memopool's own,
 /// at most 4000 terms, words of 3+ letters), joined with ", ".
 pub fn keywords(docs: &[String]) -> Vec<String> {
     static WORD: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[A-Za-z][A-Za-z_\-]{2,}").expect("regex"));
@@ -722,7 +722,7 @@ impl Index {
         n
     }
 
-    /// Drop sessions that ran in temp folders (such as memowees's own AI calls through an agent's command line).
+    /// Drop sessions that ran in temp folders (such as memopool's own AI calls through an agent's command line).
     fn purge_own(&self, cfg: &Config, log: &dyn Fn(&str)) -> usize {
         let own: Vec<String> = self.db.read(|c| {
             let mut st = c.prepare("SELECT id, project FROM sessions WHERE project LIKE '/tmp/%' OR project LIKE '/private/%' \
@@ -1290,11 +1290,11 @@ mod tests {
         let path = |n: &str| mem.join(n).to_string_lossy().into_owned();
         std::fs::write(mem.join("x.md"), "---\nname: x\ndescription: rotate signing keys yearly\n---\nRotate them in January.").unwrap();
         std::fs::write(mem.join("MEMORY.md"), "- [x](x.md) — rotate\n").unwrap();
-        std::fs::write(mem.join(".x.memowees-1-0.tmp"), "partial").unwrap();
+        std::fs::write(mem.join(".x.memopool-1-0.tmp"), "partial").unwrap();
         std::fs::write(mem.join(".y.md"), "---\nname: y\n---\nhidden").unwrap();
 
         // one pass, no ACTIVE_SECONDS wait; MEMORY.md and dot files are skipped
-        let n = ix.sync_session_paths(&[path("x.md"), path("MEMORY.md"), path(".x.memowees-1-0.tmp"), path(".y.md")], &|_| {});
+        let n = ix.sync_session_paths(&[path("x.md"), path("MEMORY.md"), path(".x.memopool-1-0.tmp"), path(".y.md")], &|_| {});
         assert_eq!(n, 1);
         assert_eq!(*lock(&seen), vec!["x.md"]);
         assert_eq!(ix.api_session("claude:memory/-work-app/x")["title"], "Memory: rotate signing keys yearly");

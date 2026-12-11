@@ -1,12 +1,12 @@
 {
-  "name": "memowees",
+  "name": "memopool",
   "version": "0.22.0",
-  "description": "memowees for Claude Code: search across your repos, documents and agent sessions, and your work across sessions as thoughts (MCP server), with the skills for search and thoughts. Needs the `memowees` command on this Mac.",
+  "description": "memopool for Claude Code: search across your repos, documents and agent sessions, and your work across sessions as thoughts (MCP server), with the skills for search and thoughts. Needs the `memopool` command on this Mac.",
   "author": {
     "name": "Ted Haley"
   },
-  "homepage": "https://github.com/TedHaley/memowees",
-  "repository": "https://github.com/TedHaley/memowees",
+  "homepage": "https://github.com/TedHaley/memopool",
+  "repository": "https://github.com/TedHaley/memopool",
   "license": "MIT",
   "keywords": [
     "search",
@@ -17,8 +17,8 @@
   ],
   "skills": "./static/integrations/skills/",
   "mcpServers": {
-    "memowees": {
-      "command": "${HOME}/.local/bin/memowees",
+    "memopool": {
+      "command": "${HOME}/.local/bin/memopool",
       "args": [
         "mcp"
       ]

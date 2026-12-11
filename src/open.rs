@@ -55,7 +55,7 @@ pub fn tab(command: &str, title: &str) -> Result<&'static str, String> {
         App::Terminal => run("osascript", &["-e", &format!("tell application \"Terminal\"\n activate\n do script {}\nend tell", apple(command))])
             .map(|_| "Terminal"),
         App::Unknown(name) => Err(if name.is_empty() { "this terminal does not say which app it runs in".to_string() }
-                                  else { format!("memowees cannot open a tab in {name}") }),
+                                  else { format!("memopool cannot open a tab in {name}") }),
     }
 }
 

@@ -442,10 +442,10 @@ fn resume_command(session_id: &str, folder: &str) -> Option<String> {
     SESSION_ID.is_match(&id).then(|| format!("cd {} && {bin} {id}", quote(folder)))
 }
 
-/// The link to a thought, for the user to paste into an agent session or into `memowees open`.
-pub const THOUGHT_LINK: &str = "memowees://thought/";
-/// The link to one session, such as `memowees://session/claude:<uuid>`.
-pub const SESSION_LINK: &str = "memowees://session/";
+/// The link to a thought, for the user to paste into an agent session or into `memopool open`.
+pub const THOUGHT_LINK: &str = "memopool://thought/";
+/// The link to one session, such as `memopool://session/claude:<uuid>`.
+pub const SESSION_LINK: &str = "memopool://session/";
 
 /// What a pasted link names.
 #[derive(Debug, PartialEq)]
@@ -454,17 +454,17 @@ pub enum Link {
     Session(String),
 }
 
-/// The scheme of the links before the rename to memowees. Links of that scheme are still read.
+/// The scheme of the links before the rename to memopool. Links of that scheme are still read.
 pub const LEGACY_SCHEME: &str = "pensieve://";
 
-/// The thought or session that the first memowees link (or pensieve link) in `text` names. The text can hold other
+/// The thought or session that the first memopool link (or pensieve link) in `text` names. The text can hold other
 /// words around it.
 pub fn link(text: &str) -> Option<Link> {
-    let at = ["memowees://", LEGACY_SCHEME].iter().filter_map(|s| text.find(s)).min()?;
+    let at = ["memopool://", LEGACY_SCHEME].iter().filter_map(|s| text.find(s)).min()?;
     let rest = &text[at..];
     let end = rest.find(|c: char| c.is_whitespace() || matches!(c, '`' | '"' | '\'' | ')' | ']' | '>' | '<')).unwrap_or(rest.len());
     let url = rest[..end].trim_end_matches(['.', ',', ';']);
-    let renamed = url.strip_prefix(LEGACY_SCHEME).map(|r| format!("memowees://{r}"));
+    let renamed = url.strip_prefix(LEGACY_SCHEME).map(|r| format!("memopool://{r}"));
     let url = renamed.as_deref().unwrap_or(url);
     if let Some(id) = url.strip_prefix(THOUGHT_LINK).filter(|id| id.starts_with("th_")) {
         return Some(Link::Thought(id.to_string()));
@@ -480,7 +480,7 @@ fn start_command(session_id: &str, folder: &str, id: &str, name: &str) -> Option
         "codex" => "codex",
         _ => return None,
     };
-    let prompt = format!("Continue my earlier work \"{name}\". First call the memowees `recall` tool with the thought {id}. \
+    let prompt = format!("Continue my earlier work \"{name}\". First call the memopool `recall` tool with the thought {id}. \
                           Then tell me in two sentences where the work is.");
     let cd = if Path::new(folder).is_dir() { format!("cd {} && ", quote(folder)) } else { String::new() };
     Some(format!("{cd}{bin} {}", quote(&prompt)))
@@ -1099,17 +1099,17 @@ impl Index {
         format!("\n{}\n", cut(chunks.join("\n").trim(), BRIEF_CHARS))
     }
 
-    /// What the recall tool answers for `what`: a pasted memowees:// link, a session id in the forms that search
+    /// What the recall tool answers for `what`: a pasted memopool:// link, a session id in the forms that search
     /// gives (`session:claude:<uuid>`, `session:claude:memory/<folder>/<stem>`, `claude:<uuid>`), a thought id
     /// (th_...), or words that describe the work. Errors when `what` is empty or names nothing.
     pub fn recall(&self, what: &str) -> Result<String, String> {
         let what = what.trim();
         if what.is_empty() {
-            return Err("recall needs a thought: a thought id (th_...), a memowees:// link, a session id, or words that \
+            return Err("recall needs a thought: a thought id (th_...), a memopool:// link, a session id, or words that \
                         describe the work".into());
         }
         let id = match link(what) {
-            Some(Link::Session(sid)) => return self.session_brief(&sid).ok_or_else(|| format!("memowees has no session {sid}")),
+            Some(Link::Session(sid)) => return self.session_brief(&sid).ok_or_else(|| format!("memopool has no session {sid}")),
             Some(Link::Thought(id)) => id,
             None => what.to_string(),
         };
@@ -1119,7 +1119,7 @@ impl Index {
                 return Ok(b);
             }
             if id.starts_with("session:") {
-                return Err(format!("memowees has no session {sid}"));
+                return Err(format!("memopool has no session {sid}"));
             }
             if id.starts_with("th_") {
                 return self.thought_brief(&id).ok_or_else(|| format!("no thought {id}"));
@@ -1304,16 +1304,16 @@ mod tests {
 
     #[test]
     fn link_finds_the_thought_or_session_in_pasted_text() {
-        assert_eq!(link("memowees://thought/th_ab12"), Some(Link::Thought("th_ab12".into())));
-        assert_eq!(link("continue `memowees://thought/th_ab12`."), Some(Link::Thought("th_ab12".into())));
-        assert_eq!(link("memowees://session/claude:1f2e-33"), Some(Link::Session("claude:1f2e-33".into())));
-        assert_eq!(link("memowees://thought/x"), None);
-        assert_eq!(link("memowees://session/abc"), None);
+        assert_eq!(link("memopool://thought/th_ab12"), Some(Link::Thought("th_ab12".into())));
+        assert_eq!(link("continue `memopool://thought/th_ab12`."), Some(Link::Thought("th_ab12".into())));
+        assert_eq!(link("memopool://session/claude:1f2e-33"), Some(Link::Session("claude:1f2e-33".into())));
+        assert_eq!(link("memopool://thought/x"), None);
+        assert_eq!(link("memopool://session/abc"), None);
         // links of the name before the rename
         assert_eq!(link("continue `pensieve://thought/th_ab12`."), Some(Link::Thought("th_ab12".into())));
         assert_eq!(link("pensieve://session/claude:1f2e-33"), Some(Link::Session("claude:1f2e-33".into())));
         assert_eq!(link("pensieve://thought/x"), None);
-        assert_eq!(link("see pensieve://session/claude:a then memowees://thought/th_b"), Some(Link::Session("claude:a".into())));
+        assert_eq!(link("see pensieve://session/claude:a then memopool://thought/th_b"), Some(Link::Session("claude:a".into())));
         assert_eq!(link("th_ab12"), None);
     }
 
@@ -1332,7 +1332,7 @@ mod tests {
         assert!(ix.recall("   ").is_err());
         let memory = ix.recall("session:claude:memory/-work-app/style").unwrap();
         assert!(memory.contains("Use tabs, never spaces."), "{memory}");
-        assert_eq!(ix.recall("memowees://session/claude:memory/-work-app/style").unwrap(), memory);
+        assert_eq!(ix.recall("memopool://session/claude:memory/-work-app/style").unwrap(), memory);
         assert_eq!(ix.recall("pensieve://session/claude:memory/-work-app/style").unwrap(), memory);
         let brief = ix.recall("claude:aaaaaaaa").unwrap();
         assert!(brief.starts_with("# Session: Parser grammar"), "{brief}");

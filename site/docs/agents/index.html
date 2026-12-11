@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>memowees for Claude Code, Codex and other MCP clients</title>
-<meta name="description" content="What memowees install adds to Claude Code and Codex: the MCP server, the skills, the memory block and the prompt hook. How to connect other MCP clients over stdio or HTTP, and how scopes work.">
+<title>memopool for Claude Code, Codex and other MCP clients</title>
+<meta name="description" content="What memopool install adds to Claude Code and Codex: the MCP server, the skills, the memory block and the prompt hook. How to connect other MCP clients over stdio or HTTP, and how scopes work.">
 <link rel="canonical" href="https://pensieve.tools/docs/agents/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="memowees">
-<meta property="og:title" content="memowees for Claude Code, Codex and other MCP clients">
-<meta property="og:description" content="What memowees install adds to Claude Code and Codex: the MCP server, the skills, the memory block and the prompt hook. How to connect other MCP clients over stdio or HTTP, and how scopes work.">
+<meta property="og:site_name" content="memopool">
+<meta property="og:title" content="memopool for Claude Code, Codex and other MCP clients">
+<meta property="og:description" content="What memopool install adds to Claude Code and Codex: the MCP server, the skills, the memory block and the prompt hook. How to connect other MCP clients over stdio or HTTP, and how scopes work.">
 <meta property="og:url" content="https://pensieve.tools/docs/agents/">
 <meta property="og:image" content="https://pensieve.tools/og.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/docs/docs.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Agents","description":"What memowees install adds to Claude Code and Codex: the MCP server, the skills, the memory block and the prompt hook. How to connect other MCP clients over stdio or HTTP, and how scopes work.","url":"https://pensieve.tools/docs/agents/","isPartOf":{"@type":"WebSite","name":"memowees","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"memowees","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Agents","description":"What memopool install adds to Claude Code and Codex: the MCP server, the skills, the memory block and the prompt hook. How to connect other MCP clients over stdio or HTTP, and how scopes work.","url":"https://pensieve.tools/docs/agents/","isPartOf":{"@type":"WebSite","name":"memopool","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"memopool","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -29,9 +29,9 @@
   <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
 </svg>
 <header class="top">
-  <a class="brand" href="/" aria-label="memowees home"><svg aria-hidden="true"><use href="#mark"/></svg>memowees <span>Docs</span></a>
+  <a class="brand" href="/" aria-label="memopool home"><svg aria-hidden="true"><use href="#mark"/></svg>memopool <span>Docs</span></a>
   <nav aria-label="Site">
-    <a class="chip gh" href="https://github.com/TedHaley/memowees"><svg aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a>
+    <a class="chip gh" href="https://github.com/TedHaley/memopool"><svg aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a>
     <a class="chip solid" href="/docs/install/">Install</a>
   </nav>
 </header>
@@ -41,12 +41,12 @@
 <p class="crumb">Docs</p>
 <h1>Agents</h1>
 <p class="lede">This page tells you what install adds to Claude Code and Codex, and how to connect other MCP clients.</p>
-<p><code>memowees install</code> sets up Claude Code and Codex. It skips an agent that is not installed. Restart
+<p><code>memopool install</code> sets up Claude Code and Codex. It skips an agent that is not installed. Restart
 each open session after install, because an agent loads its MCP servers when it starts. You can connect other MCP
 clients manually.</p>
 
 <h2 id="claude-code">Claude Code</h2>
-<div class="tbl"><table><thead><tr><th>Part</th><th>Where</th><th>What it does</th></tr></thead><tbody><tr><td>MCP server</td><td><code>~/.claude.json</code>, through <code>claude mcp add --scope user</code></td><td>Gives Claude Code the 13 tools in every project. Claude Code shows them as <code>mcp__memowees__search</code>, <code>mcp__memowees__read</code> and more.</td></tr><tr><td>Skills</td><td><code>~/.agents/skills</code>, with a link in <code>~/.claude/skills</code></td><td><code>memowees-search</code>, <code>memowees-thoughts</code> and <code>memowees-memory</code>.</td></tr><tr><td>Memory block</td><td><code>~/.claude/CLAUDE.md</code></td><td>Tells Claude to call <code>memory</code> at the start of a task, to save with <code>remember</code>, and to call <code>record_state</code> when it stops.</td></tr><tr><td>Prompt hook</td><td><code>UserPromptSubmit</code> in <code>~/.claude/settings.json</code></td><td>Finds memories that can apply to a prompt. It starts in shadow mode and shows nothing (see <a href="/docs/memory/#prompt-hook">The prompt hook</a>).</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th>Part</th><th>Where</th><th>What it does</th></tr></thead><tbody><tr><td>MCP server</td><td><code>~/.claude.json</code>, through <code>claude mcp add --scope user</code></td><td>Gives Claude Code the 13 tools in every project. Claude Code shows them as <code>mcp__memopool__search</code>, <code>mcp__memopool__read</code> and more.</td></tr><tr><td>Skills</td><td><code>~/.agents/skills</code>, with a link in <code>~/.claude/skills</code></td><td><code>memopool-search</code>, <code>memopool-thoughts</code> and <code>memopool-memory</code>.</td></tr><tr><td>Memory block</td><td><code>~/.claude/CLAUDE.md</code></td><td>Tells Claude to call <code>memory</code> at the start of a task, to save with <code>remember</code>, and to call <code>record_state</code> when it stops.</td></tr><tr><td>Prompt hook</td><td><code>UserPromptSubmit</code> in <code>~/.claude/settings.json</code></td><td>Finds memories that can apply to a prompt. It starts in shadow mode and shows nothing (see <a href="/docs/memory/#prompt-hook">The prompt hook</a>).</td></tr></tbody></table></div>
 <p>Install uses the <code>claude</code> command to add the MCP server. If the command is not found, install skips
 the MCP server for Claude Code.</p>
 
@@ -54,36 +54,36 @@ the MCP server for Claude Code.</p>
 <div class="tbl"><table><thead><tr><th>Part</th><th>Where</th><th>What it does</th></tr></thead><tbody><tr><td>MCP server</td><td><code>~/.codex/config.toml</code></td><td>Gives Codex the 13 tools.</td></tr><tr><td>Skills</td><td><code>~/.agents/skills</code>, with a link in <code>~/.codex/skills</code></td><td>The same three skills.</td></tr></tbody></table></div>
 <p>Install writes its entry between two marker lines. When uninstall removes the entry, the rest of the file stays
 the same.</p>
-<pre><code><span class="c"># memowees:start</span>
-[mcp_servers.memowees]
-command = &quot;/Users/you/.memowees/bin/memowees&quot;
+<pre><code><span class="c"># memopool:start</span>
+[mcp_servers.memopool]
+command = &quot;/Users/you/.memopool/bin/memopool&quot;
 args = [&quot;mcp&quot;]
-<span class="c"># memowees:end</span></code></pre>
-<p>Codex has no memory block and no prompt hook. memowees indexes your Codex sessions from <code>~/.codex</code>,
+<span class="c"># memopool:end</span></code></pre>
+<p>Codex has no memory block and no prompt hook. memopool indexes your Codex sessions from <code>~/.codex</code>,
 so <code>search</code>, <code>thoughts</code> and <code>decisions</code> also find earlier Codex work.</p>
 
-<h2 id="instructions">How agents know when to use memowees</h2>
+<h2 id="instructions">How agents know when to use memopool</h2>
 <ul>
-  <li>The MCP server sends short instructions when an agent connects. They tell the agent to search before grep, to call <code>recall</code> for a <code>memowees://</code> link, and to call <code>decisions</code> before it recommends a design.</li>
+  <li>The MCP server sends short instructions when an agent connects. They tell the agent to search before grep, to call <code>recall</code> for a <code>memopool://</code> link, and to call <code>decisions</code> before it recommends a design.</li>
   <li>The description of each tool says when to call it.</li>
   <li>The three skills give the details. Agents that read <code>~/.agents/skills</code> also get them.</li>
 </ul>
 
 <h2 id="other-clients">Other MCP clients</h2>
 <p>Install does not set up other MCP clients. To connect one, add a stdio server that runs
-<code>memowees mcp</code>. Use the full path of the program, because install does not add it to your
+<code>memopool mcp</code>. Use the full path of the program, because install does not add it to your
 <code>PATH</code>. Replace <code>/Users/you</code> with your home folder.</p>
 <pre><code>{
   &quot;mcpServers&quot;: {
-    &quot;memowees&quot;: {
-      &quot;command&quot;: &quot;/Users/you/.memowees/bin/memowees&quot;,
+    &quot;memopool&quot;: {
+      &quot;command&quot;: &quot;/Users/you/.memopool/bin/memopool&quot;,
       &quot;args&quot;: [&quot;mcp&quot;]
     }
   }
 }</code></pre>
 <p>The key and the file name are different for each client. Read the MCP documentation of your client.</p>
 <ul>
-  <li><code>memowees mcp</code> connects to the daemon on port 8790. It does not start the daemon. The LaunchAgent that install adds keeps the daemon running.</li>
+  <li><code>memopool mcp</code> connects to the daemon on port 8790. It does not start the daemon. The LaunchAgent that install adds keeps the daemon running.</li>
   <li>A client that speaks streamable HTTP can connect to <code>http://127.0.0.1:8790/mcp</code>.</li>
   <li>To use the skills, copy them from <code>~/.agents/skills</code> to the skills folder of your client, if it has one.</li>
 </ul>
@@ -91,20 +91,20 @@ so <code>search</code>, <code>thoughts</code> and <code>decisions</code> also fi
 <h2 id="scope">Scopes</h2>
 <p>Each MCP connection works in a scope: a part of the index. The tools return only items in the scope.</p>
 <ul>
-  <li><strong>auto</strong> is the default for <code>memowees mcp</code>. It uses the folder that the agent started in. In an indexed repo, the scope is that repo. Outside a repo, the scope is everything.</li>
-  <li>In a repo that memowees does not index, <code>search</code> tells the agent to use grep for code. Agent sessions and memory files are still in the scope.</li>
+  <li><strong>auto</strong> is the default for <code>memopool mcp</code>. It uses the folder that the agent started in. In an indexed repo, the scope is that repo. Outside a repo, the scope is everything.</li>
+  <li>In a repo that memopool does not index, <code>search</code> tells the agent to use grep for code. Agent sessions and memory files are still in the scope.</li>
   <li>An HTTP connection has no folder. With no <code>?scope=</code> in the URL, it gets everything.</li>
 </ul>
-<pre><code>memowees mcp --scope all                  <span class="c"># everything</span>
-memowees mcp --scope repos/&lt;repo path&gt;    <span class="c"># one repo</span></code></pre>
+<pre><code>memopool mcp --scope all                  <span class="c"># everything</span>
+memopool mcp --scope repos/&lt;repo path&gt;    <span class="c"># one repo</span></code></pre>
 <nav class="pager" aria-label="Pages"><a class="prev" href="/docs/install/"><small>Previous</small>Install</a><a class="next" href="/docs/mcp-tools/"><small>Next</small>MCP tools</a></nav>
-<p class="edit">Something wrong or missing? <a href="https://github.com/TedHaley/memowees/issues/new/choose">Tell us on GitHub</a>.</p>
+<p class="edit">Something wrong or missing? <a href="https://github.com/TedHaley/memopool/issues/new/choose">Tell us on GitHub</a>.</p>
 </main>
 </div>
 <footer>
   <div class="in">
-    <span>memowees · made by <a href="https://tedhaley.ca">Ted Haley</a> · MIT license</span>
-    <nav><a href="/">Home</a><a href="/docs/">Docs</a><a href="https://github.com/TedHaley/memowees">GitHub</a><a href="https://github.com/TedHaley/memowees/releases">Releases</a><a href="https://github.com/TedHaley/memowees/issues/new/choose">Feedback</a></nav>
+    <span>memopool · made by <a href="https://tedhaley.ca">Ted Haley</a> · MIT license</span>
+    <nav><a href="/">Home</a><a href="/docs/">Docs</a><a href="https://github.com/TedHaley/memopool">GitHub</a><a href="https://github.com/TedHaley/memopool/releases">Releases</a><a href="https://github.com/TedHaley/memopool/issues/new/choose">Feedback</a></nav>
   </div>
 </footer>
 <script>

@@ -1,7 +1,7 @@
-// memowees-media: decodes video and audio for the backend with AVFoundation, so the backend needs no ffmpeg.
-//   memowees-media info <file>                                   -> {"duration": s, "video": bool, "audio": bool}
-//   memowees-media frames <file> <dir> <start> <seconds> <fps> <max>  -> PNG frames in dir, one per 1/fps second
-//   memowees-media audio <file> <out> <start> <seconds>          -> mono float32 samples, raw, in out; prints the rate
+// memopool-media: decodes video and audio for the backend with AVFoundation, so the backend needs no ffmpeg.
+//   memopool-media info <file>                                   -> {"duration": s, "video": bool, "audio": bool}
+//   memopool-media frames <file> <dir> <start> <seconds> <fps> <max>  -> PNG frames in dir, one per 1/fps second
+//   memopool-media audio <file> <out> <start> <seconds>          -> mono float32 samples, raw, in out; prints the rate
 // Times are in seconds; seconds 0 means to the end. Errors go to stderr with exit status 1.
 import AVFoundation
 import Foundation
@@ -116,7 +116,7 @@ do {
     case ("info", 3): try info(args[2])
     case ("frames", 8): try frames(args[2], args[3], num(4), num(5), num(6), Int(num(7)))
     case ("audio", 6): try audio(args[2], args[3], num(4), num(5))
-    default: fail("usage: memowees-media info <file> | frames <file> <dir> <start> <seconds> <fps> <max> | audio <file> <out> <start> <seconds>")
+    default: fail("usage: memopool-media info <file> | frames <file> <dir> <start> <seconds> <fps> <max> | audio <file> <out> <start> <seconds>")
     }
 } catch {
     fail("\(args.count > 2 ? args[2] : ""): \(error.localizedDescription)")

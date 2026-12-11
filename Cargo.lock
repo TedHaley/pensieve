@@ -1381,7 +1381,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "memowees"
+name = "memopool"
 version = "0.22.0"
 dependencies = [
  "chrono",

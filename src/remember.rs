@@ -131,7 +131,7 @@ thread_local! {
     static BEFORE_CHECK: std::cell::RefCell<Option<Writer>> = const { std::cell::RefCell::new(None) };
 }
 
-/// Race tests write the file here, as an outside writer between memowees's read and its check before the rename.
+/// Race tests write the file here, as an outside writer between memopool's read and its check before the rename.
 #[cfg(test)]
 fn before_check(p: &Path) {
     BEFORE_CHECK.with(|b| {
@@ -200,7 +200,7 @@ fn write_atomic(dir: &Path, target: &Path, bytes: &[u8], create: bool) -> std::i
     let (dir, target) = (dir.as_path(), target.as_path());
     let perms = (!create).then(|| std::fs::metadata(target).ok().map(|m| m.permissions())).flatten();
     let base = target.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
-    let tmp = dir.join(format!(".{base}.memowees-{}-{}.tmp", std::process::id(), N.fetch_add(1, Ordering::Relaxed)));
+    let tmp = dir.join(format!(".{base}.memopool-{}-{}.tmp", std::process::id(), N.fetch_add(1, Ordering::Relaxed)));
     let r = (|| {
         let mut f = std::fs::File::create_new(&tmp)?;
         f.write_all(bytes)?;
@@ -225,8 +225,8 @@ fn write_atomic(dir: &Path, target: &Path, bytes: &[u8], create: bool) -> std::i
 }
 
 fn is_our_tmp(name: &str) -> bool {
-    // `.pensieve-`: temp files written before the rename to memowees
-    name.starts_with('.') && (name.contains(".memowees-") || name.contains(".pensieve-")) && name.ends_with(".tmp")
+    // `.pensieve-`: temp files written before the rename to memopool
+    name.starts_with('.') && (name.contains(".memopool-") || name.contains(".pensieve-")) && name.ends_with(".tmp")
 }
 
 /// Remove the temp files of writes in `dir` that are older than `age`. Returns how many it removed.
@@ -437,7 +437,7 @@ const INDEX_TRIES: usize = 3;
 /// already written. Returns `index_record` of the pointer line of `stem` that the edit removed or rewrote, for the
 /// version row (spec I2: MEMORY.md has no versions of its own).
 ///
-/// Claude Code's auto memory writes MEMORY.md without memowees's folder lock, so the file is read again just before
+/// Claude Code's auto memory writes MEMORY.md without memopool's folder lock, so the file is read again just before
 /// the rename, and the edit starts over when it changed. This narrows the window to the time between that read and
 /// the rename; it cannot close it.
 fn edit_index(mem_dir: &Path, stem: &str, warnings: &mut Vec<String>, edit: impl Fn(Option<&str>) -> (Option<String>, Vec<String>))
@@ -456,7 +456,7 @@ fn edit_index(mem_dir: &Path, stem: &str, warnings: &mut Vec<String>, edit: impl
             None => None,
             Some(Ok(t)) => Some(t),
             Some(Err(_)) => {
-                warnings.push("MEMORY.md is not valid UTF-8; memowees did not change it (fix it by hand)".into());
+                warnings.push("MEMORY.md is not valid UTF-8; memopool did not change it (fix it by hand)".into());
                 return None;
             }
         };
@@ -476,7 +476,7 @@ fn edit_index(mem_dir: &Path, stem: &str, warnings: &mut Vec<String>, edit: impl
         }
         return old.and_then(|t| index_record(t, stem));
     }
-    warnings.push("MEMORY.md changed while memowees edited it, three times; memowees did not change it".into());
+    warnings.push("MEMORY.md changed while memopool edited it, three times; memopool did not change it".into());
     None
 }
 
@@ -564,7 +564,7 @@ fn write_tar(out: &mut impl Write, projects: &Path) -> std::io::Result<usize> {
     Ok(n)
 }
 
-/// The one-time backup of every memory folder, made before memowees's first write: `<data>/memory/backup-<date>.tar`.
+/// The one-time backup of every memory folder, made before memopool's first write: `<data>/memory/backup-<date>.tar`.
 /// Ok(None) when a backup exists.
 pub fn ensure_backup(data: &Path, home: &Path) -> Result<Option<PathBuf>, String> {
     static ONE: Mutex<()> = Mutex::new(());
@@ -575,7 +575,7 @@ pub fn ensure_backup(data: &Path, home: &Path) -> Result<Option<PathBuf>, String
         return Ok(None);
     }
     let path = dir.join(format!("backup-{}.tar", chrono::Utc::now().format("%Y-%m-%d")));
-    let tmp = dir.join(format!(".backup.memowees-{}.tmp", std::process::id()));
+    let tmp = dir.join(format!(".backup.memopool-{}.tmp", std::process::id()));
     let r = (|| -> std::io::Result<()> {
         let mut f = std::io::BufWriter::new(std::fs::File::create(&tmp)?);
         if projects(home).is_dir() {
@@ -606,7 +606,7 @@ pub fn existing_backup(data: &Path) -> Option<PathBuf> {
 // ---------------------------------------------------------------------------------------------------------------
 // Ids, folders, sessions
 
-/// The live id that `id` (or a memory file's path) names now: an id renamed outside memowees leads to its new id.
+/// The live id that `id` (or a memory file's path) names now: an id renamed outside memopool leads to its new id.
 pub(crate) fn resolve_id(db: &Db, home: &Path, arg: &str) -> Result<String, String> {
     let arg = arg.trim();
     let mut id = if arg.starts_with(memory::ID_PREFIX) {
@@ -649,8 +649,8 @@ pub(crate) fn gone_message(db: &Db, id: &str) -> String {
     match rec {
         Some((at, op, reason)) if op == "forget" || op == "outside_delete" => {
             let day = chrono::DateTime::from_timestamp(at, 0).map(|d| d.format("%Y-%m-%d").to_string()).unwrap_or_default();
-            let why = reason.filter(|r| !r.is_empty()).unwrap_or_else(|| "deleted outside memowees".into());
-            format!("forgotten {day}: {why}. Restore: `memowees memory restore {id}`")
+            let why = reason.filter(|r| !r.is_empty()).unwrap_or_else(|| "deleted outside memopool".into());
+            format!("forgotten {day}: {why}. Restore: `memopool memory restore {id}`")
         }
         _ => format!("no memory file for {id}"),
     }
@@ -916,14 +916,14 @@ pub fn remember(w: &Where, a: &Ask) -> Result<Value, String> {
         };
         let cur = memory::sha256_hex(&bytes);
         let old = String::from_utf8(bytes.clone())
-            .map_err(|_| format!("{} is not valid UTF-8; memowees does not rewrite it (fix it by hand)", path.display()))?;
+            .map_err(|_| format!("{} is not valid UTF-8; memopool does not rewrite it (fix it by hand)", path.display()))?;
         read_bytes = Some(bytes);
         if let Some(want) = &a.expect_sha && *want != cur {
             return Err(format!("conflict: the file changed since you read it (sha now {cur}, you sent {want}). Read it again, \
                                 merge, and call remember with expect_sha={cur}. Current text:\n{old}"));
         }
         if let Err(e) = memstore::observe_locked(w.db, w.ix, &path, memstore::Opts { import: false, live: true }) {
-            warnings.push(format!("the edit made outside memowees was not stored: {e}"));
+            warnings.push(format!("the edit made outside memopool was not stored: {e}"));
         }
         let m = memfile::parse(&old);
         let name = match (&m.name, m.has_frontmatter) {
@@ -941,7 +941,7 @@ pub fn remember(w: &Where, a: &Ask) -> Result<Value, String> {
         before_check(&path);
     }
     if let Some(b) = &read_bytes && std::fs::read(&path).ok().as_ref() != Some(b) {
-        return Err(format!("conflict: {} changed while memowees wrote it (a write outside memowees); nothing was written. \
+        return Err(format!("conflict: {} changed while memopool wrote it (a write outside memopool); nothing was written. \
                             Read it again and retry", path.display()));
     }
     write_atomic(&mem_dir, &path, text.as_bytes(), create).map_err(|e| match e.kind() {
@@ -974,7 +974,7 @@ pub fn remember(w: &Where, a: &Ask) -> Result<Value, String> {
             Some(n)
         }
         Err(e) => {
-            warnings.push(format!("the file is written, but its version was not stored ({e}); memowees stores it at its next check"));
+            warnings.push(format!("the file is written, but its version was not stored ({e}); memopool stores it at its next check"));
             None
         }
     };
@@ -1038,7 +1038,7 @@ pub fn forget(w: &Where, id: &str, reason: &str, expect_sha: Option<&str>, sessi
         return Err(format!("conflict: the file changed since you read it (sha now {sha}, you sent {want}); read it again"));
     }
     if let Err(e) = memstore::observe_locked(w.db, w.ix, &path, memstore::Opts { import: false, live: true }) {
-        warnings.push(format!("the edit made outside memowees was not stored: {e}"));
+        warnings.push(format!("the edit made outside memopool was not stored: {e}"));
     }
     let trash_dir = w.data.join("memory/trash").join(&folder);
     std::fs::create_dir_all(&trash_dir).map_err(|e| format!("cannot make the trash folder: {e}"))?;
@@ -1059,7 +1059,7 @@ pub fn forget(w: &Where, id: &str, reason: &str, expect_sha: Option<&str>, sessi
         return Err(format!("cannot copy to the trash ({e}); nothing was deleted"));
     }
     // for a symlink, the copy written above stays as the trash file; only the link is removed, and the file it
-    // points to (outside memowees's folders) is left as it is
+    // points to (outside memopool's folders) is left as it is
     let link = std::fs::read_link(&path).ok();
     let moved = match &link {
         Some(_) => std::fs::remove_file(&path),
@@ -1110,7 +1110,7 @@ pub fn restore(w: &Where, id: &str, version: Option<usize>) -> Result<Value, Str
     let id = id.trim();
     let (folder, stem) = memory::split_id(id).map(|(f, s)| (f.to_string(), s.to_string()))
         .filter(|(f, s)| plain_name(f) && plain_name(s)).ok_or_else(|| format!("not a memory id: {id}"))?;
-    // an id renamed outside memowees whose new file is live: writing the old file back would make two copies
+    // an id renamed outside memopool whose new file is live: writing the old file back would make two copies
     let live = resolve_id(w.db, &home, id)?;
     if live != id && let Some((f, s)) = memory::split_id(&live) && file_path(&home, f, s).is_file() {
         return Err(format!("{id} was renamed to {live}, which is live; restore would make a second copy. Change it with \

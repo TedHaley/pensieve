@@ -3,7 +3,7 @@
 
 use std::os::unix::fs::PermissionsExt;
 
-static DECODER: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/memowees-media"));
+static DECODER: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/memopool-media"));
 
 /// Writes the decoder to data_dir/bin when the copy there is missing or is not this build's.
 pub fn ensure() -> Result<String, String> {

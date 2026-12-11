@@ -76,7 +76,7 @@ impl Drop for Fixture {
 impl Fixture {
     fn new(name: &str, floor: Option<f32>) -> Fixture {
         // /tmp, so that a project folder's name decodes back to its path
-        let dir = PathBuf::from("/tmp").canonicalize().unwrap().join(format!("memowees-hook-{name}-{}", std::process::id()));
+        let dir = PathBuf::from("/tmp").canonicalize().unwrap().join(format!("memopool-hook-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let home = dir.join("home");
         let app = home.join("work/app");
@@ -303,7 +303,7 @@ fn query_text_drops_code_and_symbol_lines() {
 }
 
 /// A measure on the real model, not a check: the hook's query wait while indexing runs in the Darwin background
-/// band, as the daemon runs it. `cargo test --release --bin memowees query_wait -- --ignored --nocapture`.
+/// band, as the daemon runs it. `cargo test --release --bin memopool query_wait -- --ignored --nocapture`.
 #[test]
 #[ignore]
 fn query_wait_under_background_indexing() {

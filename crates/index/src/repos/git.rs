@@ -314,7 +314,7 @@ pub fn shadow_dir(data: &Path, root: &str) -> PathBuf {
     data.join("git").join(format!("{}.git", &crate::text::sha1_hex(root)[..16]))
 }
 
-/// A bare repo in memowees's data that borrows `root`'s objects and keeps a commit-graph with changed-path filters,
+/// A bare repo in memopool's data that borrows `root`'s objects and keeps a commit-graph with changed-path filters,
 /// so blame walks history much faster without writing into the user's repo. Returns (shadow git dir, HEAD of the
 /// checkout), or None to blame the plain way.
 pub fn blame_shadow(data: &Path, root: &str, checkout: &str) -> Option<(String, String)> {
@@ -334,7 +334,7 @@ pub fn blame_shadow(data: &Path, root: &str, checkout: &str) -> Option<(String, 
         }
         std::fs::write(d.join("objects/info/alternates"), format!("{}\n", common.join("objects").display())).ok()?;
     }
-    let mark = d.join("memowees-graph-head");
+    let mark = d.join("memopool-graph-head");
     let seen = std::fs::read_to_string(&mark).unwrap_or_default();
     if !seen.split_whitespace().any(|h| h == head) {
         let mut child = Command::new("git").arg("--git-dir").arg(&d)

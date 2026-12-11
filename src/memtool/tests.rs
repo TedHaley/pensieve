@@ -49,7 +49,7 @@ impl Drop for Fixture {
 impl Fixture {
     fn new(name: &str, query_floor: Option<f32>) -> Fixture {
         // /tmp, so that a project folder's name decodes back to its path (no `_` in it)
-        let dir = PathBuf::from("/tmp").canonicalize().unwrap().join(format!("memowees-memtool-{name}-{}", std::process::id()));
+        let dir = PathBuf::from("/tmp").canonicalize().unwrap().join(format!("memopool-memtool-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let home = dir.join("home");
         let app = home.join("work/app");

@@ -650,7 +650,7 @@ mod tests {
 
     #[test]
     fn memory_chunk_text_is_unchanged() {
-        let dir = std::env::temp_dir().join(format!("memowees-memtext-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("memopool-memtext-{}", std::process::id()));
         let mem = dir.join("-work-app/memory");
         std::fs::create_dir_all(&mem).unwrap();
         let files = [
@@ -673,7 +673,7 @@ mod tests {
     }
 
     /// Golden run on a copy of real memory files (local only, skipped without the variable):
-    /// MEMOWEES_MEMORY_GOLDEN=<home> reads <home>/.claude/projects/*/memory/*.md. Every file must parse with a
+    /// MEMOPOOL_MEMORY_GOLDEN=<home> reads <home>/.claude/projects/*/memory/*.md. Every file must parse with a
     /// name, a description and a type, and give the chunk text, title and time of the old reader. A file that the
     /// old reader read wrongly (a JSON escape in a double-quoted description, kept raw) must differ only there; it is
     /// listed.

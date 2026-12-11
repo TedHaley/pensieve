@@ -1188,7 +1188,7 @@ mod tests {
         let cfg = Config::new(json!({"mode": "developer", "repos": [root], "disabled": ["repos/discover"], "folders": [],
             "sweep_roots": []}), store::home());
         let ix = Index::open(Path::new(&dbp), Arc::new(NoModel), cfg).expect("index");
-        let name = "memowees";
+        let name = "memopool";
         let cids: Vec<i64> = ix.db.read(|c| c.prepare("SELECT id FROM code_chunks WHERE wt='' ORDER BY id LIMIT 3000")?
             .query_map([], |r| r.get(0))?.collect()).expect("ids");
         let cids: Vec<i64> = cids.into_iter().step_by(500).collect();
@@ -1217,7 +1217,7 @@ mod tests {
         assert!(ix.repos_reproject(true));
         eprintln!("layout in {:?}", t.elapsed());
         assert!(!ix.repos_needs_layout());
-        let pts = ix.api_repo_points("memowees").expect("points");
+        let pts = ix.api_repo_points("memopool").expect("points");
         let n = pts["points"].as_array().map(|a| a.len()).unwrap_or(0);
         eprintln!("{n} points; first {}", pts["points"][0]);
         assert!(n > 0);

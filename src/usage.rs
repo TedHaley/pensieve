@@ -164,7 +164,7 @@ mod tests {
 
     #[test]
     fn logged_calls_feed_the_query_stats() {
-        let dir = std::env::temp_dir().join(format!("memowees-usage-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("memopool-usage-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let db = open(&dir.join("store.db")).expect("db");
         let call =|tool: &str, args: Value, n: Option<i64>, chars: usize| Call {
@@ -190,7 +190,7 @@ mod tests {
 
     #[test]
     fn an_old_log_gets_the_session_column() {
-        let dir = std::env::temp_dir().join(format!("memowees-usage-old-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("memopool-usage-old-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let p = dir.join("store.db");
         drop(Db::open(&p, SCHEMA, 1).expect("a version 1 log"));

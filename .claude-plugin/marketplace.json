@@ -1,12 +1,12 @@
 {
-  "name": "memowees",
-  "description": "memowees: local search across your files, git repositories and AI agent sessions.",
+  "name": "memopool",
+  "description": "memopool: local search across your files, git repositories and AI agent sessions.",
   "owner": {
     "name": "Ted Haley"
   },
   "plugins": [
     {
-      "name": "memowees",
+      "name": "memopool",
       "source": "./",
       "description": "Semantic search over your repos, documents and past agent sessions, for Claude Code."
     }

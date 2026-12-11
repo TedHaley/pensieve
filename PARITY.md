@@ -1,8 +1,8 @@
-# Parity with memowees 0.21
+# Parity with memopool 0.21
 
 [`GOALS.md`](GOALS.md) comes first. A 0.21 feature that breaks a goal there does not get ported.
 
-This file tracks the port of memowees 0.21 (Python, `~/Desktop/pensieve`) to Rust in this repository. The goal is
+This file tracks the port of memopool 0.21 (Python, `~/Desktop/pensieve`) to Rust in this repository. The goal is
 the same features in Threads mode and in Developer mode, behind the same page (`static/app.js`), the same REST API
 and the same MCP tools.
 
@@ -26,7 +26,7 @@ that does not build does not stop the others. It joins the workspace when the ap
 - A crate does no I/O to another crate's tables. The app passes plain inputs in and gets plain outputs back.
 - Tests use neutral fixtures. No real repo names, paths or people.
 - Parity is measured against 0.21 on the same inputs: its Python functions (`.venv/bin/python`) or its live API
-  (`http://127.0.0.1:8765`). Never write to `~/.memowees`; read a copy.
+  (`http://127.0.0.1:8765`). Never write to `~/.memopool`; read a copy.
 
 ## Status
 
@@ -67,12 +67,12 @@ that does not build does not stop the others. It joins the workspace when the ap
   the agents, files and repos of `/api/sources` match 0.21. Not run: the content downloads (images, video, sound).
 - [x] app: import from 0.21 also copies the collected documents, connections, sign-ins, People tables and the
   embedding cache
-- [x] menu bar app: `mac/` builds `Memowees.app` with the daemon inside (`ai.memowees`, scheme
-  `memowees://`, port 8790)
+- [x] menu bar app: `mac/` builds `Memopool.app` with the daemon inside (`ai.memopool`, scheme
+  `memopool://`, port 8790)
 
 ## Differences from 0.21 to settle
 
 - `thread --agent` returns the 0.21 page JSON, not the shorter agent JSON of `cards.render_agent`.
-- `memowees serve` does not open the browser. `memowees open` does.
+- `memopool serve` does not open the browser. `memopool open` does.
 - `transcript` reads Claude Code sessions only, until the index crate brings the parsers of the other agents.
 - Thread ids are `tl_…` (a hash of session and branch), not `th_…`. Hand-set states of 0.21 do not carry over.

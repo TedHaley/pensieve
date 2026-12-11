@@ -310,7 +310,7 @@ impl Index {
         })
     }
 
-    /// The document of a connection file path in the data folder. Ids made before the rename to memowees name the
+    /// The document of a connection file path in the data folder. Ids made before the rename to memopool name the
     /// path under ~/.pensieve.
     fn connection_doc(&self, path: &str) -> Option<i64> {
         [store::DATA_DIR, store::LEGACY_DATA_DIR].iter().find_map(|d| self.docs_resolve_path(path, &self.config().home.join(d)))
@@ -319,7 +319,7 @@ impl Index {
     /// Show the visualizer: in the Mac app when it is installed, else in the browser at `port`.
     pub fn visualize(&self, id: Option<&str>, view: Option<&str>, port: u16) -> Value {
         let q: Vec<String> = [("id", id), ("view", view)].iter().filter_map(|(k, v)| v.map(|v| format!("{k}={}", quote_plus(v)))).collect();
-        let app = format!("memowees://visualize{}", if q.is_empty() { String::new() } else { format!("?{}", q.join("&")) });
+        let app = format!("memopool://visualize{}", if q.is_empty() { String::new() } else { format!("?{}", q.join("&")) });
         if open_url(&app) {
             return json!({"ok": true, "where": "app"});
         }
@@ -569,7 +569,7 @@ mod tests {
 
     #[test]
     fn a_chunk_is_read_at_a_git_ref_in_its_own_class() {
-        let dir = std::env::temp_dir().join(format!("memowees-ref-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("memopool-ref-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("dir");
         let git = |args: &[&str]| assert!(Command::new("git").arg("-C").arg(&dir).args(args).output().expect("git").status.success());

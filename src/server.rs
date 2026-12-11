@@ -1,5 +1,5 @@
 //! The daemon: a local HTTP server. POST /mcp is the MCP server, POST /hook/prompt is the Claude Code prompt hook
-//! (src/hook.rs), GET /status is for `memowees status`, GET /stats
+//! (src/hook.rs), GET /status is for `memopool status`, GET /stats
 //! is the query stats of the menu bar, and the /thoughts and /thought routes are for the panel (mac/). It answers only requests from this Mac. The index opens on a thread of its own, so the server answers from the first second.
 
 use std::collections::HashMap;
@@ -72,7 +72,7 @@ fn read_request(stream: &TcpStream) -> Option<Result<Request, (u16, String)>> {
     }
     let origin_ok = origin.as_deref().is_none_or(|o| o.split_once("://").is_some_and(|(_, h)| local_host(h.split('/').next().unwrap_or(""))));
     if !local_host(&host) || !origin_ok {
-        return Some(Err((403, "memowees only answers requests from this Mac".into())));
+        return Some(Err((403, "memopool only answers requests from this Mac".into())));
     }
     let mut body = vec![0; len.min(8 << 20)];
     r.read_exact(&mut body).ok()?;
@@ -119,11 +119,11 @@ fn route(req: &Request, engine: Option<&Arc<Engine>>) -> (u16, Option<Value>) {
                 Ok(v) => (200, Some(v)),
                 Err(m) => (400, Some(json!({"detail": m}))),
             },
-            (None, _) => (400, Some(json!({"detail": "memowees opens its index. Try again in a moment."}))),
+            (None, _) => (400, Some(json!({"detail": "memopool opens its index. Try again in a moment."}))),
             (_, None) => (400, Some(json!({"detail": "the body must be a JSON object of settings"}))),
         },
         ("POST", "/memory/restore") => {
-            let Some(e) = engine else { return (400, Some(json!({"detail": "memowees opens its index. Try again in a moment."}))) };
+            let Some(e) = engine else { return (400, Some(json!({"detail": "memopool opens its index. Try again in a moment."}))) };
             let body: Value = serde_json::from_slice(&req.body).unwrap_or(Value::Null);
             match crate::remember::http_restore(e, &body) {
                 Ok(v) => (200, Some(v)),
@@ -148,7 +148,7 @@ pub fn run(port: u16) -> std::io::Result<()> {
         }
         Err(err) => eprintln!("cannot open the index: {err}"),
     })?;
-    eprintln!("memowees {} on 127.0.0.1:{port}", env!("CARGO_PKG_VERSION"));
+    eprintln!("memopool {} on 127.0.0.1:{port}", env!("CARGO_PKG_VERSION"));
     for stream in listener.incoming().flatten() {
         let engine = engine.clone();
         let _ = std::thread::Builder::new().name("request".into()).spawn(move || {

@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>memowees memory: Claude Code memory files, saved and found over MCP</title>
-<meta name="description" content="memowees indexes the Claude Code memory files, writes them with remember, finds them with memory, and keeps every version. The prompt hook, auto memory and record_state.">
+<title>memopool memory: Claude Code memory files, saved and found over MCP</title>
+<meta name="description" content="memopool indexes the Claude Code memory files, writes them with remember, finds them with memory, and keeps every version. The prompt hook, auto memory and record_state.">
 <link rel="canonical" href="https://pensieve.tools/docs/memory/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="memowees">
-<meta property="og:title" content="memowees memory: Claude Code memory files, saved and found over MCP">
-<meta property="og:description" content="memowees indexes the Claude Code memory files, writes them with remember, finds them with memory, and keeps every version. The prompt hook, auto memory and record_state.">
+<meta property="og:site_name" content="memopool">
+<meta property="og:title" content="memopool memory: Claude Code memory files, saved and found over MCP">
+<meta property="og:description" content="memopool indexes the Claude Code memory files, writes them with remember, finds them with memory, and keeps every version. The prompt hook, auto memory and record_state.">
 <meta property="og:url" content="https://pensieve.tools/docs/memory/">
 <meta property="og:image" content="https://pensieve.tools/og.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/docs/docs.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Memory","description":"memowees indexes the Claude Code memory files, writes them with remember, finds them with memory, and keeps every version. The prompt hook, auto memory and record_state.","url":"https://pensieve.tools/docs/memory/","isPartOf":{"@type":"WebSite","name":"memowees","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"memowees","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Memory","description":"memopool indexes the Claude Code memory files, writes them with remember, finds them with memory, and keeps every version. The prompt hook, auto memory and record_state.","url":"https://pensieve.tools/docs/memory/","isPartOf":{"@type":"WebSite","name":"memopool","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"memopool","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -29,9 +29,9 @@
   <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
 </svg>
 <header class="top">
-  <a class="brand" href="/" aria-label="memowees home"><svg aria-hidden="true"><use href="#mark"/></svg>memowees <span>Docs</span></a>
+  <a class="brand" href="/" aria-label="memopool home"><svg aria-hidden="true"><use href="#mark"/></svg>memopool <span>Docs</span></a>
   <nav aria-label="Site">
-    <a class="chip gh" href="https://github.com/TedHaley/memowees"><svg aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a>
+    <a class="chip gh" href="https://github.com/TedHaley/memopool"><svg aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a>
     <a class="chip solid" href="/docs/install/">Install</a>
   </nav>
 </header>
@@ -40,16 +40,16 @@
 <main>
 <p class="crumb">Docs</p>
 <h1>Memory</h1>
-<p class="lede">This page tells you how memowees saves, finds and forgets the memories of your agents.</p>
+<p class="lede">This page tells you how memopool saves, finds and forgets the memories of your agents.</p>
 <h2 id="files">Where memories are</h2>
-<p>memowees keeps memories as Claude Code memory files, in <code>~/.claude/projects/*/memory</code>. These are the
+<p>memopool keeps memories as Claude Code memory files, in <code>~/.claude/projects/*/memory</code>. These are the
 folders of Claude Code auto memory. Each folder has a <code>MEMORY.md</code> file with one line for each memory.</p>
-<p>memowees indexes these files. It keeps each version of each file. Each memory links to the sessions that read or
+<p>memopool indexes these files. It keeps each version of each file. Each memory links to the sessions that read or
 changed it, and to its pull requests, tickets and files.</p>
 <p>Agents find memories when a memory applies, not at the start of each session.</p>
 
 <h2 id="remember">Save a memory</h2>
-<p>Agents save a memory with <code>remember</code>. The <code>memowees-memory</code> skill and the memory block in
+<p>Agents save a memory with <code>remember</code>. The <code>memopool-memory</code> skill and the memory block in
 <code>~/.claude/CLAUDE.md</code> tell them when:</p>
 <ul>
   <li>The user corrects the agent, or states a preference.</li>
@@ -59,10 +59,10 @@ changed it, and to its pull requests, tickets and files.</p>
 <p>Agents do not save what the code or the git history shows, details of only one conversation, or secrets.</p>
 <div class="tbl"><table><thead><tr><th>Type</th><th>What it holds</th></tr></thead><tbody><tr><td><code>user</code></td><td>A fact about the user. It goes in the memory folder of your home folder.</td></tr><tr><td><code>feedback</code></td><td>A rule from a correction, with <strong>Why:</strong> and <strong>How to apply:</strong>.</td></tr><tr><td><code>project</code></td><td>A fact about a repo.</td></tr><tr><td><code>reference</code></td><td>A pointer to a document, a ticket or another source.</td></tr></tbody></table></div>
 <ul>
-  <li>memowees writes the file and its line in <code>MEMORY.md</code>. Two writes to one folder never mix.</li>
+  <li>memopool writes the file and its line in <code>MEMORY.md</code>. Two writes to one folder never mix.</li>
   <li>If a similar memory exists, <code>remember</code> tells the agent to update that memory.</li>
-  <li>To update a memory, the agent gives its id and the sha of the text that it read. If the file changed after the agent read it, memowees refuses the write.</li>
-  <li>Before its first write, memowees copies every memory folder into one archive in <code>~/.memowees</code>.</li>
+  <li>To update a memory, the agent gives its id and the sha of the text that it read. If the file changed after the agent read it, memopool refuses the write.</li>
+  <li>Before its first write, memopool copies every memory folder into one archive in <code>~/.memopool</code>.</li>
 </ul>
 
 <h2 id="find">Find a memory</h2>
@@ -76,15 +76,15 @@ changed it, and to its pull requests, tickets and files.</p>
 check the state of a pull request or a ticket with <code>gh</code>.</p>
 
 <h2 id="forget">Forget and restore</h2>
-<p><code>forget</code> moves a memory file to <code>~/.memowees/memory/trash</code>, and removes its line from
-<code>MEMORY.md</code>. The agent must give a reason. memowees keeps the text. To write the file back, run:</p>
-<pre><code>memowees memory restore claude:memory/&lt;folder&gt;/&lt;stem&gt;
-memowees memory restore claude:memory/&lt;folder&gt;/&lt;stem&gt; --version 2   <span class="c"># an earlier version</span></code></pre>
+<p><code>forget</code> moves a memory file to <code>~/.memopool/memory/trash</code>, and removes its line from
+<code>MEMORY.md</code>. The agent must give a reason. memopool keeps the text. To write the file back, run:</p>
+<pre><code>memopool memory restore claude:memory/&lt;folder&gt;/&lt;stem&gt;
+memopool memory restore claude:memory/&lt;folder&gt;/&lt;stem&gt; --version 2   <span class="c"># an earlier version</span></code></pre>
 
 <h2 id="record-state">Record state</h2>
 <p>When an agent stops or hands off work, it calls <code>record_state</code>. The state holds what the evidence
 cannot show: the next step, a blocker, or who or what the work waits on. The status is <code>active</code>,
-<code>waiting</code>, <code>blocked</code>, <code>done</code> or <code>dropped</code>. memowees shows the state on
+<code>waiting</code>, <code>blocked</code>, <code>done</code> or <code>dropped</code>. memopool shows the state on
 the <a href="/docs/thoughts/">thought</a>, with its date. It marks the state when newer work exists.</p>
 
 <h2 id="decisions">Earlier decisions</h2>
@@ -92,15 +92,15 @@ the <a href="/docs/thoughts/">thought</a>, with its date. It marks the state whe
 server tells agents to call it before they recommend a design, a threshold, a rule or an approach. If an earlier
 decision conflicts with the plan, the agent names it with its date and link, and asks you. You can run it in a
 terminal:</p>
-<pre><code>memowees decisions &quot;retry policy for webhooks&quot; --since 2w</code></pre>
+<pre><code>memopool decisions &quot;retry policy for webhooks&quot; --since 2w</code></pre>
 
 <h2 id="prompt-hook">The prompt hook</h2>
 <p>The prompt hook runs in Claude Code on each prompt. It finds memories that can apply to the prompt, and adds
 them as cards. It adds a card only when its score is more than a measured floor. The setting
-<code>memory_hook</code> in <code>~/.memowees/settings.json</code> has three values:</p>
+<code>memory_hook</code> in <code>~/.memopool/settings.json</code> has three values:</p>
 <div class="tbl"><table><thead><tr><th>Value</th><th>What the hook does</th></tr></thead><tbody><tr><td><code>off</code></td><td>Nothing.</td></tr><tr><td><code>shadow</code></td><td>Finds the memories and logs them. It shows nothing. Install sets this value.</td></tr><tr><td><code>on</code></td><td>Shows up to 2 cards (<code>memory_hook_cards</code>), but only with a floor measured for the model.</td></tr></tbody></table></div>
 <ul>
-  <li>No floor is measured yet. Thus the hook shows no cards, also with <code>on</code>. <code>memowees status</code> shows the mode and the floor.</li>
+  <li>No floor is measured yet. Thus the hook shows no cards, also with <code>on</code>. <code>memopool status</code> shows the mode and the floor.</li>
   <li>The hook skips slash commands, prompts of subagents, and prompts with fewer than 4 words or 24 characters.</li>
   <li>The hook has a limit of 120 ms. If the daemon does not answer in time, the prompt continues with no card.</li>
   <li>The log keeps the length of the prompt, not its text.</li>
@@ -108,7 +108,7 @@ them as cards. It adds a card only when its score is more than a measured floor.
 
 <h2 id="auto-memory">Auto memory</h2>
 <p>Claude Code auto memory writes the same memory files, and it loads <code>MEMORY.md</code> at the start of each
-session. Install leaves auto memory on. <code>memowees install --memory</code> sets <code>autoMemoryEnabled</code>
+session. Install leaves auto memory on. <code>memopool install --memory</code> sets <code>autoMemoryEnabled</code>
 to false in <code>~/.claude/settings.json</code>, but only when all these checks pass:</p>
 <ul>
   <li>The prompt hook is in Claude Code.</li>
@@ -117,15 +117,15 @@ to false in <code>~/.claude/settings.json</code>, but only when all these checks
   <li>The daemon imported the memory files.</li>
 </ul>
 <p>If a check fails, auto memory stays on, and install names the check. No floor is measured yet, so auto memory
-stays on for now. <code>memowees uninstall</code> puts back the earlier value.</p>
+stays on for now. <code>memopool uninstall</code> puts back the earlier value.</p>
 <nav class="pager" aria-label="Pages"><a class="prev" href="/docs/thoughts/"><small>Previous</small>Thoughts</a><a class="next" href="/docs/benchmark/"><small>Next</small>Benchmark</a></nav>
-<p class="edit">Something wrong or missing? <a href="https://github.com/TedHaley/memowees/issues/new/choose">Tell us on GitHub</a>.</p>
+<p class="edit">Something wrong or missing? <a href="https://github.com/TedHaley/memopool/issues/new/choose">Tell us on GitHub</a>.</p>
 </main>
 </div>
 <footer>
   <div class="in">
-    <span>memowees · made by <a href="https://tedhaley.ca">Ted Haley</a> · MIT license</span>
-    <nav><a href="/">Home</a><a href="/docs/">Docs</a><a href="https://github.com/TedHaley/memowees">GitHub</a><a href="https://github.com/TedHaley/memowees/releases">Releases</a><a href="https://github.com/TedHaley/memowees/issues/new/choose">Feedback</a></nav>
+    <span>memopool · made by <a href="https://tedhaley.ca">Ted Haley</a> · MIT license</span>
+    <nav><a href="/">Home</a><a href="/docs/">Docs</a><a href="https://github.com/TedHaley/memopool">GitHub</a><a href="https://github.com/TedHaley/memopool/releases">Releases</a><a href="https://github.com/TedHaley/memopool/issues/new/choose">Feedback</a></nav>
   </div>
 </footer>
 <script>

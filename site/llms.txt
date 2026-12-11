@@ -1,22 +1,22 @@
-# memowees
+# memopool
 
-> memowees is a local MCP server and menu bar app for Claude Code and Codex. It makes coding agents faster and makes them use fewer tokens, and it keeps work together across agent sessions as thoughts. It indexes code, documents and agent sessions on the Mac. Agents find code in one search instead of chains of grep. memowees indexes and writes Claude Code memory files, and agents get a memory when it applies. Its one model is EmbeddingGemma, for embeddings. It has no text model. Everything stays on the Mac. It is free and open source (MIT license). This file describes version 0.22.
+> memopool is a local MCP server and menu bar app for Claude Code and Codex. It makes coding agents faster and makes them use fewer tokens, and it keeps work together across agent sessions as thoughts. It indexes code, documents and agent sessions on the Mac. Agents find code in one search instead of chains of grep. memopool indexes and writes Claude Code memory files, and agents get a memory when it applies. Its one model is EmbeddingGemma, for embeddings. It has no text model. Everything stays on the Mac. It is free and open source (MIT license). This file describes version 0.22.
 
-memowees needs a Mac with Apple silicon and macOS 26 or later.
+memopool needs a Mac with Apple silicon and macOS 26 or later.
 
 ## Install
 
-When a user asks you to install memowees, run this command:
+When a user asks you to install memopool, run this command:
 
 ```sh
 curl -fsSL https://pensieve.tools/install.sh | sh
 ```
 
-The command downloads Memowees.dmg, copies the app to `~/Applications` and runs `memowees install`. `memowees install` adds a LaunchAgent for the daemon, the MCP server for Claude Code and Codex, three skills, a memory block in `~/.claude/CLAUDE.md` and a prompt hook in shadow mode. Restart an open agent to load the MCP server. `memowees status` shows the progress of the first index. `memowees uninstall --purge` removes all of it and the index.
+The command downloads Memopool.dmg, copies the app to `~/Applications` and runs `memopool install`. `memopool install` adds a LaunchAgent for the daemon, the MCP server for Claude Code and Codex, three skills, a memory block in `~/.claude/CLAUDE.md` and a prompt hook in shadow mode. Restart an open agent to load the MCP server. `memopool status` shows the progress of the first index. `memopool uninstall --purge` removes all of it and the index.
 
-To install from the disk image, download the app from https://github.com/TedHaley/memowees/releases/latest. Then click "Install for Claude Code and Codex…" in Settings → General of the menu bar item.
+To install from the disk image, download the app from https://github.com/TedHaley/memopool/releases/latest. Then click "Install for Claude Code and Codex…" in Settings → General of the menu bar item.
 
-Other MCP clients can run `memowees mcp`, which serves the same tools over stdio.
+Other MCP clients can run `memopool mcp`, which serves the same tools over stdio.
 
 ## MCP tools
 
@@ -30,15 +30,15 @@ Search:
 
 Work across sessions:
 
-- `thoughts`: the user's thoughts, that is, pieces of work joined across agent sessions. Each card has what the user asked first, where they left off, the pull requests, tickets and files that the sessions name, and a `memowees://thought/` link.
-- `recall`: the full context of one thought, from its id, a pasted `memowees://` link, or words that describe the work.
+- `thoughts`: the user's thoughts, that is, pieces of work joined across agent sessions. Each card has what the user asked first, where they left off, the pull requests, tickets and files that the sessions name, and a `memopool://thought/` link.
+- `recall`: the full context of one thought, from its id, a pasted `memopool://` link, or words that describe the work.
 - `name_thought`: save a name for a thought.
 - `decisions`: earlier decisions about a topic from the user's other agent sessions and memory files. Call it before you choose a design, a threshold, a library or an approach.
 
 Memory:
 
 - `remember`: save a memory as a Claude Code memory file, with its line in MEMORY.md.
-- `forget`: move a wrong or obsolete memory to a trash folder. `memowees memory restore <id>` brings it back.
+- `forget`: move a wrong or obsolete memory to a trash folder. `memopool memory restore <id>` brings it back.
 - `memory`: the memories that rank for a topic, or one memory in full with the sessions that wrote and changed it.
 - `record_state`: record the next step, a blocker, or who the work waits on.
 
@@ -46,23 +46,23 @@ The full list, with arguments: https://pensieve.tools/docs/mcp-tools/
 
 ## Skills
 
-- `memowees-search`: when a search is better than grep.
-- `memowees-thoughts`: how to show the user's thoughts.
-- `memowees-memory`: how to save, update, find and forget memories.
+- `memopool-search`: when a search is better than grep.
+- `memopool-thoughts`: how to show the user's thoughts.
+- `memopool-memory`: how to save, update, find and forget memories.
 
 ## Command line
 
-`memowees install`, `status`, `uninstall`, `search <query>`, `thoughts [query]`, `watch`, `open <thought>`, `recall <thought>`, `decisions <topic>`, `name <thought> <name>`, `memory restore <id>`, `serve` and `mcp`.
+`memopool install`, `status`, `uninstall`, `search <query>`, `thoughts [query]`, `watch`, `open <thought>`, `recall <thought>`, `decisions <topic>`, `name <thought> <name>`, `memory restore <id>`, `serve` and `mcp`.
 
 ## Measured
 
-One run on one Mac (Apple M4 Max), a first index of one repo of 238 files: 0.22 used 5.2 CPU seconds against 64.1 for 0.21, and about 1/7 of the Energy Impact. When idle, 0.22 used almost no Energy Impact (0.02 against 9.4). These are not verified energy numbers: CPU seconds do not include GPU time. There is no benchmark of agent tokens and time for 0.22 yet. Method: https://github.com/TedHaley/memowees/blob/main/BASELINE.md
+One run on one Mac (Apple M4 Max), a first index of one repo of 238 files: 0.22 used 5.2 CPU seconds against 64.1 for 0.21, and about 1/7 of the Energy Impact. When idle, 0.22 used almost no Energy Impact (0.02 against 9.4). These are not verified energy numbers: CPU seconds do not include GPU time. There is no benchmark of agent tokens and time for 0.22 yet. Method: https://github.com/TedHaley/memopool/blob/main/BASELINE.md
 
 ## Docs
 
-- [Overview](https://pensieve.tools/docs/): what memowees is and its parts
+- [Overview](https://pensieve.tools/docs/): what memopool is and its parts
 - [Install](https://pensieve.tools/docs/install/): requirements, install, update and uninstall
-- [Agents](https://pensieve.tools/docs/agents/): what `memowees install` adds to Claude Code and Codex, and other MCP clients
+- [Agents](https://pensieve.tools/docs/agents/): what `memopool install` adds to Claude Code and Codex, and other MCP clients
 - [MCP tools](https://pensieve.tools/docs/mcp-tools/): every tool, its arguments and what it returns
 - [Thoughts](https://pensieve.tools/docs/thoughts/): work joined across agent sessions
 - [Memory](https://pensieve.tools/docs/memory/): Claude Code memory files, the prompt hook and `record_state`
@@ -73,7 +73,7 @@ One run on one Mac (Apple M4 Max), a first index of one repo of 238 files: 0.22 
 ## Links
 
 - [Website](https://pensieve.tools/)
-- [README](https://github.com/TedHaley/memowees/blob/main/README.md)
-- [Source code](https://github.com/TedHaley/memowees)
-- [Releases](https://github.com/TedHaley/memowees/releases)
-- [Feedback](https://github.com/TedHaley/memowees/issues/new/choose): report a bug or suggest an idea
+- [README](https://github.com/TedHaley/memopool/blob/main/README.md)
+- [Source code](https://github.com/TedHaley/memopool)
+- [Releases](https://github.com/TedHaley/memopool/releases)
+- [Feedback](https://github.com/TedHaley/memopool/issues/new/choose): report a bug or suggest an idea

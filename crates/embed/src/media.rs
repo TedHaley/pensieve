@@ -2,8 +2,8 @@
 //! windows of at most VIDEO_SEGMENT (video) or AUDIO_SEGMENT (sound) seconds, since the model reads 32 frames or 30
 //! seconds of sound at most. Each window becomes one chunk of the file.
 //!
-//! The decoder is `memowees-media` (AVFoundation: every format macOS plays). It is built into the memowees
-//! binary, which writes it to data_dir/bin. MEMOWEES_MEDIA_TOOL names another copy. Without the decoder, video and
+//! The decoder is `memopool-media` (AVFoundation: every format macOS plays). It is built into the memopool
+//! binary, which writes it to data_dir/bin. MEMOPOOL_MEDIA_TOOL names another copy. Without the decoder, video and
 //! sound are not read.
 
 use std::path::{Path, PathBuf};
@@ -25,14 +25,14 @@ pub const MAX_SEGMENTS: usize = 240;
 /// Part of a video or sound file's index mode: bump to read every such file again.
 pub const VERSION: &str = "m2";
 
-/// The memowees-media decoder, or None.
+/// The memopool-media decoder, or None.
 pub fn tool() -> Option<PathBuf> {
     let env = store::env("MEDIA_TOOL").map(PathBuf::from);
     [env, Some(installed_tool())].into_iter().flatten().find(|p| is_executable(p))
 }
 
 pub fn installed_tool() -> PathBuf {
-    store::data_dir().join("bin").join("memowees-media")
+    store::data_dir().join("bin").join("memopool-media")
 }
 
 fn is_executable(p: &Path) -> bool {
@@ -40,17 +40,17 @@ fn is_executable(p: &Path) -> bool {
     std::fs::metadata(p).is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
 }
 
-/// "memowees-media", or None when no decoder is here.
+/// "memopool-media", or None when no decoder is here.
 pub fn decoder() -> Option<&'static str> {
-    tool().map(|_| "memowees-media")
+    tool().map(|_| "memopool-media")
 }
 
 fn run(args: &[&str]) -> anyhow::Result<String> {
-    let t = tool().context("no video and sound decoder (memowees-media)")?;
+    let t = tool().context("no video and sound decoder (memopool-media)")?;
     let o = Command::new(t).args(args).output()?;
     if !o.status.success() {
         let e = String::from_utf8_lossy(&o.stderr).trim().to_string();
-        bail!("{}", if e.is_empty() { format!("memowees-media {} failed", args[0]) } else { e });
+        bail!("{}", if e.is_empty() { format!("memopool-media {} failed", args[0]) } else { e });
     }
     Ok(String::from_utf8_lossy(&o.stdout).trim().to_string())
 }

@@ -1,12 +1,12 @@
 ---
-name: memowees-thoughts
-description: Show the user their earlier work across agent sessions, with the pull requests, tickets and files of each piece of work. Use when the user asks what they worked on, where they left off, what is still open, which work a PR, ticket or file belongs to, or wants to continue or open earlier work. Also use when the user pastes a memowees://thought/ or memowees://session/ link.
+name: memopool-thoughts
+description: Show the user their earlier work across agent sessions, with the pull requests, tickets and files of each piece of work. Use when the user asks what they worked on, where they left off, what is still open, which work a PR, ticket or file belongs to, or wants to continue or open earlier work. Also use when the user pastes a memopool://thought/ or memopool://session/ link.
 ---
 
-# Showing thoughts with memowees
+# Showing thoughts with memopool
 
-A thought is one piece of work that memowees joined across the user's agent sessions. The `thoughts` tool of the
-memowees MCP server returns thoughts as JSON cards. Do not show the JSON. Write each card again so that the user knows
+A thought is one piece of work that memopool joined across the user's agent sessions. The `thoughts` tool of the
+memopool MCP server returns thoughts as JSON cards. Do not show the JSON. Write each card again so that the user knows
 the work at one look.
 
 ## Get the cards
@@ -14,7 +14,7 @@ the work at one look.
 1. Call `thoughts`. Give `query` when the user names the work ("the retry logic for webhooks"). Give no `query` for
    "what did I work on" or "where did I leave off".
 2. If the first card does not fit the question, call `thoughts` one more time with words from the cards.
-3. If no card fits, tell the user that memowees has no thought for it. Do not make one up.
+3. If no card fits, tell the user that memopool has no thought for it. Do not make one up.
 
 ## Show a list of thoughts
 
@@ -59,7 +59,7 @@ When the user asks for one piece of work, or for the details of a number, show t
 - the `resume` command in a code block, if `resume` is not null.
 
 The state of a thought comes from evidence first (PRs, tickets). A `state (agent, <date>)` line from `record_state`
-adds the next step or a blocker; say its date. For saved memories, call `memory` (skill memowees-memory).
+adds the next step or a blocker; say its date. For saved memories, call `memory` (skill memopool-memory).
 
 ## Do not guess
 
@@ -76,8 +76,8 @@ in two sentences where the work is, and continue from there.
 
 When the user pastes a link, call `recall` with the link:
 
-- `memowees://thought/th_…` gives the whole thought, from all its sessions.
-- `memowees://session/<agent>:<id>` gives all the parts of that one session, with the thought of each part. It also
+- `memopool://thought/th_…` gives the whole thought, from all its sessions.
+- `memopool://session/<agent>:<id>` gives all the parts of that one session, with the thought of each part. It also
   gives the command that resumes that session in a terminal.
 
 Then tell the user in two sentences where the work is, and continue from there.
@@ -87,7 +87,7 @@ Then tell the user in two sentences where the work is, and continue from there.
 When the user says "open 2", or asks for a new tab or a new session for a thought, run this command in the shell:
 
 ```
-memowees open <id>
+memopool open <id>
 ```
 
 - It opens a new tab in the app that the terminal runs in, and resumes the newest session of the thought there.
@@ -100,8 +100,8 @@ Tell the user in one line that the tab is open. Do not call `recall` for a thoug
 
 ## Name a thought
 
-memowees has no language model, so its names are session titles or the user's first words. You can give a better
-name, and memowees keeps it.
+memopool has no language model, so its names are session titles or the user's first words. You can give a better
+name, and memopool keeps it.
 
 - If the user gives a thought a name, call `name_thought` with the card's `id` and that name.
 - After `recall`, if the card's `named` is false and its `name` does not tell what the work is, call `name_thought`
@@ -114,17 +114,17 @@ name, and memowees keeps it.
    topic ("retry policy for webhooks"). Also call it before you decide again something that the user may have
    decided before.
 2. It returns rows from the user's other sessions and their Claude memory files, newest first. Each row has what the
-   user asked, the part of the reply about the topic, and a `memowees://session/` link. The session that runs now is
+   user asked, the part of the reply about the topic, and a `memopool://session/` link. The session that runs now is
    left out. "No earlier decisions" means that no session is about the topic.
 3. If a row agrees with your plan, go on. If a row conflicts with your plan, name it with its date and link, say how
    it differs, and ask the user which one holds. Do not choose for the user.
 4. For the full context of a row, call `recall` with its link.
 
-`memowees decisions <topic>` prints the same in a terminal.
+`memopool decisions <topic>` prints the same in a terminal.
 
 ## In a terminal
 
-`memowees thoughts [query]` prints the same cards as a numbered list. `memowees open <number>` continues
-one of them in a new tab, and `memowees recall <number>` prints its context. `memowees watch` shows the newest
+`memopool thoughts [query]` prints the same cards as a numbered list. `memopool open <number>` continues
+one of them in a new tab, and `memopool recall <number>` prints its context. `memopool watch` shows the newest
 thoughts in a list that refreshes itself. A click on a thought resumes it in a new tab, and `[fork]` starts a new
 session that reads the thought.

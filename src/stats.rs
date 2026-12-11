@@ -29,8 +29,8 @@ pub struct Hunt {
 pub const CODE_HUNT: Hunt = Hunt { tokens: 1421.0, secs: 14.1 };
 /// A hunt in past sessions and memory files (a grep of `~/.claude/projects` or a memory folder): 56 hunts.
 pub const SESSION_HUNT: Hunt = Hunt { tokens: 2819.0, secs: 21.7 };
-/// The share of answered lookups that stand in for a grep hunt. In a replay of 45 grep hunts with memowees calls,
-/// grep was the right tool in 26: a known name, a known file or a list of every use. memowees was the better tool
+/// The share of answered lookups that stand in for a grep hunt. In a replay of 45 grep hunts with memopool calls,
+/// grep was the right tool in 26: a known name, a known file or a list of every use. memopool was the better tool
 /// in the other 19.
 pub const HUNT_SHARE: f64 = 19.0 / 45.0;
 /// Characters per token, as in the hunt measure.
