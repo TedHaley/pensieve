@@ -2,7 +2,8 @@
 //!
 //! The user lists projects in `<data>/share-rules.md`. Each project has a slug, `share: yes` or `share: no`, and
 //! entries: git remote patterns (`host/owner/name`, `*` is permitted in a part after the host) or folder globs (they
-//! start with `/` or `~`). A `## blocked` section lists `kind: value` subjects.
+//! start with `/` or `~`). A `tickets:` line lists the ticket key prefixes of a project. A `## blocked` section lists
+//! `kind: value` subjects.
 //!
 //! `export` reads index.db and writes one JSON record for each exchange (a prompt and its reply) and each memory
 //! chunk of a shared project. It reads only. It sends nothing on the network. A record relates to the repo of its
@@ -13,6 +14,8 @@
 //! 3. Else its project is the first shared project in the file that it relates to.
 //! 4. One of its subjects is in `## blocked`: it stays local.
 //! 5. It has no vector: it stays local, and the summary counts it.
+//! 6. A ticket key is a subject only when it starts with a prefix on the `tickets:` line of its project. A project
+//!    with no `tickets:` line sends no ticket subjects.
 //!
 //! A record never holds an absolute path, a working folder, a branch name, a raw session id or the contents of a
 //! file. Ids go out only as `sha256(salt + id)`. The salt is in `<data>/cloud-salt` and never goes out.
@@ -47,6 +50,8 @@ Only session and memory chunks of shared projects go into an export. File conten
 
 Each project starts with "## project: <slug>". Then:
 - "share: yes" or "share: no". A project with no share line does not share.
+- "tickets: PW-, POND-": the prefixes of the ticket keys of the project. A record names a ticket only when its
+  key starts with one of these prefixes. A project with no tickets line names no tickets.
 - One entry on each line that starts with "- ". An entry is:
   - a git remote: host/owner/name, for example github.com/me/app. Use * in the owner or the name.
   - a folder glob: it starts with / or ~. * is one part of a path, ** is all the folders below.
@@ -63,6 +68,7 @@ The kinds are repo, session, pr and ticket. For example:
 
 ## project: pond-wiki
 share: yes
+tickets: PW-
 - github.com/TedHaley/pondwiki
 - github.com/TedHaley/pondwiki-cloud
 
@@ -88,6 +94,8 @@ pub struct Project {
     pub slug: String,
     pub share: bool,
     pub entries: Vec<Entry>,
+    /// The ticket key prefixes, uppercase, each with its `-`.
+    pub tickets: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -167,7 +175,7 @@ pub fn parse(text: &str, home: &Path) -> Result<Rules, String> {
                 if r.projects.iter().any(|p| p.slug == slug) {
                     return Err(format!("line {at}: the project \"{slug}\" is in the file two times"));
                 }
-                r.projects.push(Project { slug: slug.to_string(), share: false, entries: Vec::new() });
+                r.projects.push(Project { slug: slug.to_string(), share: false, entries: Vec::new(), tickets: Vec::new() });
                 share_seen.push(false);
                 section = Section::Project;
             } else if lower == "blocked" {
@@ -189,6 +197,14 @@ pub fn parse(text: &str, home: &Path) -> Result<Rules, String> {
                         _ => return Err(format!("line {at}: share is yes or no, not \"{v}\"")),
                     };
                     *seen = true;
+                } else if item.is_none() && l.to_lowercase().starts_with("tickets:") {
+                    for t in l["tickets:".len()..].split([',', ' ']).map(str::trim).filter(|t| !t.is_empty()) {
+                        let t = t.trim_matches('`').trim_end_matches('-').to_uppercase();
+                        if t.is_empty() || !t.chars().all(|c| c.is_ascii_alphanumeric()) {
+                            return Err(format!("line {at}: a ticket prefix has only letters and digits, not \"{t}\""));
+                        }
+                        p.tickets.push(format!("{t}-"));
+                    }
                 } else if let Some(e) = item {
                     p.entries.push(parse_entry(e, home).map_err(|e| format!("line {at}: {e}"))?);
                 } else {
@@ -272,6 +288,12 @@ impl Project {
             Entry::Remote(p) => rel.repo.as_deref().is_some_and(|r| remote_matches(p, r)),
             Entry::Folder(g) => !rel.path.is_empty() && folder_matches(g, &rel.path),
         })
+    }
+
+    /// Whether the ticket key `key` starts with one of the prefixes of the project.
+    pub fn has_ticket(&self, key: &str) -> bool {
+        let key = key.to_uppercase();
+        self.tickets.iter().any(|t| key.starts_with(t.as_str()))
     }
 }
 
@@ -589,8 +611,13 @@ impl Run<'_> {
                     let shared = |r: &str| rules.of_repo(r).is_some_and(|(_, share)| share);
                     let mut subjects: Vec<(String, String)> = repos.iter().filter(|r| shared(r))
                         .map(|r| ("repo".to_string(), r.clone())).collect();
-                    subjects.extend(it.extra.iter().filter(|(k, v)| k != "pr" || v.split_once("/pull/").is_some_and(|(r, _)| shared(r)))
-                        .cloned());
+                    // a ticket key is a subject only when it has a prefix of the project: a prompt can name the
+                    // tickets of other work
+                    subjects.extend(it.extra.iter().filter(|(k, v)| match k.as_str() {
+                        "pr" => v.split_once("/pull/").is_some_and(|(r, _)| shared(r)),
+                        "ticket" => rules.projects[i].has_ticket(v),
+                        _ => true,
+                    }).cloned());
                     let text = without_home(&it.text, &self.home);
                     (self.out)(Record {
                         kind: it.kind,
@@ -888,7 +915,7 @@ mod tests {
     }
 
     fn rules() -> Rules {
-        parse("## project: work\nshare: yes\n- github.com/me/app\n- github.com/org/*\n\n## project: two\nshare: yes\n- github.com/me/lib\n\n\
+        parse("## project: work\nshare: yes\ntickets: app, `OPS-`\n- github.com/me/app\n- github.com/org/*\n\n## project: two\nshare: yes\n- github.com/me/lib\n\n\
                ## project: side\nshare: no\n- github.com/me/toy\n- ~/scratch/**\n\n## blocked\n- ticket: SEC-1\n", &home()).unwrap()
     }
 
@@ -913,6 +940,10 @@ mod tests {
         assert_eq!(r.verdict(&[]), Verdict::NoRepo);
         assert!(r.blocked(&[("ticket".into(), "SEC-1".into())]));
         assert!(!r.blocked(&[("ticket".into(), "SEC-2".into())]));
+        assert_eq!(r.projects[0].tickets, ["APP-", "OPS-"]);
+        assert!(r.projects[0].has_ticket("app-7") && r.projects[0].has_ticket("OPS-1"));
+        assert!(!r.projects[0].has_ticket("APPX-1") && !r.projects[1].has_ticket("APP-7"));
+        assert!(parse("## project: a\ntickets: A/B\n", &home()).is_err());
         assert_eq!(r.of_repo("github.com/me/toy"), Some(("side", false)));
         assert_eq!(r.of_repo("github.com/x/y"), None);
     }
@@ -964,7 +995,7 @@ mod tests {
                 t.execute("INSERT INTO exchanges(session_id, k, ts, hash, prompt, reply, files, vec, branch) VALUES(?,?,?,?,?,?,?,?,?)",
                           rusqlite::params![sid, k, "2026-12-01T10:00:00.000Z", "h", prompt, reply, files, vec, "feature/secret"])
             };
-            ex("claude:s1", 0, "fix login for APP-7 in /Users/me/w/app/a.rs", "see https://github.com/Me/App/pull/12 and https://github.com/you/other/pull/3","[\"/w/app/a.rs\"]", Some(vec_blob(0.5)))?;
+            ex("claude:s1", 0, "fix login for APP-7 and ABC-9 in /Users/me/w/app/a.rs", "see https://github.com/Me/App/pull/12 and https://github.com/you/other/pull/3","[\"/w/app/a.rs\"]", Some(vec_blob(0.5)))?;
             ex("claude:s1", 1, "and the tests", &"é".repeat(TEXT_CAP), "[]", None)?;
             ex("claude:s2", 0, "copy the toy", "done", "[\"/w/toy/b.rs\"]", Some(vec_blob(0.5)))?;
             ex("claude:s3", 0, "SEC-1 work", "ok", "[]", Some(vec_blob(0.5)))?;
@@ -1026,7 +1057,7 @@ mod tests {
         for secret in ["/Users/me", "claude:s1", "feature/secret"] {
             assert!(!line.contains(secret), "{secret} is in {line}");
         }
-        assert!(v["text"].as_str().unwrap().starts_with("fix login for APP-7 in ~/w/app/a.rs\n\nsee "));
+        assert!(v["text"].as_str().unwrap().starts_with("fix login for APP-7 and ABC-9 in ~/w/app/a.rs\n\nsee "));
 
         let m = got[1].to_json();
         assert_eq!(m["kind"], "memory");

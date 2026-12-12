@@ -106,6 +106,8 @@ The rules file lists projects. Each project has `share: yes` or `share: no`, and
   local too.
 - A session or memory that relates to two shared projects goes to the first of them in the file.
 - A subject in the `## blocked` section (`- ticket: ABC-123`) stays local.
+- A ticket key is a subject only when it starts with a prefix on the `tickets:` line of its project
+  (`tickets: PW-, POND-`). A project with no `tickets:` line sends no ticket subjects.
 
 A session chunk relates to the repo of its working folder and to the repos of the files that it touched. A memory
 relates to the repo of its folder. Each record names its subjects (repo, session, pull request, ticket), so that you
