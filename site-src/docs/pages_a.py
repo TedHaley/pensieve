@@ -193,6 +193,8 @@ target/release/pondwiki install''')}
     ["<code>pondwiki thoughts</code>, <code>open</code>, <code>recall</code>, <code>watch</code>, <code>name</code>", 'Your work across sessions (see <a href="/docs/thoughts/#cli">Thoughts</a>).'],
     ["<code>pondwiki decisions &lt;topic&gt;</code>", "Earlier decisions about a topic. Options: <code>--limit 8</code>, <code>--since 2w</code>, <code>--project name</code>."],
     ["<code>pondwiki memory restore &lt;id&gt;</code>", 'Writes a forgotten memory file back (see <a href="/docs/memory/#forget">Forget and restore</a>).'],
+    ["<code>pondwiki share init</code>, <code>share status</code>", "Writes a sample share rules file to <code>~/.pondwiki/share-rules.md</code>. Shows for each repo its project, and the sessions and memories that export or stay local."],
+    ["<code>pondwiki export</code>", "Writes the session and memory chunks of shared projects, with their vectors, as JSONL. It sends nothing on the network. Options: <code>--project slug</code>, <code>--since</code> RFC 3339 time, <code>--out FILE</code> (default stdout)."],
     ["<code>pondwiki serve</code>", "Runs the daemon in this terminal. After install, launchd runs it."],
     ["<code>pondwiki mcp</code>", "MCP over stdio, connected to the daemon. Agents run this command."],
 ])}

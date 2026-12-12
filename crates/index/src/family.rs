@@ -106,6 +106,13 @@ pub fn normalize_url(url: &str) -> String {
     u.trim_end_matches('/').to_string()
 }
 
+/// The normalized `origin` URL (`host/owner/repo`) of the repo that holds `path`, read from disk. None when `path` is
+/// in no repo or its repo has no `origin` remote.
+pub fn remote_key(path: &Path) -> Option<String> {
+    let (_, common) = git_dirs(path)?;
+    std::fs::read_to_string(common.join("config")).ok().as_deref().and_then(origin_url).map(|u| normalize_url(&u))
+}
+
 /// The family key of `path`, read from disk (see the module doc).
 pub fn key_uncached(path: &Path) -> Option<String> {
     let (_, common) = git_dirs(path)?;

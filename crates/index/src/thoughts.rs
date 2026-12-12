@@ -351,8 +351,8 @@ struct Part {
     hi: usize,
 }
 
-static PULL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"https://github\.com/([\w.-]+/[\w.-]+)/pull/(\d+)").expect("regex"));
-static TICKET_URL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"https://[\w.-]+/browse/([A-Z][A-Z0-9]{1,9}-\d{1,6})\b").expect("regex"));
+pub(crate) static PULL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"https://github\.com/([\w.-]+/[\w.-]+)/pull/(\d+)").expect("regex"));
+pub(crate) static TICKET_URL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"https://[\w.-]+/browse/([A-Z][A-Z0-9]{1,9}-\d{1,6})\b").expect("regex"));
 static NAME_KEY: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)(?:^|[^a-z0-9])([a-z][a-z0-9]{1,9})-(\d{1,6})(?:$|[^0-9])").expect("regex"));
 pub(crate) static TICKET: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b([A-Z][A-Z0-9]{1,9})-\d{1,6}\b").expect("regex"));
 /// Names of standards and models that have the form of a ticket key, such as UTF-8.

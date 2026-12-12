@@ -86,6 +86,31 @@ pondwiki search "retry logic for webhooks" --kind code
 
 Agents use the same search through MCP.
 
+## Export
+
+`pondwiki export` writes the session and memory chunks of the projects that you share, with their vectors, as JSONL.
+It only writes a file or stdout. It sends nothing on the network. File contents and file vectors never go into an
+export.
+
+```bash
+pondwiki share init          # write a sample rules file to ~/.pondwiki/share-rules.md
+pondwiki share status        # for each repo: its project, and what exports and what stays local
+pondwiki export --out chunks.jsonl [--project pond-wiki] [--since 2026-12-01T00:00:00Z]
+```
+
+The rules file lists projects. Each project has `share: yes` or `share: no`, and git remotes (`github.com/me/app`,
+`*` in the owner or the name) or folder globs (`~/scratch/**`). These rules apply:
+
+- A session or memory that relates to a `share: no` project stays local, also when it relates to a shared project.
+- A repo or folder that is in no project stays local.
+- A session or memory that relates to two shared projects goes to the first of them in the file.
+- A subject in the `## blocked` section (`- ticket: ABC-123`) stays local.
+
+A session chunk relates to the repo of its working folder and to the repos of the files that it touched. A memory
+relates to the repo of its folder. Each record names its subjects (repo, session, pull request, ticket), so that you
+can remove all records of one subject later. Session ids go out only as a hash with a salt. The salt is in
+`~/.pondwiki/cloud-salt` and never goes out.
+
 ## Settings
 
 The menu bar item opens the settings window: General, Sources, File Types and Privacy. pond.wiki reads images, video

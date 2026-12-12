@@ -43,13 +43,17 @@ const USAGE: &str = "usage: pondwiki <command> [options]
                          that describe the work
                          (`name` takes a number or an id)
     memory restore <id>  write a forgotten memory file back from pond.wiki's store [--version N: that version]
+    share init           write a sample share rules file (~/.pondwiki/share-rules.md) when there is none
+    share status         for each repo: its project, if it shares, and the sessions and memories that export
+    export               the session and memory chunks of shared projects as JSONL, with their vectors; it sends
+                         nothing [--project slug] [--since RFC3339 time] [--out FILE, default stdout]
     serve               run the daemon in this terminal (launchd runs it after install)
     mcp                  MCP over stdio, bridged to the daemon (agents run this)
 
 Options: --port N (or PONDWIKI_PORT, default 8790), --data DIR (or PONDWIKI_DATA).";
 
 /// The options that take a value, so that their values are not taken for items.
-const WITH_VALUE: [&str; 8] = ["--port", "--data", "--scope", "--kind", "--limit", "--since", "--project", "--version"];
+const WITH_VALUE: [&str; 9] = ["--port", "--data", "--scope", "--kind", "--limit", "--since", "--project", "--version", "--out"];
 
 /// Call an MCP tool of the daemon, as an agent does. Ok is the text of its answer, and Err is the text of its error.
 fn tool(port: u16, name: &str, args: Value) -> Result<String, String> {
@@ -234,6 +238,30 @@ fn memory_restore(port: u16, id: &str, version: Option<&str>) -> bool {
     }
 }
 
+/// `pondwiki export`: JSONL of the shared projects to `out` or stdout, and a summary on stderr. It reads index.db
+/// itself; it does not need the daemon and sends nothing on the network.
+fn export(project: Option<String>, since: Option<&str>, out: Option<&str>) -> bool {
+    let since = match since.map(chrono::DateTime::parse_from_rfc3339) {
+        None => None,
+        Some(Ok(t)) => Some(t.with_timezone(&chrono::Utc)),
+        Some(Err(e)) => {
+            eprintln!("--since takes an RFC 3339 time, such as 2026-12-01T00:00:00Z: {e}");
+            return false;
+        }
+    };
+    let opts = index::share::Opts { project, since };
+    match index::share::export(&store::data_dir(), &store::home(), &opts, out.map(std::path::Path::new)) {
+        Ok(summary) => {
+            eprintln!("{summary}");
+            true
+        }
+        Err(e) => {
+            eprintln!("{e}");
+            false
+        }
+    }
+}
+
 /// The program's name before the rename. Install puts a link of this name next to the program for one release.
 const OLD_NAME: &str = "pensieve";
 const OLD_NAME_NOTE: &str = "pensieve is now pond.wiki. Use the pondwiki command; the pensieve name goes away in the next release.";
@@ -287,7 +315,7 @@ fn main() {
         eprintln!("{OLD_NAME_NOTE}");
     }
     let rest = items.get(1..).unwrap_or_default();
-    if matches!(items.first().map(String::as_str), Some("status" | "search" | "thoughts" | "recall" | "decisions")) {
+    if matches!(items.first().map(String::as_str), Some("status" | "search" | "thoughts" | "recall" | "decisions" | "export")) {
         // A command that only prints stops without a message when its reader closes the pipe (`| head`). The
         // commands that change something keep Rust's default, so that a closed pipe cannot stop them halfway.
         // SAFETY: set once at start, before any thread runs
@@ -331,6 +359,15 @@ fn main() {
                 false
             }
         },
+        Some("share") => {
+            let (data, home) = (store::data_dir(), store::home());
+            show(match rest.first().map(String::as_str) {
+                Some("init") => index::share::init(&data),
+                Some("status") => index::share::status(&data, &home),
+                _ => Err("usage: pondwiki share init | pondwiki share status".into()),
+            })
+        }
+        Some("export") => export(opt("--project"), opt("--since").as_deref(), opt("--out").as_deref()),
         Some("mcp") => {
             mcp::stdio(port, &opt("--scope").unwrap_or_else(|| "auto".into()));
             true

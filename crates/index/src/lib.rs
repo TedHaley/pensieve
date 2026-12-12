@@ -26,6 +26,7 @@ pub mod memory;
 pub mod parsers;
 pub mod segment;
 pub mod sessions;
+pub mod share;
 pub mod thoughts;
 pub mod tokens;
 
