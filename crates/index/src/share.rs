@@ -301,6 +301,10 @@ impl Rules {
         if let Some(&i) = hit.iter().find(|&&i| !self.projects[i].share) {
             return Verdict::Side(i);
         }
+        // a repo in no project also keeps the record local: its text can name that repo's work
+        if rels.iter().any(|r| r.repo.is_some() && self.projects_of(r).is_empty()) {
+            return Verdict::Unlisted;
+        }
         match hit.first() {
             Some(&i) => Verdict::Share(i),
             None if rels.iter().any(|r| r.repo.is_some()) => Verdict::Unlisted,
@@ -902,6 +906,9 @@ mod tests {
                    "a side project in the mix: it stays local");
         assert_eq!(r.verdict(&[rel(Some("github.com/me/app"), "/w/app"), rel(None, "/Users/me/scratch/n.md")]), Verdict::Side(2));
         assert_eq!(r.verdict(&[rel(Some("github.com/you/other"), "/w/o")]), Verdict::Unlisted);
+        assert_eq!(r.verdict(&[rel(Some("github.com/me/app"), "/w/app"), rel(Some("github.com/work/x"), "/w/x/a.rs")]), Verdict::Unlisted,
+                   "a repo in no project in the mix: it stays local");
+        assert_eq!(r.verdict(&[rel(Some("github.com/me/app"), "/w/app"), rel(None, "/tmp/n.md")]), Verdict::Share(0));
         assert_eq!(r.verdict(&[rel(None, "/Users/me")]), Verdict::NoRepo);
         assert_eq!(r.verdict(&[]), Verdict::NoRepo);
         assert!(r.blocked(&[("ticket".into(), "SEC-1".into())]));

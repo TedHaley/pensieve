@@ -102,7 +102,8 @@ The rules file lists projects. Each project has `share: yes` or `share: no`, and
 `*` in the owner or the name) or folder globs (`~/scratch/**`). These rules apply:
 
 - A session or memory that relates to a `share: no` project stays local, also when it relates to a shared project.
-- A repo or folder that is in no project stays local.
+- A repo or folder that is in no project stays local. A session or memory that also relates to such a repo stays
+  local too.
 - A session or memory that relates to two shared projects goes to the first of them in the file.
 - A subject in the `## blocked` section (`- ticket: ABC-123`) stays local.
 
