@@ -107,6 +107,59 @@ fn old_name_link(exe: &Path) -> Result<String, String> {
     Ok(format!("; {} links to it until the next release", link.display()))
 }
 
+/// The folders where install can put the command link, best first. Homebrew's folder and /usr/local/bin are on
+/// the PATH of a terminal on most Macs, and a user can write to them on some. `~/.local/bin` is the fallback: it
+/// goes first when the PATH of this process names it.
+fn command_dirs() -> Vec<PathBuf> {
+    let local = home().join(".local/bin");
+    let on_path = std::env::var_os("PATH").is_some_and(|p| std::env::split_paths(&p).any(|d| d == local));
+    let mut dirs = vec![PathBuf::from("/opt/homebrew/bin"), PathBuf::from("/usr/local/bin"), local.clone()];
+    if on_path {
+        dirs.insert(0, local);
+    }
+    dirs
+}
+
+/// Links `pondwiki` to the program in the first folder of `dirs` that takes it, so that a terminal finds the
+/// command. The last folder is made if it is absent. A file that is not a link to the program is not replaced.
+fn command_link(dirs: &[PathBuf], exe: &Path) -> Result<PathBuf, String> {
+    let name = exe.file_name().ok_or("no file name")?;
+    for (i, dir) in dirs.iter().enumerate() {
+        let link = dir.join(name);
+        if std::fs::read_link(&link).ok().as_deref() == Some(exe) {
+            return Ok(link);
+        }
+        if link.exists() || link.is_symlink() {
+            continue;
+        }
+        if i + 1 == dirs.len() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        if std::os::unix::fs::symlink(exe, &link).is_ok() {
+            return Ok(link);
+        }
+    }
+    Err(format!("no folder took the link; type {}", exe.display()))
+}
+
+fn command_unlink(dirs: &[PathBuf], exe: &Path) -> usize {
+    let name = exe.file_name().unwrap_or_default();
+    let links = dirs.iter().map(|d| d.join(name)).filter(|l| std::fs::read_link(l).ok().as_deref() == Some(exe));
+    links.filter(|l| std::fs::remove_file(l).is_ok()).count()
+}
+
+fn command(on: bool) -> Result<String, String> {
+    let (dirs, exe) = (command_dirs(), installed_exe());
+    if !on {
+        return Ok(format!("removed {} link(s)", command_unlink(&dirs, &exe)));
+    }
+    let link = command_link(&dirs, &exe)?;
+    let dir = link.parent().unwrap_or(Path::new(""));
+    let shown = std::env::var_os("PATH").is_none_or(|p| std::env::split_paths(&p).any(|d| d == dir));
+    let note = if shown || !dir.starts_with(home()) { "" } else { "; add ~/.local/bin to your PATH to type `pondwiki`" };
+    Ok(format!("{}{note}", link.display()))
+}
+
 /// With NO_LAUNCHD set, install writes the files but does not load the LaunchAgent.
 fn launchd_allowed() -> bool {
     store::env("NO_LAUNCHD").is_none()
@@ -796,7 +849,8 @@ pub fn install(port: u16, memory: bool) -> bool {
         return false;
     }
     let mut ok = report("decoder", crate::media::ensure());
-    ok &= report("daemon", launch_agent(port, true).map(|_| "starts at login; indexing runs at background priority"));
+    ok &= report("command", command(true));
+    ok &= report("daemon",launch_agent(port, true).map(|_| "starts at login; indexing runs at background priority"));
     ok &= report("MCP", claude_mcp(true));
     ok &= report("MCP", codex_mcp(true));
     ok &= report("skills", skills(true));
@@ -807,6 +861,7 @@ pub fn install(port: u16, memory: bool) -> bool {
     ok &= report("CLAUDE.md", claude_md(true));
     ok &= report("prompt hook", claude_hook(true, port));
     println!("Indexing starts now in the background. `pondwiki status` shows the progress.");
+    println!("Next: start a new Claude Code or Codex session. A session that is open now does not have the tools.");
     ok
 }
 
@@ -820,6 +875,7 @@ pub fn uninstall(purge: bool) -> bool {
     ok &= report("MCP", codex_mcp(false));
     ok &= report("MCP", claude_mcp(false));
     ok &= report("daemon", launch_agent(0, false).map(|_| "stopped"));
+    ok &= report("command", command(false));
     if purge {
         let d = store::data_dir();
         ok &= report("index", std::fs::remove_dir_all(&d).map(|_| format!("removed {}", d.display())).map_err(|e| e.to_string()));
@@ -950,6 +1006,23 @@ mod tests {
         assert_eq!(ups(&new).len(), 1);
         assert!(new.ends_with("}\n"));
         assert_eq!(hook_edit("", EXE, 8790, false).unwrap(), None);
+    }
+
+    #[test]
+    fn command_link_takes_the_first_free_folder_and_unlink_removes_only_its_own() {
+        let d = temp("command");
+        let exe = d.join("data/bin/pondwiki");
+        let (taken, free, last) = (d.join("taken"), d.join("free"), d.join("made/bin"));
+        std::fs::create_dir_all(&taken).unwrap();
+        std::fs::create_dir_all(&free).unwrap();
+        std::fs::write(taken.join("pondwiki"), "another program").unwrap();
+        let dirs = [d.join("absent"), taken.clone(), free.clone(), last.clone()];
+        assert_eq!(command_link(&dirs, &exe).unwrap(), free.join("pondwiki"));
+        assert_eq!(command_link(&dirs, &exe).unwrap(), free.join("pondwiki"));
+        assert_eq!(command_link(&[d.join("absent"), last.clone()], &exe).unwrap(), last.join("pondwiki"));
+        assert_eq!(command_unlink(&dirs, &exe), 2);
+        assert_eq!(std::fs::read_to_string(taken.join("pondwiki")).unwrap(), "another program");
+        assert!(!free.join("pondwiki").is_symlink());
     }
 
     fn temp(name: &str) -> PathBuf {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Install pond.wiki on a Mac: the MCP server for Claude Code and Codex</title>
-<meta name="description" content="Install pond.wiki with one command on a Mac with Apple silicon and macOS 26. What pondwiki install changes, how to update, and how to uninstall.">
+<meta name="description" content="Install pond.wiki with one command on a Mac with Apple silicon and macOS 14. What pondwiki install changes, how to update, and how to uninstall.">
 <link rel="canonical" href="https://pensieve.tools/docs/install/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="pond.wiki">
 <meta property="og:title" content="Install pond.wiki on a Mac: the MCP server for Claude Code and Codex">
-<meta property="og:description" content="Install pond.wiki with one command on a Mac with Apple silicon and macOS 26. What pondwiki install changes, how to update, and how to uninstall.">
+<meta property="og:description" content="Install pond.wiki with one command on a Mac with Apple silicon and macOS 14. What pondwiki install changes, how to update, and how to uninstall.">
 <meta property="og:url" content="https://pensieve.tools/docs/install/">
 <meta property="og:image" content="https://pensieve.tools/og.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/docs/docs.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Install pond.wiki","description":"Install pond.wiki with one command on a Mac with Apple silicon and macOS 26. What pondwiki install changes, how to update, and how to uninstall.","url":"https://pensieve.tools/docs/install/","isPartOf":{"@type":"WebSite","name":"pond.wiki","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"pond.wiki","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Install pond.wiki","description":"Install pond.wiki with one command on a Mac with Apple silicon and macOS 14. What pondwiki install changes, how to update, and how to uninstall.","url":"https://pensieve.tools/docs/install/","isPartOf":{"@type":"WebSite","name":"pond.wiki","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"pond.wiki","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -44,7 +44,7 @@
 <h2 id="requirements">Requirements</h2>
 <ul>
   <li>A Mac with Apple silicon.</li>
-  <li>macOS 26 or later.</li>
+  <li>macOS 14 or later.</li>
   <li>Claude Code, Codex, or both. Install sets up only these two agents. Other MCP clients need a manual entry (see <a href="/docs/agents/#other-clients">Other MCP clients</a>).</li>
 </ul>
 
@@ -54,7 +54,7 @@
   <li>Open Terminal.</li>
   <li>Run the install script:
 <pre><code>curl -fsSL https://pensieve.tools/install.sh | sh</code></pre></li>
-  <li>Restart each Claude Code or Codex session that is open. An agent loads its MCP servers when it starts.</li>
+  <li>Start a new Claude Code or Codex session. An agent loads its MCP servers when it starts, so a session that is open now does not have the tools.</li>
 </ol>
 <p>The script downloads the latest <code>Pond.dmg</code> from GitHub Releases. It copies the app to
 <code>~/Applications</code>, then runs <code>pondwiki install</code> from the app. At the end, it opens the app.</p>
@@ -64,10 +64,10 @@
 <ol>
   <li>Download <code>Pond.dmg</code> from <a href="https://github.com/TedHaley/pondwiki/releases/latest">GitHub Releases</a>.</li>
   <li>Open it, and drag Pond.app to Applications.</li>
-  <li>Open Pond.app. Its item shows in the menu bar.</li>
-  <li>Click the menu bar item, then click <strong>Settings…</strong>.</li>
-  <li>On the General tab, click <strong>Install for Claude Code and Codex…</strong>, then click <strong>Continue</strong>.</li>
+  <li>Open Pond.app. At the first start, it asks to install. Click <strong>Continue</strong>.</li>
 </ol>
+<p>If you click Cancel, you can install later: click the menu bar item, click <strong>Settings…</strong>, then click
+<strong>Install for Claude Code and Codex…</strong> on the General tab.</p>
 
 <h3 id="source">From source</h3>
 <p>You need Rust and the Swift command-line tools. Xcode is not necessary.</p>
@@ -76,7 +76,7 @@ sh mac/build.sh                    <span class="c"># builds mac/build/Pond.app</
 target/release/pondwiki install</code></pre>
 
 <h2 id="what-install-does">What <code>pondwiki install</code> changes</h2>
-<div class="tbl"><table><thead><tr><th>Change</th><th>Where</th></tr></thead><tbody><tr><td>Copies the program</td><td><code>~/.pondwiki/bin/pondwiki</code>. The LaunchAgent and the agents run this copy.</td></tr><tr><td>Adds a LaunchAgent that starts the daemon at login</td><td><code>~/Library/LaunchAgents/wiki.pond.plist</code></td></tr><tr><td>Adds the MCP server for Claude Code</td><td><code>~/.claude.json</code>, through <code>claude mcp add --scope user</code></td></tr><tr><td>Adds the MCP server for Codex</td><td><code>~/.codex/config.toml</code>, between <code># pondwiki:start</code> and <code># pondwiki:end</code></td></tr><tr><td>Adds the three skills</td><td><code>~/.agents/skills</code>, with links in <code>~/.claude/skills</code> and <code>~/.codex/skills</code></td></tr><tr><td>Adds a memory block</td><td><code>~/.claude/CLAUDE.md</code>, between <code>&lt;!-- pondwiki:memory:start --&gt;</code> markers</td></tr><tr><td>Adds the prompt hook in shadow mode</td><td><code>UserPromptSubmit</code> in <code>~/.claude/settings.json</code></td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th>Change</th><th>Where</th></tr></thead><tbody><tr><td>Copies the program</td><td><code>~/.pondwiki/bin/pondwiki</code>. The LaunchAgent and the agents run this copy.</td></tr><tr><td>Links the command, so that a terminal finds <code>pondwiki</code></td><td>The first of <code>/opt/homebrew/bin</code>, <code>/usr/local/bin</code> and <code>~/.local/bin</code> that you can write to. Install prints the folder.</td></tr><tr><td>Adds a LaunchAgent that starts the daemon at login</td><td><code>~/Library/LaunchAgents/wiki.pond.plist</code></td></tr><tr><td>Adds the MCP server for Claude Code</td><td><code>~/.claude.json</code>, through <code>claude mcp add --scope user</code></td></tr><tr><td>Adds the MCP server for Codex</td><td><code>~/.codex/config.toml</code>, between <code># pondwiki:start</code> and <code># pondwiki:end</code></td></tr><tr><td>Adds the three skills</td><td><code>~/.agents/skills</code>, with links in <code>~/.claude/skills</code> and <code>~/.codex/skills</code></td></tr><tr><td>Adds a memory block</td><td><code>~/.claude/CLAUDE.md</code>, between <code>&lt;!-- pondwiki:memory:start --&gt;</code> markers</td></tr><tr><td>Adds the prompt hook in shadow mode</td><td><code>UserPromptSubmit</code> in <code>~/.claude/settings.json</code></td></tr></tbody></table></div>
 <ul>
   <li>Install skips an agent that is not installed.</li>
   <li>Install does not change an MCP server or a skill named <code>pondwiki</code> that it did not add. It stops with an error that tells you what to remove.</li>
@@ -87,9 +87,9 @@ target/release/pondwiki install</code></pre>
 </ul>
 <p>Indexing starts at once. The daemon first downloads the text part of the model. To see the progress, run:</p>
 <pre><code>pondwiki status</code></pre>
-<div class="note"><p>Install does not add <code>~/.pondwiki/bin</code> to your <code>PATH</code>. To type
-<code>pondwiki</code> in a terminal, add the line <code>export PATH="$HOME/.pondwiki/bin:$PATH"</code> to
-<code>~/.zshrc</code>. Otherwise, type the full path <code>~/.pondwiki/bin/pondwiki</code>.</p></div>
+<div class="note"><p>If install put the command link in <code>~/.local/bin</code> and that folder is not on your
+<code>PATH</code>, add the line <code>export PATH="$HOME/.local/bin:$PATH"</code> to <code>~/.zshrc</code>.
+Install does not change your shell files.</p></div>
 
 <h2 id="commands">Commands</h2>
 <div class="tbl"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>pondwiki install [--memory]</code></td><td>Adds the parts in the table above.</td></tr><tr><td><code>pondwiki status</code></td><td>Shows the daemon, the index, the model download, the prompt hook and auto memory.</td></tr><tr><td><code>pondwiki uninstall [--purge]</code></td><td>Removes what install added. <code>--purge</code> also removes the index.</td></tr><tr><td><code>pondwiki search &lt;query&gt;</code></td><td>Searches the index, as an agent does. Options: <code>--kind code|doc|session</code>, <code>--limit 8</code>.</td></tr><tr><td><code>pondwiki thoughts</code>, <code>open</code>, <code>recall</code>, <code>watch</code>, <code>name</code></td><td>Your work across sessions (see <a href="/docs/thoughts/#cli">Thoughts</a>).</td></tr><tr><td><code>pondwiki decisions &lt;topic&gt;</code></td><td>Earlier decisions about a topic. Options: <code>--limit 8</code>, <code>--since 2w</code>, <code>--project name</code>.</td></tr><tr><td><code>pondwiki memory restore &lt;id&gt;</code></td><td>Writes a forgotten memory file back (see <a href="/docs/memory/#forget">Forget and restore</a>).</td></tr><tr><td><code>pondwiki share init</code>, <code>share status</code></td><td>Writes a sample share rules file to <code>~/.pondwiki/share-rules.md</code>. Shows for each repo its project, and the sessions and memories that export or stay local.</td></tr><tr><td><code>pondwiki export</code></td><td>Writes the session and memory chunks of shared projects, with their vectors, as JSONL. It sends nothing on the network. Options: <code>--project slug</code>, <code>--since</code> RFC 3339 time, <code>--out FILE</code> (default stdout).</td></tr><tr><td><code>pondwiki serve</code></td><td>Runs the daemon in this terminal. After install, launchd runs it.</td></tr><tr><td><code>pondwiki mcp</code></td><td>MCP over stdio, connected to the daemon. Agents run this command.</td></tr></tbody></table></div>

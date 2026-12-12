@@ -48,7 +48,7 @@
    "slogan": "Less grep. More memory.",
    "applicationCategory": "DeveloperApplication",
    "applicationSubCategory": "MCP server",
-   "operatingSystem": "macOS 26 or later (Apple Silicon)",
+   "operatingSystem": "macOS 14 or later (Apple Silicon)",
    "softwareVersion": "0.22.0",
    "description": "pond.wiki is a local MCP server and menu bar app for Claude Code and Codex on a Mac with Apple silicon. It indexes code, documents and agent sessions. Agents find code in one search instead of chains of grep. pond.wiki joins the agent sessions of one piece of work into a thought, with its pull requests, tickets and files. It indexes and writes Claude Code memory files, and agents get a memory when it applies. Its one model is EmbeddingGemma, for embeddings. It has no text model. Everything stays on the Mac. Free and open source.",
    "keywords": "MCP server, Claude Code, Codex, AI coding agents, semantic code search, agent memory, Claude Code memory, thoughts, local, open source",
@@ -557,7 +557,7 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
         <a class="btn light" href="#get">Install for Mac</a>
         <a class="btn ghost" href="#search">See how</a>
       </div>
-      <p class="meta">Free and open source · Apple silicon · macOS 26</p>
+      <p class="meta">Free and open source · Apple silicon · macOS 14</p>
     </div>
   </div>
 </section>
@@ -828,7 +828,7 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
         <button class="copy" data-copy-from="prompt">Copy prompt</button>
       </div>
     </div>
-    <p class="meta"><span id="relver"></span>Apple silicon · macOS 26 or later · <a href="https://github.com/TedHaley/pondwiki/releases/latest">Download the app instead</a> · <code>pondwiki status</code> shows the progress of the first index</p>
+    <p class="meta"><span id="relver"></span>Apple silicon · macOS 14 or later · <a href="https://github.com/TedHaley/pondwiki/releases/latest">Download the app instead</a> · <code>pondwiki status</code> shows the progress of the first index</p>
   </div>
 </section>
 
@@ -842,7 +842,7 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
     <details><summary>Do I need an AI model?</summary><p>You do not need a text model. pond.wiki has one model, EmbeddingGemma, for the embeddings, and it runs on your Mac. The agent that you already use reads the results and writes the answers.</p></details>
     <details><summary>How do I get my agent to use it instead of grep?</summary><p><code>pondwiki install</code> adds the MCP server and three skills to Claude Code and Codex. The <code>pondwiki-search</code> skill tells the agent when a search is better than grep. The memory block in <code>~/.claude/CLAUDE.md</code> tells Claude Code to call <code>memory</code> at the start of a task and to save with <code>remember</code>.</p></details>
     <details><summary>Which agents does it work with?</summary><p><code>pondwiki install</code> sets up Claude Code and Codex, and pond.wiki indexes the sessions of both. Another MCP client can run <code>pondwiki mcp</code>, which serves the same tools over stdio.</p></details>
-    <details><summary>Which Macs does it run on?</summary><p>A Mac with Apple silicon and macOS 26 or later.</p></details>
+    <details><summary>Which Macs does it run on?</summary><p>A Mac with Apple silicon and macOS 14 or later.</p></details>
     <details><summary>I installed from Pond.dmg. How do I set up my agents?</summary><p>Open Settings → General in the menu bar item, and click “Install for Claude Code and Codex…”. This does the same as <code>pondwiki install</code>.</p></details>
     <details><summary>What changed from version 0.21?</summary><p>Version 0.22 is a new app in Rust. It keeps search, thoughts and memory. It removes the other parts of 0.21, its text model and its app window. For the same first index of one repo, 0.22 used about 1/7 of the Energy Impact of 0.21, and almost none when idle. These numbers come from one run on one Mac, and they are not verified energy numbers. The method is in <a href="https://github.com/TedHaley/pondwiki/blob/main/BASELINE.md">BASELINE.md</a>.</p></details>
     <details><summary>How do I remove it?</summary><p><code>pondwiki uninstall</code> removes what <code>pondwiki install</code> added. <code>pondwiki uninstall --purge</code> also removes the index.</p></details>

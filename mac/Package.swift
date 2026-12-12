@@ -5,7 +5,7 @@ import PackageDescription
 
 let package = Package(
     name: "Pond",
-    platforms: [.macOS(.v26)],
+    platforms: [.macOS(.v14)],
     targets: [
         .executableTarget(name: "Pond", path: "Sources/Pond", swiftSettings: [.swiftLanguageMode(.v5)]),
     ]

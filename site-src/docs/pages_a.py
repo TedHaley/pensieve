@@ -40,7 +40,7 @@ page("", "Overview",
 agent sessions on your Mac. Your agents search the index over MCP in one call, in place of a chain of grep calls.
 pond.wiki also joins your work across agent sessions as <a href="/docs/thoughts/">thoughts</a>, and it keeps the
 memories of your agents.</p>
-<p>pond.wiki is free and open source under the MIT license. It runs on a Mac with Apple silicon and macOS 26.</p>
+<p>pond.wiki is free and open source under the MIT license. It runs on a Mac with Apple silicon and macOS 14 or later.</p>
 
 <div class="cards">
   <a href="/docs/install/"><b><i style="--c:var(--ink)"></i>Install</b><span>One command. It sets up Claude Code and Codex.</span></a>
@@ -122,7 +122,7 @@ pond.wiki has no text model, and it needs no API key.</p>
 
 page("install", "Install",
      "Install pond.wiki on a Mac: the MCP server for Claude Code and Codex",
-     "Install pond.wiki with one command on a Mac with Apple silicon and macOS 26. What pondwiki install changes, "
+     "Install pond.wiki with one command on a Mac with Apple silicon and macOS 14. What pondwiki install changes, "
      "how to update, and how to uninstall.",
      "Install pond.wiki",
      "This page tells you how to install, update and uninstall pond.wiki, and what install changes on your Mac.",
@@ -130,7 +130,7 @@ page("install", "Install",
 <h2 id="requirements">Requirements</h2>
 <ul>
   <li>A Mac with Apple silicon.</li>
-  <li>macOS 26 or later.</li>
+  <li>macOS 14 or later.</li>
   <li>Claude Code, Codex, or both. Install sets up only these two agents. Other MCP clients need a manual entry (see <a href="/docs/agents/#other-clients">Other MCP clients</a>).</li>
 </ul>
 
@@ -140,7 +140,7 @@ page("install", "Install",
   <li>Open Terminal.</li>
   <li>Run the install script:
 {pre("curl -fsSL https://pensieve.tools/install.sh | sh")}</li>
-  <li>Restart each Claude Code or Codex session that is open. An agent loads its MCP servers when it starts.</li>
+  <li>Start a new Claude Code or Codex session. An agent loads its MCP servers when it starts, so a session that is open now does not have the tools.</li>
 </ol>
 <p>The script downloads the latest <code>Pond.dmg</code> from GitHub Releases. It copies the app to
 <code>~/Applications</code>, then runs <code>pondwiki install</code> from the app. At the end, it opens the app.</p>
@@ -154,10 +154,10 @@ page("install", "Install",
 <ol>
   <li>Download <code>Pond.dmg</code> from <a href="https://github.com/TedHaley/pondwiki/releases/latest">GitHub Releases</a>.</li>
   <li>Open it, and drag Pond.app to Applications.</li>
-  <li>Open Pond.app. Its item shows in the menu bar.</li>
-  <li>Click the menu bar item, then click <strong>Settings…</strong>.</li>
-  <li>On the General tab, click <strong>Install for Claude Code and Codex…</strong>, then click <strong>Continue</strong>.</li>
+  <li>Open Pond.app. At the first start, it asks to install. Click <strong>Continue</strong>.</li>
 </ol>
+<p>If you click Cancel, you can install later: click the menu bar item, click <strong>Settings…</strong>, then click
+<strong>Install for Claude Code and Codex…</strong> on the General tab.</p>
 
 <h3 id="source">From source</h3>
 <p>You need Rust and the Swift command-line tools. Xcode is not necessary.</p>
@@ -168,6 +168,7 @@ target/release/pondwiki install''')}
 <h2 id="what-install-does">What <code>pondwiki install</code> changes</h2>
 {table(["Change", "Where"], [
     ["Copies the program", "<code>~/.pondwiki/bin/pondwiki</code>. The LaunchAgent and the agents run this copy."],
+    ["Links the command, so that a terminal finds <code>pondwiki</code>", "The first of <code>/opt/homebrew/bin</code>, <code>/usr/local/bin</code> and <code>~/.local/bin</code> that you can write to. Install prints the folder."],
     ["Adds a LaunchAgent that starts the daemon at login", "<code>~/Library/LaunchAgents/wiki.pond.plist</code>"],
     ["Adds the MCP server for Claude Code", "<code>~/.claude.json</code>, through <code>claude mcp add --scope user</code>"],
     ["Adds the MCP server for Codex", "<code>~/.codex/config.toml</code>, between <code># pondwiki:start</code> and <code># pondwiki:end</code>"],
@@ -185,9 +186,9 @@ target/release/pondwiki install''')}
 </ul>
 <p>Indexing starts at once. The daemon first downloads the text part of the model. To see the progress, run:</p>
 {pre("pondwiki status")}
-<div class="note"><p>Install does not add <code>~/.pondwiki/bin</code> to your <code>PATH</code>. To type
-<code>pondwiki</code> in a terminal, add the line <code>export PATH="$HOME/.pondwiki/bin:$PATH"</code> to
-<code>~/.zshrc</code>. Otherwise, type the full path <code>~/.pondwiki/bin/pondwiki</code>.</p></div>
+<div class="note"><p>If install put the command link in <code>~/.local/bin</code> and that folder is not on your
+<code>PATH</code>, add the line <code>export PATH="$HOME/.local/bin:$PATH"</code> to <code>~/.zshrc</code>.
+Install does not change your shell files.</p></div>
 
 <h2 id="commands">Commands</h2>
 {table(["Command", "What it does"], [

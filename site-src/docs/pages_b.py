@@ -54,8 +54,8 @@ so <code>search</code>, <code>thoughts</code> and <code>decisions</code> also fi
 
 <h2 id="other-clients">Other MCP clients</h2>
 <p>Install does not set up other MCP clients. To connect one, add a stdio server that runs
-<code>pondwiki mcp</code>. Use the full path of the program, because install does not add it to your
-<code>PATH</code>. Replace <code>/Users/you</code> with your home folder.</p>
+<code>pondwiki mcp</code>. Use the full path of the program, because a client can have a different
+<code>PATH</code> than your terminal. Replace <code>/Users/you</code> with your home folder.</p>
 {pre(STDIO_JSON)}
 <p>The key and the file name are different for each client. Read the MCP documentation of your client.</p>
 <ul>

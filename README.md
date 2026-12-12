@@ -25,13 +25,13 @@ The command and the MCP server have the name `pondwiki`.
 
 ## Install
 
-pond.wiki needs a Mac with Apple silicon and macOS 26.
+pond.wiki needs a Mac with Apple silicon and macOS 14 or later.
 
 ```bash
 curl -fsSL https://pensieve.tools/install.sh | sh
 ```
 
-`pondwiki install` adds a LaunchAgent, the MCP server for Claude Code and Codex, the skills, the memory block in
+`pondwiki install` adds the `pondwiki` command link, a LaunchAgent, the MCP server for Claude Code and Codex, the skills, the memory block in
 `~/.claude/CLAUDE.md` and the prompt hook in shadow mode. `pondwiki uninstall --purge` removes all of them and the
 index.
 
