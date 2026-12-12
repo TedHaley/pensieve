@@ -18,11 +18,11 @@ by = {p["slug"]: p for p in pages_a.PAGES}
 GROUPS = [
     ("Start", ["", "install", "faq"]),
     ("Agents", ["agents"]),
-    ("Reference", ["mcp-tools", "thoughts", "memory"]),
+    ("Reference", ["mcp-tools", "thoughts", "memory", "share"]),
     ("Evidence", ["benchmark", "privacy"]),
 ]
 CLIENT_SLUGS = [s for s in by if s.startswith("agents/")]
-ORDER = ["", "install", "agents", *CLIENT_SLUGS, "mcp-tools", "thoughts", "memory", "benchmark", "privacy", "faq"]
+ORDER = ["", "install", "agents", *CLIENT_SLUGS, "mcp-tools", "thoughts", "memory", "share", "benchmark", "privacy", "faq"]
 assert sorted(ORDER) == sorted(by), set(by) ^ set(ORDER)
 
 

@@ -36,7 +36,7 @@
   </nav>
 </header>
 <div class="layout">
-<details class="side" open id="docnav"><summary>Docs menu</summary><nav aria-label="Docs"><h2>Start</h2><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/install/">Install</a></li><li><a href="/docs/faq/">FAQ</a></li></ul><h2>Agents</h2><ul><li><a href="/docs/agents/">Agents</a></li></ul><h2>Reference</h2><ul><li><a href="/docs/mcp-tools/">MCP tools</a></li><li><a href="/docs/thoughts/">Thoughts</a></li><li><a href="/docs/memory/">Memory</a></li></ul><h2>Evidence</h2><ul><li><a href="/docs/benchmark/">Benchmark</a></li><li><a href="/docs/privacy/" aria-current="page">Privacy and data</a></li></ul></nav></details>
+<details class="side" open id="docnav"><summary>Docs menu</summary><nav aria-label="Docs"><h2>Start</h2><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/install/">Install</a></li><li><a href="/docs/faq/">FAQ</a></li></ul><h2>Agents</h2><ul><li><a href="/docs/agents/">Agents</a></li></ul><h2>Reference</h2><ul><li><a href="/docs/mcp-tools/">MCP tools</a></li><li><a href="/docs/thoughts/">Thoughts</a></li><li><a href="/docs/memory/">Memory</a></li><li><a href="/docs/share/">Share by project</a></li></ul><h2>Evidence</h2><ul><li><a href="/docs/benchmark/">Benchmark</a></li><li><a href="/docs/privacy/" aria-current="page">Privacy and data</a></li></ul></nav></details>
 <main>
 <p class="crumb">Docs</p>
 <h1>Privacy and data</h1>
@@ -62,6 +62,8 @@ from this log. For the prompt hook, the log keeps the length of the prompt, not 
 <p>If <code>HF_TOKEN</code> is set, or a Hugging Face token file exists, the model download sends that token.
 pond.wiki makes no other network calls. It does not look for updates, and it does not call GitHub or your git
 remotes.</p>
+<p><code>pondwiki export</code> writes the sessions and memories of shared projects to a file on your Mac. It sends
+nothing. See <a href="/docs/share/">Share by project</a>.</p>
 
 <h2 id="agents">Your agent</h2>
 <p>pond.wiki is a tool that your agent calls. If you use a cloud agent, such as Claude Code or Codex, what the agent

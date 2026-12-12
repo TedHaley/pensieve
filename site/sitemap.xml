@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://pensieve.tools/</loc><lastmod>2026-10-18</lastmod></url>
-  <url><loc>https://pensieve.tools/docs/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://pensieve.tools/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://pensieve.tools/docs/</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://pensieve.tools/docs/install/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://pensieve.tools/docs/agents/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://pensieve.tools/docs/mcp-tools/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://pensieve.tools/docs/thoughts/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://pensieve.tools/docs/memory/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://pensieve.tools/docs/share/</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://pensieve.tools/docs/benchmark/</loc><lastmod>2026-12-08</lastmod></url>
-  <url><loc>https://pensieve.tools/docs/privacy/</loc><lastmod>2026-12-08</lastmod></url>
-  <url><loc>https://pensieve.tools/docs/faq/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://pensieve.tools/docs/privacy/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://pensieve.tools/docs/faq/</loc><lastmod>2026-12-11</lastmod></url>
 </urlset>

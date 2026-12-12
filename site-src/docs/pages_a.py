@@ -86,8 +86,13 @@ and files. Ask your agent “where did I leave off?”, or run <code>pondwiki th
 <h2 id="memory">Memory</h2>
 <p>pond.wiki indexes the Claude Code memory files in <code>~/.claude/projects/*/memory</code>. Agents save memories
 with <code>remember</code> and find them with <code>memory</code> when a memory applies. The <code>decisions</code>
-tool finds earlier decisions on a topic in your other sessions and memory files.
-<a href="/docs/memory/">Read about memory</a>.</p>
+tool finds earlier decisions on a topic in your other sessions and memory files. Each decision links to the
+exchange where you made it. <a href="/docs/memory/">Read about memory</a>.</p>
+
+<h2 id="share">Share by project</h2>
+<p>You put your repos into projects, and you mark each project shared or local. <code>pondwiki export</code> writes
+the session and memory chunks of the shared projects to a file, for a team index. Side projects, and repos in no
+project, stay local. <a href="/docs/share/">Read about sharing</a>.</p>
 
 <h2 id="query-stats">Query stats</h2>
 <p>The menu shows the queries of your agents in the last day, week and month. For each window, it shows the tokens

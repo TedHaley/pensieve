@@ -439,7 +439,7 @@ sup.dev{font-size:.45em;vertical-align:super;margin-left:.1em;color:var(--c);fon
 /* also: small tiles */
 .also{padding:clamp(70px,11vh,130px) 0;border-top:1px solid var(--line)}
 .also h2{font-size:clamp(32px,4vw,56px);letter-spacing:-.045em;line-height:1;font-weight:600}
-.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:40px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
 .tile{background:var(--card);border:1px solid var(--card-edge);border-radius:var(--r);padding:26px}
 .tile .g{height:64px;display:flex;align-items:center;gap:6px;margin-bottom:14px}
 .tile kbd{display:inline-grid;place-items:center;min-width:44px;height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);border-bottom-width:3px;font-family:var(--sans);font-size:15px;font-weight:600;color:var(--ink)}
@@ -695,7 +695,7 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
     <div class="points">
       <div class="rv"><h3>Joined across sessions</h3><p>A thought joins the Claude Code and Codex sessions of one piece of work. It shows the pull requests, tickets and files that the sessions name.</p></div>
       <div class="rv d1"><h3>Continue in one command</h3><p><code>pondwiki open 2</code> resumes the newest session of thought 2 in a new tab. With <code>--new</code>, it starts a new session that reads the thought.</p></div>
-      <div class="rv d2"><h3>A link for each thought</h3><p>Paste a <code>pondwiki://thought/</code> link into an agent session. The agent calls <code>recall</code> and gets the full context of the work.</p></div>
+      <div class="rv d2"><h3>A link for each thought</h3><p>Paste a <code>pondwiki://thought/</code> link into an agent session. The agent calls <code>recall</code> and gets the full context of the work. A <code>pondwiki://session/…#12</code> link opens one exchange of a session.</p></div>
     </div>
   </div>
 </section>
@@ -736,9 +736,9 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
         <dl>
           <div><dt>Topic</dt><dd>retry policy for webhooks</dd></div>
           <div><dt>Found</dt><dd>2026-11-20 · what you asked, and the part of the reply about the topic</dd></div>
-          <div><dt>Link</dt><dd><code>pondwiki://session/…</code></dd></div>
+          <div><dt>Link</dt><dd><code>pondwiki://session/…#12</code>, the exchange where you decided</dd></div>
         </dl>
-        <p class="tip">The agent calls <code>decisions</code> before it chooses a design, a threshold or a library. Then it does not decide the same thing again.</p>
+        <p class="tip">The agent calls <code>decisions</code> before it chooses a design, a threshold or a library. Then it does not decide the same thing again. <code>recall</code> on the link gives that prompt and its reply in full.</p>
       </div>
     </div>
     <div class="points">
@@ -805,6 +805,7 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
     <div class="tiles">
       <div class="tile rv"><div class="g"><span class="pulse"></span></div><h3>Works on events</h3><p>File events and new lines in agent transcripts start the work. pond.wiki runs at background priority. One safety sweep runs every 6 hours.</p></div>
       <div class="tile rv d1"><div class="g"><svg width="40" height="40" style="color:var(--ink)"><use href="#mark"/></svg></div><h3>Stays on your Mac</h3><p>No account, no cloud. One local model, EmbeddingGemma, makes the embeddings. pond.wiki has no text model.</p></div>
+      <div class="tile rv d2"><div class="g"><svg width="40" height="40" style="color:var(--ink)"><use href="#g-grid"/></svg></div><h3>Shares by project</h3><p>Put your repos into projects, and mark each one shared or local. <code>pondwiki export</code> writes the sessions and memories of shared projects to a file. Side projects stay local. <a href="/docs/share/">Share rules</a></p></div>
     </div>
   </div>
 </section>
@@ -837,6 +838,7 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}
     <h2>Questions.</h2>
     <details><summary>What does pond.wiki index?</summary><p>Your code, your documents and your Claude Code and Codex sessions, on your Mac. In Settings → Sources, you choose the document folders, the repos, where to find git repos, and other folders of agent sessions. A large repo is indexed only when an agent works in it, or when you add it. Settings → File Types sets which types pond.wiki reads by content and which by name only. pond.wiki reads images, video and audio by content only for the files that you use.</p></details>
     <details><summary>Does anything leave my Mac?</summary><p>Your files, code and sessions do not. Indexing and search run on your Mac. pond.wiki downloads the parts of its model from Hugging Face. pond.wiki is a tool that your own agent uses. If you use a cloud agent with pond.wiki, what that agent reads goes to its provider.</p></details>
+    <details><summary>Can my team see my work sessions, and not my side projects?</summary><p>Put your repos into projects in <code>~/.pondwiki/share-rules.md</code>, and mark each project <code>share: yes</code> or <code>share: no</code>. <code>pondwiki export</code> writes only the session and memory chunks of shared projects to a file. It never writes file contents. A repo in no project stays local. The export sends nothing. See <a href="/docs/share/">Share by project</a>.</p></details>
     <details><summary>Do I need an AI model?</summary><p>You do not need a text model. pond.wiki has one model, EmbeddingGemma, for the embeddings, and it runs on your Mac. The agent that you already use reads the results and writes the answers.</p></details>
     <details><summary>How do I get my agent to use it instead of grep?</summary><p><code>pondwiki install</code> adds the MCP server and three skills to Claude Code and Codex. The <code>pondwiki-search</code> skill tells the agent when a search is better than grep. The memory block in <code>~/.claude/CLAUDE.md</code> tells Claude Code to call <code>memory</code> at the start of a task and to save with <code>remember</code>.</p></details>
     <details><summary>Which agents does it work with?</summary><p><code>pondwiki install</code> sets up Claude Code and Codex, and pond.wiki indexes the sessions of both. Another MCP client can run <code>pondwiki mcp</code>, which serves the same tools over stdio.</p></details>

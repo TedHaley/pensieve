@@ -31,9 +31,9 @@ Search:
 Work across sessions:
 
 - `thoughts`: the user's thoughts, that is, pieces of work joined across agent sessions. Each card has what the user asked first, where they left off, the pull requests, tickets and files that the sessions name, and a `pondwiki://thought/` link.
-- `recall`: the full context of one thought, from its id, a pasted `pondwiki://` link, or words that describe the work.
+- `recall`: the full context of one thought, from its id, a pasted `pondwiki://` link, or words that describe the work. A `pondwiki://session/<id>#<k>` link gives exchange k of that session: the prompt and the reply in full, with the prompts before and after it.
 - `name_thought`: save a name for a thought.
-- `decisions`: earlier decisions about a topic from the user's other agent sessions and memory files. Call it before you choose a design, a threshold, a library or an approach.
+- `decisions`: earlier decisions about a topic from the user's other agent sessions and memory files. Call it before you choose a design, a threshold, a library or an approach. Each row links to the exchange that matched.
 
 Memory:
 
@@ -52,7 +52,11 @@ The full list, with arguments: https://pensieve.tools/docs/mcp-tools/
 
 ## Command line
 
-`pondwiki install`, `status`, `uninstall`, `search <query>`, `thoughts [query]`, `watch`, `open <thought>`, `recall <thought>`, `decisions <topic>`, `name <thought> <name>`, `memory restore <id>`, `serve` and `mcp`.
+`pondwiki install`, `status`, `uninstall`, `search <query>`, `thoughts [query]`, `watch`, `open <thought>`, `recall <thought>`, `decisions <topic>`, `name <thought> <name>`, `memory restore <id>`, `share init`, `share status`, `export`, `serve` and `mcp`.
+
+## Share by project
+
+The user puts repos and folders into projects in `~/.pondwiki/share-rules.md`, each with `share: yes` or `share: no`. `pondwiki export` writes the session and memory chunks of shared projects, with their vectors, as JSONL. It sends nothing on the network and never writes file contents. A record that relates to a `share: no` project, or to a repo in no project, stays local. A `tickets:` line lists the ticket key prefixes of a project; other ticket keys are not subjects. Details: https://pensieve.tools/docs/share/
 
 ## Measured
 
@@ -66,6 +70,7 @@ One run on one Mac (Apple M4 Max), a first index of one repo of 238 files: 0.22 
 - [MCP tools](https://pensieve.tools/docs/mcp-tools/): every tool, its arguments and what it returns
 - [Thoughts](https://pensieve.tools/docs/thoughts/): work joined across agent sessions
 - [Memory](https://pensieve.tools/docs/memory/): Claude Code memory files, the prompt hook and `record_state`
+- [Share by project](https://pensieve.tools/docs/share/): the share rules, and what `pondwiki export` writes
 - [Benchmark](https://pensieve.tools/docs/benchmark/): method, results and limits
 - [Privacy and data](https://pensieve.tools/docs/privacy/): what stays local and what uses the network
 - [FAQ](https://pensieve.tools/docs/faq/)

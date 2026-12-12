@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pond.wiki share rules: export work sessions, keep side projects local</title>
+<meta name="description" content="pond.wiki exports the session and memory chunks of the projects that you share, with their vectors, as JSONL. Side projects and repos in no project stay local. File contents never go.">
+<link rel="canonical" href="https://pensieve.tools/docs/share/">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="pond.wiki">
+<meta property="og:title" content="pond.wiki share rules: export work sessions, keep side projects local">
+<meta property="og:description" content="pond.wiki exports the session and memory chunks of the projects that you share, with their vectors, as JSONL. Side projects and repos in no project stay local. File contents never go.">
+<meta property="og:url" content="https://pensieve.tools/docs/share/">
+<meta property="og:image" content="https://pensieve.tools/og.png?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/docs/docs.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Share by project","description":"pond.wiki exports the session and memory chunks of the projects that you share, with their vectors, as JSONL. Side projects and repos in no project stay local. File contents never go.","url":"https://pensieve.tools/docs/share/","isPartOf":{"@type":"WebSite","name":"pond.wiki","url":"https://pensieve.tools/"},"about":{"@type":"SoftwareApplication","name":"pond.wiki","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M4.91 5.06a3.06 3.06 0 1 0 6.12 0a3.06 3.06 0 1 0-6.12 0ZM4.91 18.94a3.06 3.06 0 1 0 6.12 0a3.06 3.06 0 1 0-6.12 0ZM6.86 8.11a6.11 6.11 0 1 0 12.22 0a6.11 6.11 0 1 0-12.22 0Z"/></symbol>
+  <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+</svg>
+<header class="top">
+  <a class="brand" href="/" aria-label="pond.wiki home"><svg aria-hidden="true"><use href="#mark"/></svg>pond.wiki <span>Docs</span></a>
+  <nav aria-label="Site">
+    <a class="chip gh" href="https://github.com/TedHaley/pondwiki"><svg aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a>
+    <a class="chip solid" href="/docs/install/">Install</a>
+  </nav>
+</header>
+<div class="layout">
+<details class="side" open id="docnav"><summary>Docs menu</summary><nav aria-label="Docs"><h2>Start</h2><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/install/">Install</a></li><li><a href="/docs/faq/">FAQ</a></li></ul><h2>Agents</h2><ul><li><a href="/docs/agents/">Agents</a></li></ul><h2>Reference</h2><ul><li><a href="/docs/mcp-tools/">MCP tools</a></li><li><a href="/docs/thoughts/">Thoughts</a></li><li><a href="/docs/memory/">Memory</a></li><li><a href="/docs/share/" aria-current="page">Share by project</a></li></ul><h2>Evidence</h2><ul><li><a href="/docs/benchmark/">Benchmark</a></li><li><a href="/docs/privacy/">Privacy and data</a></li></ul></nav></details>
+<main>
+<p class="crumb">Docs</p>
+<h1>Share by project</h1>
+<p class="lede">This page tells you how to choose the sessions and memories that pond.wiki exports, and what a record holds.</p>
+<p>You can share the agent work of a project with your team, and keep your side projects local. You put repos and
+folders into projects in a rules file. <code>pondwiki export</code> then writes the session and memory chunks of
+the shared projects to a JSONL file. The export reads the index only. It sends nothing on the network.</p>
+<p>An export holds only session and memory chunks. It never holds the contents of a file, or the vectors of your
+code and documents.</p>
+
+<h2 id="rules">The rules file</h2>
+<p><code>pondwiki share init</code> writes a sample to <code>~/.pondwiki/share-rules.md</code>. Each project starts
+with a <code>## project:</code> line:</p>
+<pre><code><span class="c">## project: pond-wiki</span>
+share: yes
+tickets: PW-
+- github.com/me/pondwiki
+- github.com/me/*
+
+<span class="c">## project: side</span>
+share: no
+- github.com/me/toy
+- ~/scratch/**
+
+<span class="c">## blocked</span>
+- ticket: PW-42</code></pre>
+<div class="tbl"><table><thead><tr><th>Line</th><th>What it does</th></tr></thead><tbody><tr><td><code>share: yes</code> or <code>share: no</code></td><td>A project with no share line does not share.</td></tr><tr><td><code>- github.com/me/app</code></td><td>A git remote. Use <code>*</code> in the owner or the name.</td></tr><tr><td><code>- ~/scratch/**</code></td><td>A folder glob. <code>*</code> is one part of a path. <code>**</code> is all the folders below.</td></tr><tr><td><code>tickets: PW-, POND-</code></td><td>The prefixes of the ticket keys of the project. A record names a ticket only when its key has one of these prefixes. A project with no tickets line names no tickets.</td></tr><tr><td><code>## blocked</code></td><td>Subjects that never go, one <code>- kind: value</code> on each line. The kinds are <code>repo</code>, <code>session</code>, <code>pr</code> and <code>ticket</code>.</td></tr></tbody></table></div>
+
+<h2 id="what-goes">What goes and what stays local</h2>
+<p>A session chunk is one exchange: one prompt and its reply. It relates to the repo of its working folder and to the
+repos of the files that it touched. A memory relates to the repo of its folder. pond.wiki applies these rules in
+this order:</p>
+<ol>
+  <li>A record that relates to a <code>share: no</code> project stays local, also when it relates to a shared project.</li>
+  <li>A record that relates to a repo in no project stays local.</li>
+  <li>A record that relates to no project stays local.</li>
+  <li>A record that relates to two shared projects goes to the first of them in the file.</li>
+  <li>A record with a blocked subject stays local.</li>
+</ol>
+<p>Run <code>pondwiki share status</code> before an export. It shows each repo with its project, and the counts of
+the exchanges and memories that export or stay local.</p>
+<pre><code>pondwiki share status
+pondwiki export --out chunks.jsonl --project pond-wiki --since 2026-12-01T00:00:00Z</code></pre>
+
+<h2 id="record">What a record holds</h2>
+<div class="tbl"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td><code>kind</code></td><td><code>session</code> or <code>memory</code></td></tr><tr><td><code>project</code></td><td>The slug of its project</td></tr><tr><td><code>source_ref</code></td><td>A hash of the local id with a salt. The salt is in <code>~/.pondwiki/cloud-salt</code> and never goes out.</td></tr><tr><td><code>text</code></td><td>The prompt and the reply, or the memory text. Your home folder becomes <code>~</code>. At most 16 KB.</td></tr><tr><td><code>embedding</code></td><td>The 768 numbers of its EmbeddingGemma vector</td></tr><tr><td><code>subjects</code></td><td>The shared repos, the hashed session, and the pull requests and tickets that it names</td></tr><tr><td><code>created_at</code></td><td>The time of the exchange or of the memory</td></tr></tbody></table></div>
+<p>A record never holds an absolute path, a working folder, a branch name or a raw session id. The subjects let you
+remove every record of one repo, session, pull request or ticket later.</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="/docs/memory/"><small>Previous</small>Memory</a><a class="next" href="/docs/benchmark/"><small>Next</small>Benchmark</a></nav>
+<p class="edit">Something wrong or missing? <a href="https://github.com/TedHaley/pondwiki/issues/new/choose">Tell us on GitHub</a>.</p>
+</main>
+</div>
+<footer>
+  <div class="in">
+    <span>pond.wiki · made by <a href="https://tedhaley.ca">Ted Haley</a> · MIT license</span>
+    <nav><a href="/">Home</a><a href="/docs/">Docs</a><a href="https://github.com/TedHaley/pondwiki">GitHub</a><a href="https://github.com/TedHaley/pondwiki/releases">Releases</a><a href="https://github.com/TedHaley/pondwiki/issues/new/choose">Feedback</a></nav>
+  </div>
+</footer>
+<script>
+// on a phone the docs menu starts closed, so the page starts with its own text
+if (matchMedia('(max-width: 860px)').matches) document.getElementById('docnav').removeAttribute('open');
+</script>
+<script data-goatcounter="https://pensieve.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

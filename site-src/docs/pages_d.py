@@ -120,6 +120,67 @@ embeds on the GPU, and CPU seconds do not include GPU time. These are thus not v
 </ul>
 """)
 
+SHARE_SAMPLE = "\n".join([
+    "## project: pond-wiki", "share: yes", "tickets: PW-", "- github.com/me/pondwiki", "- github.com/me/*", "",
+    "## project: side", "share: no", "- github.com/me/toy", "- ~/scratch/**", "",
+    "## blocked", "- ticket: PW-42",
+])
+
+page("share", "Share by project",
+     "pond.wiki share rules: export work sessions, keep side projects local",
+     "pond.wiki exports the session and memory chunks of the projects that you share, with their vectors, as JSONL. "
+     "Side projects and repos in no project stay local. File contents never go.",
+     "Share by project",
+     "This page tells you how to choose the sessions and memories that pond.wiki exports, and what a record holds.",
+     f"""
+<p>You can share the agent work of a project with your team, and keep your side projects local. You put repos and
+folders into projects in a rules file. <code>pondwiki export</code> then writes the session and memory chunks of
+the shared projects to a JSONL file. The export reads the index only. It sends nothing on the network.</p>
+<p>An export holds only session and memory chunks. It never holds the contents of a file, or the vectors of your
+code and documents.</p>
+
+<h2 id="rules">The rules file</h2>
+<p><code>pondwiki share init</code> writes a sample to <code>~/.pondwiki/share-rules.md</code>. Each project starts
+with a <code>## project:</code> line:</p>
+{pre(SHARE_SAMPLE)}
+{table(["Line", "What it does"], [
+    ["<code>share: yes</code> or <code>share: no</code>", "A project with no share line does not share."],
+    ["<code>- github.com/me/app</code>", "A git remote. Use <code>*</code> in the owner or the name."],
+    ["<code>- ~/scratch/**</code>", "A folder glob. <code>*</code> is one part of a path. <code>**</code> is all the folders below."],
+    ["<code>tickets: PW-, POND-</code>", "The prefixes of the ticket keys of the project. A record names a ticket only when its key has one of these prefixes. A project with no tickets line names no tickets."],
+    ["<code>## blocked</code>", "Subjects that never go, one <code>- kind: value</code> on each line. The kinds are <code>repo</code>, <code>session</code>, <code>pr</code> and <code>ticket</code>."],
+])}
+
+<h2 id="what-goes">What goes and what stays local</h2>
+<p>A session chunk is one exchange: one prompt and its reply. It relates to the repo of its working folder and to the
+repos of the files that it touched. A memory relates to the repo of its folder. pond.wiki applies these rules in
+this order:</p>
+<ol>
+  <li>A record that relates to a <code>share: no</code> project stays local, also when it relates to a shared project.</li>
+  <li>A record that relates to a repo in no project stays local.</li>
+  <li>A record that relates to no project stays local.</li>
+  <li>A record that relates to two shared projects goes to the first of them in the file.</li>
+  <li>A record with a blocked subject stays local.</li>
+</ol>
+<p>Run <code>pondwiki share status</code> before an export. It shows each repo with its project, and the counts of
+the exchanges and memories that export or stay local.</p>
+{pre('''pondwiki share status
+pondwiki export --out chunks.jsonl --project pond-wiki --since 2026-12-01T00:00:00Z''')}
+
+<h2 id="record">What a record holds</h2>
+{table(["Field", "Value"], [
+    ["<code>kind</code>", "<code>session</code> or <code>memory</code>"],
+    ["<code>project</code>", "The slug of its project"],
+    ["<code>source_ref</code>", "A hash of the local id with a salt. The salt is in <code>~/.pondwiki/cloud-salt</code> and never goes out."],
+    ["<code>text</code>", "The prompt and the reply, or the memory text. Your home folder becomes <code>~</code>. At most 16 KB."],
+    ["<code>embedding</code>", "The 768 numbers of its EmbeddingGemma vector"],
+    ["<code>subjects</code>", "The shared repos, the hashed session, and the pull requests and tickets that it names"],
+    ["<code>created_at</code>", "The time of the exchange or of the memory"],
+])}
+<p>A record never holds an absolute path, a working folder, a branch name or a raw session id. The subjects let you
+remove every record of one repo, session, pull request or ticket later.</p>
+""")
+
 page("privacy", "Privacy and data",
      "pond.wiki privacy: a local index, and what goes over the network",
      "pond.wiki indexes and searches on your Mac. This page lists where pond.wiki keeps data, what it changes, and "
@@ -156,6 +217,8 @@ from this log. For the prompt hook, the log keeps the length of the prompt, not 
 <p>If <code>HF_TOKEN</code> is set, or a Hugging Face token file exists, the model download sends that token.
 pond.wiki makes no other network calls. It does not look for updates, and it does not call GitHub or your git
 remotes.</p>
+<p><code>pondwiki export</code> writes the sessions and memories of shared projects to a file on your Mac. It sends
+nothing. See <a href="/docs/share/">Share by project</a>.</p>
 
 <h2 id="agents">Your agent</h2>
 <p>pond.wiki is a tool that your agent calls. If you use a cloud agent, such as Claude Code or Codex, what the agent
@@ -174,6 +237,7 @@ FAQ = [
     ("Which Macs can run pond.wiki?", "A Mac with Apple silicon and macOS 26 or later. See <a href=\"/docs/install/#requirements\">Requirements</a>."),
     ("Which agents can use it?", "<code>pondwiki install</code> sets up Claude Code and Codex. Other MCP clients can connect manually over stdio or HTTP. See <a href=\"/docs/agents/\">Agents</a>."),
     ("Does anything leave my Mac?", "Your files, code and sessions do not leave because of pond.wiki. pond.wiki downloads the app and the model, and makes no other network calls. If your agent is a cloud agent, what it reads goes to its provider. See <a href=\"/docs/privacy/\">Privacy and data</a>."),
+    ("Can I share my sessions with my team and keep side projects private?", "Yes. Put your repos into projects in <code>~/.pondwiki/share-rules.md</code>, and mark each project <code>share: yes</code> or <code>share: no</code>. <code>pondwiki export</code> writes only the sessions and memories of the shared projects to a file. A repo in no project stays local. See <a href=\"/docs/share/\">Share by project</a>."),
     ("Do I need an AI model or an API key?", "No. pond.wiki has one local model, EmbeddingGemma 2, for the search. It downloads the model at the first start. It has no text model."),
     ("Why does my terminal not find the pondwiki command?", "Install puts the program at <code>~/.pondwiki/bin/pondwiki</code>, and it does not change your <code>PATH</code>. Add <code>export PATH=\"$HOME/.pondwiki/bin:$PATH\"</code> to <code>~/.zshrc</code>, or type the full path."),
     ("How do I make my agent use pond.wiki and not grep?", "<code>pondwiki install</code> adds the MCP server and the <code>pondwiki-search</code> skill. The MCP server also tells the agent to search before grep. Agents still use grep to list every use of a name that they already know."),

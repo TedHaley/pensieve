@@ -42,15 +42,17 @@ WORK = [
      "The context of one thought: the part of each session in time order, with your prompts, the files, and where the "
      "last reply ended. <code>thought</code>: a thought id (<code>th_…</code>), a <code>pondwiki://thought/</code> or "
      "<code>pondwiki://session/</code> link, a session id from <code>search</code>, or words that describe the work. A "
-     "session id of a Claude memory file gives the text of that file."),
+     "session id of a Claude memory file gives the text of that file. A link to one exchange, "
+     "<code>pondwiki://session/&lt;id&gt;#&lt;k&gt;</code>, gives that prompt and its reply in full, the prompts "
+     "before and after it, and a command that resumes the session."),
     ("name_thought", "<code>id</code>, <code>name</code>",
      "Saves a name for a thought. The name stays when pond.wiki builds the thoughts again. An empty name gives back the "
      "automatic name."),
     ("decisions", "<code>query</code>, <code>limit</code> = 8, <code>since</code>, <code>project</code>, "
      "<code>exclude_session</code>",
      "Earlier decisions about a topic from your other agent sessions and Claude memory files, newest first, grouped by "
-     "thought. Each row has the date, the <code>pondwiki://session/</code> link, what you asked and the part of the "
-     "reply about the topic. “No earlier decisions” means that no session or memory file is about the topic. The "
+     "thought. Each row has the date, a link to the exchange that matched (<code>pondwiki://session/&lt;id&gt;#&lt;k&gt;</code>), "
+     "what you asked and the part of the reply about the topic. “No earlier decisions” means that no session or memory file is about the topic. The "
      "session that calls the tool is left out."),
 ]
 
